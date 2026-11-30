@@ -29,21 +29,21 @@
     "health:test": "node --test scripts/code-health/gates.test.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.1",
+    "@supabase/supabase-js": "^2.119.2",
     "clsx": "^2.1.1",
     "next": "^16.4.6",
-    "next-intl": "^4.15.1",
+    "next-intl": "^4.16.2",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite": "^0.6.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "esbuild": "^0.28.2",
@@ -51,10 +51,10 @@
     "eslint-config-next": "^16.4.6",
     "jscpd": "4.0.5",
     "jsdom": "^31.0.1",
-    "knip": "6.46.1",
+    "knip": "6.48.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.3",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
