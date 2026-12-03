@@ -142,7 +142,7 @@ export async function rehearseWindow(config, env = process.env) {
   if (program !== 'docker') return execFileSync(program, args, opts);
   if (args[0] === 'run') {
    container = args[args.indexOf('--name') + 1];
-   args = [...args.slice(0,-1),'--mount',`type=bind,src=${socket},dst=/var/run/postgresql`,args.at(-1)];
+   args = ['run','--mount',`type=bind,src=${socket},dst=/var/run/postgresql`,...args.slice(1)];
   }
   if (args[0] === 'rm') try { execFileSync('docker', ['--host=unix:///var/run/docker.sock','exec','--user','0',container,'chown','-R',`${process.getuid()}:${process.getgid()}`,'/var/run/postgresql'], { env: dockerEnv, stdio: 'pipe', timeout: 15000 }); } catch { /* always remove */ }
   try { return execFileSync('docker', ['--host=unix:///var/run/docker.sock',...args], { ...opts, env: dockerEnv }); }

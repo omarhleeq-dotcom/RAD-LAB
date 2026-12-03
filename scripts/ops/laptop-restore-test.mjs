@@ -15,6 +15,11 @@ export const IMAGE_DIGEST = 'sha256:6ce438c186e9f0a0aad707c2151cc0023e26bb7afd57
 export const IMAGE = `supabase/postgres:17.11.0.016@${IMAGE_DIGEST}`;
 
 const ADMIN = 'supabase_admin', DB = 'rad_restore';
+const CRON_CHECK = `select current_database() = '${DB}'
+  and (select count(*) from pg_settings where source = 'command line' and not pending_restart
+    and ((name = 'cron.database_name' and setting = '${DB}')
+      or (name = 'cron.launch_active_jobs' and setting = 'off'))) = 2
+  and not exists (select from pg_stat_activity where backend_type = 'pg_cron' or application_name = 'pg_cron')`;
 
 // Streams a file to `docker exec -i`. Using stdin avoids bind mounts and uid/permission differences with 0600 backup files.
 function dockerRestore(args, file, toc, run = spawnSync) {
@@ -144,7 +149,10 @@ export async function restoreTest(c, { name = 'latest', dryRun = false, run = ex
     if (!/^sha256:[0-9a-f]{64}$/.test(imageId)) throw new Stop('image');
     if (dryRun) return { dry_run: 1, tables: meta.tables.length, docker_started: 0 };
     container = `rad-restore-${backup.toLowerCase()}`;
-    stage = 'container'; sh(containerArgs(container, meta));
+    stage = 'container';
+    // Keep the pinned image's command and point pg_cron at the restore DB without running restored jobs.
+    sh([...containerArgs(container, meta), 'postgres', '-D', '/etc/postgresql',
+      '-c', `cron.database_name=${DB}`, '-c', 'cron.launch_active_jobs=off']);
     stage = 'ready';
     for (let n = 0; ; n++) {
       if (n > 90) throw new Stop('ready');
@@ -163,8 +171,16 @@ export async function restoreTest(c, { name = 'latest', dryRun = false, run = ex
       toc = String(run('pg_restore', ['--list', join(dir, 'project.dump')], { encoding: 'utf8', stdio: 'pipe', timeout: 600000, maxBuffer: 256 * 1024 * 1024 }));
     } catch (e) { throwRestoreFailure(e, ''); }
     const available = new Set(exec(['psql', '-X', '-At', '-U', ADMIN, '-d', 'postgres', '-c', 'select name from pg_available_extensions']).split('\n'));
-    const missing = parseExtensions(toc).filter(x => !available.has(x));
+    const extensions = parseExtensions(toc);
+    const missing = extensions.filter(x => !available.has(x));
     if (missing.length) { const e = new Stop('extensions'); e.missing = missing; throw e; }
+    const verifyCron = installed => {
+      if (!extensions.includes('pg_cron')) return;
+      const check = installed ? CRON_CHECK + " and exists (select from pg_extension where extname = 'pg_cron')" : CRON_CHECK;
+      const result = guard('cron', () => exec(['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+        '-U', ADMIN, '-d', DB, '-c', 'set search_path to pg_catalog; ' + check]).trim());
+      if (result !== 't') throw new Stop('cron');
+    };
     stage = 'roles';
     const rolesSql = prepareRolesSql(readFileSync(join(dir, 'roles.sql'), 'utf8'));
     const roles = spawn('docker', ['exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose', '-U', ADMIN, '-d', 'postgres', '-f', '-'],
@@ -200,6 +216,7 @@ export async function restoreTest(c, { name = 'latest', dryRun = false, run = ex
       putList(eventPath, plan.events.map(e => e.line).join(''));
       expected = archiveEventMetadata(restore(['-L', eventPath, '--schema-only', '--file=-']), plan.events);
     }
+    verifyCron(false);
     restore(['-U', ADMIN, '--dbname', DB, '-L', firstPath]);
     tocRestored = plan.count - plan.second.length;
     for (const entry of plan.second) {
@@ -207,6 +224,7 @@ export async function restoreTest(c, { name = 'latest', dryRun = false, run = ex
       restore(['-U', ADMIN, '--dbname', DB, `--role=${entry.owner}`, '-L', singlePath]);
       tocRestored++;
     }
+    verifyCron(true);
     const actual = exec(['psql', '-X', '-At', '-U', ADMIN, '-d', DB, '-c', EVENT_QUERY]);
     const mismatches = compareEventMetadata(expected, JSON.parse(actual));
     if (mismatches.length) { const e = new Stop('restore'); e.eventMismatches = mismatches; throw e; }
