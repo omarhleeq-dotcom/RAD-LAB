@@ -35,8 +35,15 @@ owner_sql -f supabase/migrations/20261105000600_rad105_worker_health.sql
 **Expected:** COMMIT لكل ملف وكل صف ok=true؛ functions `50f46f597788805b0e67bc40c04401d4` وrelations `5c45889099a878446fd3a16a9569940f`. **STOP:** خطأ/صف مفقود/drift. **rollback:** المعاملة الفاشلة ROLLBACK؛ لا عكس ارتجالي لترحيل ناجح، نفذR ومصالحة migration لاحقة مراجعة.
 
 ## 4. دمج PR الترقية وفتح النشر (GitHub، L)
-في النافذة المأذونة فقط وبعد قبول S4: دمج PR الترقية بأمر المالك الصريح، ثم `--print-marker` وقارن `pilot-v1:8c8207de423ba717b4607f3d9cd029f2f16436f4f6e4b8df06679eff3cc2dedc`، ثم إجراء [P0 للعلامة](ASSESS_P0_MARKER_RUNBOOK.md#2-اضبط-pilot_schema_verified) وإعادة Deploy المسموح للمالك. **Expected:** نشر الرأس المراجع فقط بعد دليل3 ونسخة0.2 الحديثة. **STOP:** gate النشر أو marker مختلف. **rollback:** R، لا تجاوز attestation أو تغيير علامة لتجميل الفشل.
-قبل UI: تحقق OpenAPI للمستخدم المصادق يعرض مخطط assess والـRPC المطلوبة. اختبر missing/hidden schema يظهر unavailable دون probing. **Expected:** كشف schema صحيح ونقاط S3 الأصلية. **STOP:** REST مخفي/غير جاهز. **rollback:** gate مغلقة؛ لا توسيع schema/ACL أو تعطيل الحارس دون قرار.
+4.1 في النافذة المأذونة فقط وبعد قبول S4، تحقق من دليل النسخة الحديثة في0.2 ومن نجاح كل فحوص SQL في3 والبوابة مغلقة. افحص `GET /rest/v1/` على المشروع نفسه بجلسة مستخدم مصادق ومفتاح النشر، مع `Accept-Profile: assess` و`Accept: application/openapi+json`. طابق كل مسارات RPC التي يتحقق منها [حارس الواجهة](../src/features/assess/selfservice/adapter.ts) وسجّل النتيجة دون رموز الجلسة. يبقى فحص `unavailable` عند غياب المخطط أو إخفائه في بيئة الاختبار دون استدعاء RPC. **STOP:** أي دليل ناقص أو REST مخفي/غير جاهز؛ أبقِ البوابة مغلقة ولا تضبط علامة النشر أو توسّع الصلاحيات.
+
+4.2 بعد نجاح4.1 وبأمر المالك الصريح، ادمج PR الترقية. من نسخة `main` المدموجة، استخدم عنوان المشروع العام نفسه المضبوط في GitHub Actions واحسب علامة S4 محليًا:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL='https://<مرجع-المشروع>.supabase.co' node scripts/pages/pilot-schema-gate.mjs --print-marker
+```
+
+**Expected:** السطر الوحيد `pilot-v1:8c8207de423ba717b4607f3d9cd029f2f16436f4f6e4b8df06679eff3cc2dedc`. بعد التطابق يحدّث المالك `PILOT_SCHEMA_VERIFIED` وحدها بهذا الناتج في **Settings → Secrets and variables → Actions → Variables**. أعد تشغيل Deploy Pages المحظور للـcommit المراجع على `main` وتحقق من نجاح بوابة المخطط والنشر. **STOP:** اختلاف المشروع أو العلامة أو الـcommit، أو فشل البوابة. **rollback:** R؛ لا تتجاوز البوابة أو تستبدل العلامة لتجاوز الفشل.
 
 ## 5. الصورة والـJob (L، Cloud Shell)
 5.1 ابنِ مرتين `node scripts/assess/build-grading-worker.mjs --selfservice-r1` من الرأس المدموج؛ قارن manifestSha256، وابنِ [الصورة بالـdigest](ASSESS_ENABLEMENT_WINDOW_RUNBOOK.md#3-w4-image-by-digest-l-20-min). لاحقًا كرر للرأسيْن r2/r3؛ لا تنسخ فوق المدخل v1 الأصلي. **Expected:** كل manifest.selfservice يطابق مرحلته، Dockerfile/base ثابتان، USER=node، المصدر بلا أسرار. **STOP:** فرق أو فشل رفع. **rollback:** لا ربط، R عند وجود تنفيذ.
