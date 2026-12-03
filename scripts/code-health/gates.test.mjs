@@ -18,7 +18,7 @@ const scratch = fn => {
   try { return fn(path); } finally { rmSync(path, { recursive: true, force: true }); }
 };
 
-test('jscpd 4.0.5 detects seeded clones; both percentage and new-long-clone gates reject', () => scratch(dir => {
+test('project-installed jscpd detects seeded clones; both percentage and new-long-clone gates reject', () => scratch(dir => {
   // Distinct statements prevent internal repeated-line matches from dominating the fixture.
   const body = Array.from({ length: 60 }, (_, i) => `  console.log("seeded-unique-${i}", ${i});`).join('\n');
   writeFileSync(join(dir, 'a.js'), `function a() {\n${body}\n}\na();\n`);
@@ -132,7 +132,7 @@ test('production source CLI exits 1 for seeded percentage, long clone, unused fi
     const result = spawnSync(process.execPath, ['scripts/code-health/check.mjs', 'source'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
     assert.equal(result.status, 1, result.stderr);
     const { errors } = JSON.parse(result.stdout);
-    for (const pattern of [/^duplication /, /^new clone >=30/, /^Knip .*files/, /^layer .*rad094-seeded-view/]) assert.ok(errors.some(e => pattern.test(e)), errors.join('\n'));
+    for (const pattern of [/^duplication /, /^new clone >=30.*scripts\/rad094-seeded-source\.mjs.*scripts\/rad094-seeded-twin\.mjs/, /^Knip .*files/, /^layer .*rad094-seeded-view/]) assert.ok(errors.some(e => pattern.test(e)), errors.join('\n'));
   } finally { rmSync(file, { force: true }); rmSync(twin, { force: true }); rmSync(view, { force: true }); }
 });
 
