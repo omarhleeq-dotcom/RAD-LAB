@@ -1,13 +1,9 @@
 {
-  "versions": {
-    "jscpd": "4.0.5",
-    "knip": "6.44.1"
-  },
   "longClones": [
     {
-      "key": "[[\"scripts/qa/rad085-d3-routes-audit.mjs\",\"scripts/qa/rad085-p1-routes-audit.mjs\"],\"javascript\",\"324a9700786966b530134fd019ba872cd9c5192dd87ac8365bda7571d3fa4a90\"]",
+      "key": "[[\"scripts/qa/rad085-d3-routes-audit.mjs\",\"scripts/qa/rad085-p1-routes-audit.mjs\"],\"javascript\",\"8aded062c788e1b430e9122eb16b8ea4666a2627e786efaf178788189e261142\"]",
       "count": 1,
-      "reason": "Existing independent audit scenario bootstrap; only byte-identical portions may be shared; preserve scenario order and assertions."
+      "reason": "Existing approved D3/P1 bootstrap, re-segmented from 72 to 74 lines by the scanner upgrade on unchanged source. Preserve scenario order and assertions."
     },
     {
       "key": "[[\"scripts/qa/rad-085-supervisor-audit.mjs\",\"scripts/qa/rad085-p4-lifetime-audit.mjs\"],\"javascript\",\"c9f6f44072db39da2cf12d0d2e3e33f8d8a7231cc2b732526f7fa819107f1ef8\"]",
@@ -40,9 +36,34 @@
       "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
     },
     {
-      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-service-check.js\"],\"javascript\",\"c258121a1f2bcca4fc7e912080aeb515bceeeb0e009a478e79c0be0feb491c40\"]",
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-service-check.js\"],\"javascript\",\"6174f061ab44c123737bc2cd4811a8457d6d27e08fb322efcc064aea4492e555\"]",
       "count": 1,
-      "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
+      "reason": "Existing approved Assess D/base service-check occurrence, shortened from lines 19–64 to 19–51 by the scanner upgrade on unchanged source. Preserve differing RPC contracts and negative witnesses."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-e-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and E practical presentations. Each must be directly pasteable for its distinct RPC and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-f-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and F history and consent v1. Each must be directly pasteable for its distinct response and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-retention-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and retention consent v2. The retention check must remain directly pasteable for its independent owner and participant rehearsal."
+    },
+    {
+      "key": "[[\"scripts/qa/ankle-audit.mjs\",\"scripts/qa/lower-limb-audit.mjs\"],\"javascript\",\"47352f6b80acd18d206780cfa80ae1e412de607feba2de4f3d932cf95a348507\"]",
+      "count": 1,
+      "reason": "Attempt sequence remaining after sharing identical setup and accessibility checks. Keep the ankle and knee or foot scenarios independently readable with their own controls, marker sides and score selectors."
+    },
+    {
+      "key": "[[\"src/data/exams/xray/chest-ap-supine.ts\",\"src/data/exams/xray/chest-lateral-erect.ts\"],\"typescript\",\"5852d851a6c684812cce2de8ee9e343940be741009ba025b4b5a0030e778f1c2\"]",
+      "count": 1,
+      "reason": "Existing PA rule and critical-finding lookup in separately reviewed AP supine and lateral erect exam definitions. Preserve the projection-specific evidence and scoring declarations pending clinical review."
     },
     {
       "key": "[[\"src/features/positioning/detector-figures.tsx\",\"src/features/positioning/detector-figures.tsx\"],\"javascript\",\"5165c417abdcb140feb5d5db0885a50210de013a7740ee0a33dcbe5c7effc54f\"]",
@@ -55,9 +76,9 @@
       "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
     },
     {
-      "key": "[[\"scripts/qa/hand-audit.mjs\",\"scripts/qa/wrist-audit.mjs\"],\"javascript\",\"f62c7c9c46de92d9368843033e53c09dfaf09e7f1a6af408d7f1dfb394fc0a2f\"]",
+      "key": "[[\"scripts/qa/hand-audit.mjs\",\"scripts/qa/wrist-audit.mjs\"],\"javascript\",\"4cbac0bb0faadefb9feade70098759199b04a91487d633ff91e380c4e6034af7\"]",
       "count": 1,
-      "reason": "Re-segmented existing limb-audit clone after extracting byte-identical axe/overflow helpers. Full source expansion is byte-identical to merged main in health:test; retain family-specific controls and assertions."
+      "reason": "Existing approved hand/wrist audit occurrence, re-segmented from 30 to 40 lines by the scanner upgrade on unchanged source. health:test proves byte-identical helper expansion. Preserve family-specific controls and assertions."
     },
     {
       "key": "[[\"scripts/qa/elbow-audit.mjs\",\"scripts/qa/wrist-audit.mjs\"],\"javascript\",\"f283e7a3c860d37a2052e2f35a5ea8634190089b1d25e0b2da6ed3e3a8d9db9d\"]",
