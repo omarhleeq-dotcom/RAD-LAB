@@ -16,8 +16,9 @@ The freeze and optional-field rules still apply; this map grants no new product 
 | Browser QA | `scripts/qa/workspace.mjs` driver/startPractice; `page-checks.mjs` axe/overflow; existing family audits and matrix; retain assertion order, CLI, output and screenshot paths |
 | Documentation and state | `scripts/docs/`, `scripts/status/`, `docs/budgets.json`; task state in project-status; run docs:sync twice |
 
-Code Health: `health:source` uses the original jscpd baseline settings (2.99% +0.5pp), exact-content/file-pair
-long-clone exceptions, Knip and transitive pure-layer checks. `health:sizes` runs after build:pages and reads
+Code Health uses the jscpd and Knip versions installed by `npm ci` from `package-lock.json`.
+`health:source` enforces the original duplication cap (2.99% +0.5pp), exact-content/file-pair long-clone
+exceptions, Knip and transitive pure-layer checks. `health:sizes` runs after build:pages and reads
 [KiB caps](budgets.json) authorised in [DECISIONS](DECISIONS.md#code-health-size-owner-2026-11-03).
 The HTML method excludes lazy chunks absent from HTML, RSC, fonts and images; existing image bytes are measure-only.
 

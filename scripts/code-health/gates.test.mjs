@@ -18,7 +18,7 @@ const scratch = fn => {
   try { return fn(path); } finally { rmSync(path, { recursive: true, force: true }); }
 };
 
-test('jscpd 4.0.5 detects seeded clones; both percentage and new-long-clone gates reject', () => scratch(dir => {
+test('project-installed jscpd detects seeded clones; both percentage and new-long-clone gates reject', () => scratch(dir => {
   // Distinct statements prevent internal repeated-line matches from dominating the fixture.
   const body = Array.from({ length: 60 }, (_, i) => `  console.log("seeded-unique-${i}", ${i});`).join('\n');
   writeFileSync(join(dir, 'a.js'), `function a() {\n${body}\n}\na();\n`);
@@ -132,7 +132,7 @@ test('production source CLI exits 1 for seeded percentage, long clone, unused fi
     const result = spawnSync(process.execPath, ['scripts/code-health/check.mjs', 'source'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
     assert.equal(result.status, 1, result.stderr);
     const { errors } = JSON.parse(result.stdout);
-    for (const pattern of [/^duplication /, /^new clone >=30/, /^Knip .*files/, /^layer .*rad094-seeded-view/]) assert.ok(errors.some(e => pattern.test(e)), errors.join('\n'));
+    for (const pattern of [/^duplication /, /^new clone >=30.*scripts\/rad094-seeded-source\.mjs.*scripts\/rad094-seeded-twin\.mjs/, /^Knip .*files/, /^layer .*rad094-seeded-view/]) assert.ok(errors.some(e => pattern.test(e)), errors.join('\n'));
   } finally { rmSync(file, { force: true }); rmSync(twin, { force: true }); rmSync(view, { force: true }); }
 });
 
@@ -156,14 +156,23 @@ test('production sizes CLI exits 1 for a seeded page payload and newly added ove
   assert.ok(errors.some(e => e.startsWith('new image public/new.png:')));
 }));
 
-test('three QA audit scripts re-expand byte-identically to merged main; browser call trace and failure output are unchanged', async () => {
+test('QA audit scripts re-expand byte-identically to their originals; browser call trace and failure output are unchanged', async () => {
   const shared = readFileSync('scripts/qa/page-checks.mjs', 'utf8');
   const body = shared.slice(shared.indexOf('  const axe ='), shared.indexOf('\n  return { axe, noOverflow };'));
-  for (const name of ['hand', 'wrist', 'elbow']) {
+  const setupBody = shared.slice(shared.indexOf('  await page.goto'), shared.lastIndexOf('\n}'))
+    .replaceAll('${base}', '${BASE}').replaceAll('${locale}', '${loc}')
+    .replaceAll('${exam}', '${EXAM}').replaceAll('${out}', '${OUT}');
+  const priorReuseRef = '5fc5a9d4bf39ff1520b531396fa285de1a74294a';
+  const currentBaseRef = '50b6e803a8c972d279a3bcc2807d181d1b22b389';
+  const originals = [['hand', priorReuseRef], ['wrist', priorReuseRef], ['elbow', priorReuseRef],
+    ['ankle', currentBaseRef], ['lower-limb', currentBaseRef]];
+  for (const [name, ref] of originals) {
     const path = `scripts/qa/${name}-audit.mjs`;
-    const old = execFileSync('git', ['show', `5fc5a9d4bf39ff1520b531396fa285de1a74294a:${path}`], { encoding: 'utf8' });
-    const expanded = readFileSync(path, 'utf8').replace('import { pageChecks } from "./page-checks.mjs";\n', '')
-      .replace('  const { axe, noOverflow } = pageChecks(page, axeSrc, ok, tag);', body);
+    const old = execFileSync('git', ['show', `${ref}:${path}`], { encoding: 'utf8' });
+    const expanded = readFileSync(path, 'utf8')
+      .replace(/^import \{ (?:checkPracticeSetup, )?pageChecks \} from "\.\/page-checks\.mjs";\n/m, '')
+      .replace('  const { axe, noOverflow } = pageChecks(page, axeSrc, ok, tag);', body)
+      .replace('  await checkPracticeSetup(page, { base: BASE, locale: loc, exam: EXAM, out: OUT, tag, msgs, axe, noOverflow });', setupBody);
     assert.equal(expanded, old, path);
     const originalBody = old.slice(old.indexOf('  const axe ='), old.indexOf('\n\n  await page.goto', old.indexOf('  const axe =')));
     const original = new Function('page', 'axeSrc', 'ok', 'tag', originalBody + '\nreturn { axe, noOverflow };');

@@ -1,5 +1,5 @@
 import { spawnSync, execFileSync } from 'node:child_process';
-import { readFileSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -8,10 +8,14 @@ import { layerViolations } from './layers.mjs';
 
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const sha = value => createHash('sha256').update(value).digest('hex');
-export const cloneKey = clone => JSON.stringify([
-  [clone.firstFile.name, clone.secondFile.name].map(p => p.replaceAll('\\', '/').replace(process.cwd() + '/', '')).sort(),
-  clone.format, sha(clone.fragment),
-]);
+export function cloneKey(clone) {
+  const root = process.cwd().replaceAll('\\', '/') + '/';
+  const paths = [clone.firstFile.name, clone.secondFile.name].map(name => {
+    const path = name.replaceAll('\\', '/');
+    return path.startsWith(root) ? path.slice(root.length) : path;
+  });
+  return JSON.stringify([paths.sort(), clone.format, sha(clone.fragment)]);
+}
 
 export function checkDuplication(report, baseline, policy, longReport = report) {
   const errors = [];
@@ -72,27 +76,34 @@ export function run(args = process.argv.slice(2)) {
   const budget = json('docs/budgets.json').code_health;
   const errors = [], results = {};
   if (mode === 'source') {
-    for (const [tool, version] of Object.entries(policy.versions)) {
-      if (json(`node_modules/${tool}/package.json`).version !== version || json('package.json').devDependencies[tool] !== version) throw Error(`unpinned ${tool}`);
+    const { packages } = json('package-lock.json');
+    for (const tool of ['jscpd', 'knip']) {
+      const path = `node_modules/${tool}`;
+      const manifest = join(path, 'package.json');
+      if (!existsSync(manifest) || json(manifest).version !== packages[path]?.version) {
+        throw Error(`Project-installed ${tool} must match package-lock.json. Run npm ci.`);
+      }
     }
     const output = mkdtempSync(join(tmpdir(), 'rad094-cpd-'));
     try {
-      const b = json('docs/CODE_HEALTH_BASELINE_2026-11-03.json').duplication;
-      const scan = spawnSync(resolve('node_modules/.bin/jscpd'), [...b.paths, '--min-lines', String(b.minLines), '--min-tokens', String(b.minTokens), '--mode', b.mode,
-        '--format', b.format.join(','), '--ignore', b.ignore.join(','), '--reporters', 'json', '--output', output, '--silent'], { encoding: 'utf8' });
-      if (scan.error || scan.status !== 0) throw Error(`jscpd failed: ${scan.stderr}`);
+      const baseline = json('docs/CODE_HEALTH_BASELINE_2026-11-03.json');
+      const b = baseline.duplication;
+      // Absolute report paths preserve the input root for repo-relative clone keys.
+      const scanArgs = [...b.paths, '--min-lines', String(b.minLines), '--min-tokens', String(b.minTokens), '--mode', b.mode,
+        '--format', b.format.join(','), '--ignore', b.ignore.join(','), '--absolute', '--reporters', 'json', '--output', output, '--silent'];
+      const scan = spawnSync(resolve('node_modules/.bin/jscpd'), [...scanArgs, '--max-lines', '1000', '--max-size', '100kb'], { encoding: 'utf8' });
+      if (scan.error || scan.status !== 0) throw Error(`jscpd failed: ${scan.error?.message ?? scan.stderr}`);
       const report = json(join(output, 'jscpd-report.json'));
       // Keep the historical ratio comparable; also inspect large sources for NEW long clones.
-      const full = spawnSync(resolve('node_modules/.bin/jscpd'), [...b.paths, '--min-lines', String(b.minLines), '--min-tokens', String(b.minTokens), '--mode', b.mode,
-        '--format', b.format.join(','), '--ignore', b.ignore.join(','), '--max-lines', '1000000', '--max-size', '100mb', '--reporters', 'json', '--output', output, '--silent'], { encoding: 'utf8' });
-      if (full.error || full.status !== 0) throw Error(`long-clone scan failed: ${full.stderr}`);
+      const full = spawnSync(resolve('node_modules/.bin/jscpd'), [...scanArgs, '--max-lines', '1000000', '--max-size', '100mb'], { encoding: 'utf8' });
+      if (full.error || full.status !== 0) throw Error(`long-clone scan failed: ${full.error?.message ?? full.stderr}`);
       const longReport = json(join(output, 'jscpd-report.json'));
-      errors.push(...checkDuplication(report, json('docs/CODE_HEALTH_BASELINE_2026-11-03.json'), policy, longReport));
+      errors.push(...checkDuplication(report, baseline, policy, longReport));
       results.duplication = report.statistics.total;
       results.longCloneScan = longReport.statistics.total;
     } finally { rmSync(output, { recursive: true, force: true }); }
     const scan = spawnSync(resolve('node_modules/.bin/knip'), ['--config', 'knip.json', '--reporter', 'json'], { encoding: 'utf8' });
-    if (scan.error || ![0, 1].includes(scan.status)) throw Error(`Knip failed: ${scan.stderr}`);
+    if (scan.error || ![0, 1].includes(scan.status)) throw Error(`Knip failed: ${scan.error?.message ?? scan.stderr}`);
     const knip = checkKnip(JSON.parse(scan.stdout), policy.knipExceptions);
     if (scan.status === 1 && !JSON.parse(scan.stdout).issues.length) throw Error(`Knip failed: ${scan.stderr}`);
     errors.push(...knip.errors);
