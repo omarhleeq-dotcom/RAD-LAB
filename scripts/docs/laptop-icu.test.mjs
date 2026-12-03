@@ -13,8 +13,8 @@ const locale = { datlocprovider: 'i', datlocale: 'en-US', datcollate: 'en_US.UTF
 const sqlLocale = "select datlocprovider,datlocale,datcollate,datctype from pg_database where datname=current_database()";
 const docker = args => execFileSync('docker', args, { stdio: 'pipe', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
 
-test('pinned Supabase 17.11: single pass fails supautils; two passes restore exact event triggers, vault, ICU, roles and counts', { timeout: 300000 }, async () => {
-  const root = mkdtempSync(join(tmpdir(), 'rad086-icu-')), name = `rad086-icu-source-${process.pid}`;
+test('pinned Supabase 17.11: single pass fails supautils; two passes restore event triggers, paused cron jobs, vault, ICU, roles and counts', { timeout: 300000 }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'rad086-icu-')), name = `rad086-icu-source-${process.pid}`, db = 'rad_restore';
   const at = '20261031T123000Z', dir = join(root, 'store', at);
   const c = { backupRoot: root }, identity = join(root, 'identity');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -22,7 +22,8 @@ test('pinned Supabase 17.11: single pass fails supautils; two passes restore exa
   writeFileSync(identity, key, { mode: 0o600 });
   c.ageRecipient = execFileSync('age-keygen', ['-y', identity], { encoding: 'utf8' }).trim();
   try {
-    docker(containerArgs(name, locale));
+    docker([...containerArgs(name, locale), 'postgres', '-D', '/etc/postgresql',
+      '-c', `cron.database_name=${db}`, '-c', 'cron.launch_active_jobs=off']);
     for (let n = 0; ; n++) {
       if (n > 90) throw Error('STOP ICU source readiness');
       if (String(docker(['logs', name])).includes('PostgreSQL init process complete; ready for start up.')) {
@@ -32,8 +33,8 @@ test('pinned Supabase 17.11: single pass fails supautils; two passes restore exa
     }
     const q = sql => String(docker(['exec', name, 'psql', '-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'supabase_admin', '-d', 'postgres', '-c', sql])).trim();
     docker(['exec', name, 'createdb', '-U', 'supabase_admin', '-T', 'template0', '--encoding=UTF8',
-      '--locale-provider=icu', '--icu-locale=en-US', '--lc-collate=en_US.UTF-8', '--lc-ctype=en_US.UTF-8', 'synthetic']);
-    const qs = sql => String(docker(['exec', name, 'psql', '-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'supabase_admin', '-d', 'synthetic', '-c', sql])).trim();
+      '--locale-provider=icu', '--icu-locale=en-US', '--lc-collate=en_US.UTF-8', '--lc-ctype=en_US.UTF-8', db]);
+    const qs = sql => String(docker(['exec', name, 'psql', '-X', '-At', '-v', 'ON_ERROR_STOP=1', '-U', 'supabase_admin', '-d', db, '-c', sql])).trim();
     const actual = JSON.parse(qs(`select row_to_json(d) from (${sqlLocale}) d`));
     assert.deepEqual(actual, locale); // Proves the image really provides ICU and en_US.UTF-8.
     const version = Number(q('show server_version_num'));
@@ -44,24 +45,29 @@ test('pinned Supabase 17.11: single pass fails supautils; two passes restore exa
     // This fresh DB is owned by supabase_admin, so its public schema needs the
     // source-only grant before postgres can create its own function there.
     qs('GRANT USAGE, CREATE ON SCHEMA public TO postgres');
-    docker(['exec', name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'synthetic', '-c',
+    docker(['exec', name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', db, '-c',
       `CREATE FUNCTION public.rad086_event_fn() RETURNS event_trigger LANGUAGE plpgsql AS $$BEGIN END$$;
        CREATE EVENT TRIGGER rad086_owner_trigger ON ddl_command_end WHEN TAG IN ('CREATE TABLE', 'ALTER TABLE') EXECUTE FUNCTION public.rad086_event_fn();
        ALTER EVENT TRIGGER rad086_owner_trigger ENABLE ALWAYS;`]);
     qs(`CREATE FUNCTION public.rad086_admin_fn() RETURNS event_trigger LANGUAGE plpgsql AS $$BEGIN END$$;
         CREATE EVENT TRIGGER rad086_admin_trigger ON sql_drop EXECUTE FUNCTION public.rad086_admin_fn();
         ALTER EVENT TRIGGER rad086_admin_trigger DISABLE;`);
-    const dump = docker(['exec', name, 'pg_dump', '-U', 'supabase_admin', '-d', 'synthetic', '-Fc']);
+    const singleDump = docker(['exec', name, 'pg_dump', '-U', 'supabase_admin', '-d', db, '-Fc']);
+    docker(['exec', name, 'createdb', '-U', 'supabase_admin', '-T', 'template0', '--locale-provider=icu', '--icu-locale=en-US', '--lc-collate=en_US.UTF-8', '--lc-ctype=en_US.UTF-8', 'single_pass']);
+    const single = spawnSync('docker', ['exec', '-i', name, 'pg_restore', '--exit-on-error', '-U', 'supabase_admin', '--dbname', 'single_pass'], { input: singleDump, maxBuffer: 1024 * 1024 });
+    assert.equal(single.status, 1);
+    assert.ok(String(single.stderr).includes('Superuser owned event trigger must execute a superuser owned function'), 'single-pass must fail at the supautils ownership guard');
+    // Keep a real active job in the archive. It must survive without running on the restore target.
+    qs(`CREATE EXTENSION pg_cron;
+        SELECT cron.schedule('rad086_cron_witness', '1 second', 'INSERT INTO public.icu_witness VALUES (4) ON CONFLICT DO NOTHING');`);
+    const dump = docker(['exec', name, 'pg_dump', '-U', 'supabase_admin', '-d', db, '-Fc']);
     // A real role archive includes all image-managed roles, their settings and memberships.
     const roles = docker(['exec', name, 'pg_dumpall', '-U', 'supabase_admin', '--roles-only', '--no-role-passwords']);
     assert.match(String(roles), /CREATE ROLE supabase_admin;/);
     const toc = String(execFileSync('docker', ['exec', '-i', name, 'pg_restore', '--list'], { input: dump }));
     assert.ok(parseExtensions(toc).includes('supabase_vault'));
+    assert.ok(parseExtensions(toc).includes('pg_cron'));
     assert.equal(eventEntries(toc).find(e => e.name === 'rad086_owner_trigger').owner, 'postgres');
-    docker(['exec', name, 'createdb', '-U', 'supabase_admin', '-T', 'template0', '--locale-provider=icu', '--icu-locale=en-US', '--lc-collate=en_US.UTF-8', '--lc-ctype=en_US.UTF-8', 'single_pass']);
-    const single = spawnSync('docker', ['exec', '-i', name, 'pg_restore', '--exit-on-error', '-U', 'supabase_admin', '--dbname', 'single_pass'], { input: dump, maxBuffer: 1024 * 1024 });
-    assert.equal(single.status, 1);
-    assert.ok(String(single.stderr).includes('Superuser owned event trigger must execute a superuser owned function'), 'single-pass must fail at the supautils ownership guard');
     for (const [f, b] of [['project.dump', dump], ['roles.sql', roles]]) writeFileSync(join(dir, f), b, { mode: 0o600 });
     writeFileSync(join(dir, 'checksums.json'), JSON.stringify({ 'project.dump': sha256Bytes(dump), 'roles.sql': sha256Bytes(roles) }), { mode: 0o600 });
     writeFileSync(join(dir, 'db-meta.json'), JSON.stringify({ ...locale, server_version_num: version, encoding: 'UTF8', tables: [['public', 'icu_witness', 3]] }), { mode: 0o600 });
@@ -77,7 +83,14 @@ test('pinned Supabase 17.11: single pass fails supautils; two passes restore exa
           '-c', `ALTER ROLE supabase_admin SET rad086.image_only TO '${extraCanary}'`]);
       return runner(p, args, opts);
     };
-    const result = await restoreTest(c, { name: at, run: withImageExtra });
+    const result = await restoreTest(c, { name: at, run: withImageExtra, beforeTeardown: async ({ container, database }) => {
+      const target = sql => String(docker(['exec', container, 'psql', '-X', '-At', '-v', 'ON_ERROR_STOP=1',
+        '-U', 'supabase_admin', '-d', database, '-c', sql])).trim();
+      assert.equal(target("select count(*) from cron.job where jobname = 'rad086_cron_witness' and active"), '1');
+      await new Promise(r => setTimeout(r, 2100)); // Span two one-second job intervals.
+      assert.equal(target('select count(*) from public.icu_witness where id = 4'), '0');
+      assert.equal(target('select count(*) from cron.job_run_details'), '0');
+    } });
     assert.equal(result.supabase_admin_extra_settings_count, 1);
     assert.doesNotMatch(JSON.stringify(result), /PRIVATE_IMAGE_SETTING|rad086.image_only/);
     assert.equal(result.restore_test_pass, 1);

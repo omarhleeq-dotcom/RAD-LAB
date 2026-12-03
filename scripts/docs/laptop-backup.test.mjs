@@ -170,25 +170,33 @@ test('real local rehearsal (synthetic data, no provider): snapshot-consistent du
   assert.ok(log.some(e => e.kind === 'prune' && e.removed.includes('20261031T031500Z')) && log.filter(e => e.kind === 'stop').length >= 4);
   // Restore test with a fake docker: exact container flags, count comparison, extension STOP, and logged results.
   const calls = [];
-  const fake = (counts, avail = 'plpgsql\npgcrypto', locale = 'c||C|C') => (p, a, o) => {
+  const fake = (counts, avail = 'plpgsql\npgcrypto', locale = 'c||C|C', cron) => (p, a, o) => {
+    if (p === 'pg_restore' && cron) return String(execFileSync(p, a, o)) + '\n999999; 0 0 EXTENSION - pg_cron\n';
     if (p !== 'docker') return execFileSync(p, a, o);
     calls.push(a);
     if (a[0] === 'image') return 'sha256:' + 'a'.repeat(64);
     if (a[0] === 'logs') return 'PostgreSQL init process complete; ready for start up.';
     const sql = a.at(-1);
     if (sql === 'show server_version_num') return String(meta.server_version_num);
-    if (sql.includes('pg_available_extensions')) return avail;
+    if (sql.includes('pg_available_extensions')) return cron ? avail + '\npg_cron' : avail;
+    if (sql.includes('pg_settings')) return cron[Number(sql.includes('pg_extension'))];
     if (sql.includes('from pg_event_trigger')) return '[]';
     if (sql.includes('from pg_database')) return locale;
     const m = /count\(\*\) from "([^"]+)"\."(.*)"$/.exec(sql);
     return m ? String(counts[m[1] + '.' + m[2].replaceAll('""', '"')]) : '';
   };
-  const spawn = () => ({ status: 0, stdout: 'RAD086_supabase_admin_extra_settings []\n' });
+  const spawn = (_p, args) => {
+    calls.push(args);
+    return { status: 0, stdout: 'RAD086_supabase_admin_extra_settings []\n' };
+  };
   const good = { 'app.items': 25, 'public.Odd "Name"': 2 };
   const ok = await restoreTest(c, { name: 'monthly', run: fake(good), spawn, wait: async () => {} });
   assert.equal(ok.restore_test_pass, 1); assert.equal(ok.tables_mismatched, 0); assert.equal(ok.rows_restored, 27);
   const start = calls.find(a => a[0] === 'run');
-  assert.ok(start.includes('--network') && start[start.indexOf('--network') + 1] === 'none' && start.includes('--pull') && start.at(-1) === IMAGE);
+  assert.ok(start.includes('--network') && start[start.indexOf('--network') + 1] === 'none' && start.includes('--pull'));
+  assert.deepEqual(start.slice(start.indexOf(IMAGE)), [IMAGE, 'postgres', '-D', '/etc/postgresql',
+    '-c', 'cron.database_name=rad_restore', '-c', 'cron.launch_active_jobs=off']);
+  assert.ok(!calls.some(a => a.at(-1).includes('pg_settings'))); // This archive has no pg_cron.
   assert.ok(!start.some(x => /^(-p|-P|--publish|--publish-all|--privileged|--net=host)$/.test(x)) && !start.some(x => x.includes('PASSWORD')));
   assert.ok(start.some(x => x.includes('--lc-collate=C --lc-ctype=C')));
   assert.ok(calls.some(a => a[0] === 'rm' && a.includes('-v')));
@@ -199,6 +207,23 @@ test('real local rehearsal (synthetic data, no provider): snapshot-consistent du
   assert.deepEqual([results[2].stage, results[2].missing_extensions], ['extensions', 1]);
   for (const wrong of ['i||C|C', 'c|en-US|C|C', 'c||POSIX|C', 'c||C|POSIX'])
     await assert.rejects(restoreTest(c, { name: 'monthly', run: fake(good, 'plpgsql\npgcrypto', wrong), spawn, wait: async () => {} }), e => e.stage === 'collation');
+  const cronRun = states => restoreTest(c, { name: 'monthly', run: fake(good, undefined, undefined, states), spawn, wait: async () => {} });
+  const cronOrder = from => calls.slice(from).flatMap(args => {
+    const sql = args.at(-1);
+    if (sql.includes('pg_settings')) return [sql.includes('pg_extension') ? 'verify after' : 'verify before'];
+    if (args[3] === 'pg_restore' && args.includes('--dbname')) return ['apply'];
+    return args[0] === 'rm' ? ['cleanup'] : [];
+  });
+  let from = calls.length;
+  assert.equal((await cronRun(['t', 't'])).restore_test_pass, 1);
+  assert.deepEqual(cronOrder(from), ['verify before', 'apply', 'verify after', 'cleanup']);
+  from = calls.length;
+  await assert.rejects(cronRun(['f', 't']), e => e.stage === 'cron');
+  assert.deepEqual(cronOrder(from), ['verify before', 'cleanup']);
+  from = calls.length;
+  await assert.rejects(cronRun(['t', 'f']), e => e.stage === 'cron');
+  assert.deepEqual(cronOrder(from), ['verify before', 'apply', 'verify after', 'cleanup']);
+  assert.deepEqual(readEntries(c, identity).slice(-2).map(e => e.stage), ['cron', 'cron']);
   // A tampered archive is refused before any container exists.
   const before = calls.length, monthly = join(c.backupRoot, 'store', slotStamp(c.backupRoot, 'monthly'));
   writeFileSync(join(monthly, 'project.dump'), Buffer.concat([readFileSync(join(monthly, 'project.dump')), Buffer.from('x')]));
