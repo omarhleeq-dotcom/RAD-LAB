@@ -35,7 +35,7 @@ test('refuses all CLI selectors and non-loopback hosts before config, with redac
 });
 
 test('STOP preserves only known stages and SQLSTATE/errno classes, never messages or data', () => {
-  for (const stage of ['restore:roles', 'restore:restore', 'restore:counts', 'restore:rehearsal', 'connect', 'invalid_names', 'capacity']) {
+  for (const stage of ['restore:roles', 'restore:cron', 'restore:restore', 'restore:counts', 'restore:rehearsal', 'connect', 'invalid_names', 'capacity']) {
     const error = stageStop(stage, { code: '28000', message: 'PRIVATE_CANARY host/password/data' });
     assert.equal(stopLine(error), 'STOP rad062_laptop_rehearsal:' + stage + ' sqlstate=28000');
   }
