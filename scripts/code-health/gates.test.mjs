@@ -156,14 +156,23 @@ test('production sizes CLI exits 1 for a seeded page payload and newly added ove
   assert.ok(errors.some(e => e.startsWith('new image public/new.png:')));
 }));
 
-test('three QA audit scripts re-expand byte-identically to merged main; browser call trace and failure output are unchanged', async () => {
+test('QA audit scripts re-expand byte-identically to their originals; browser call trace and failure output are unchanged', async () => {
   const shared = readFileSync('scripts/qa/page-checks.mjs', 'utf8');
   const body = shared.slice(shared.indexOf('  const axe ='), shared.indexOf('\n  return { axe, noOverflow };'));
-  for (const name of ['hand', 'wrist', 'elbow']) {
+  const setupBody = shared.slice(shared.indexOf('  await page.goto'), shared.lastIndexOf('\n}'))
+    .replaceAll('${base}', '${BASE}').replaceAll('${locale}', '${loc}')
+    .replaceAll('${exam}', '${EXAM}').replaceAll('${out}', '${OUT}');
+  const priorReuseRef = '5fc5a9d4bf39ff1520b531396fa285de1a74294a';
+  const currentBaseRef = '50b6e803a8c972d279a3bcc2807d181d1b22b389';
+  const originals = [['hand', priorReuseRef], ['wrist', priorReuseRef], ['elbow', priorReuseRef],
+    ['ankle', currentBaseRef], ['lower-limb', currentBaseRef]];
+  for (const [name, ref] of originals) {
     const path = `scripts/qa/${name}-audit.mjs`;
-    const old = execFileSync('git', ['show', `5fc5a9d4bf39ff1520b531396fa285de1a74294a:${path}`], { encoding: 'utf8' });
-    const expanded = readFileSync(path, 'utf8').replace('import { pageChecks } from "./page-checks.mjs";\n', '')
-      .replace('  const { axe, noOverflow } = pageChecks(page, axeSrc, ok, tag);', body);
+    const old = execFileSync('git', ['show', `${ref}:${path}`], { encoding: 'utf8' });
+    const expanded = readFileSync(path, 'utf8')
+      .replace(/^import \{ (?:checkPracticeSetup, )?pageChecks \} from "\.\/page-checks\.mjs";\n/m, '')
+      .replace('  const { axe, noOverflow } = pageChecks(page, axeSrc, ok, tag);', body)
+      .replace('  await checkPracticeSetup(page, { base: BASE, locale: loc, exam: EXAM, out: OUT, tag, msgs, axe, noOverflow });', setupBody);
     assert.equal(expanded, old, path);
     const originalBody = old.slice(old.indexOf('  const axe ='), old.indexOf('\n\n  await page.goto', old.indexOf('  const axe =')));
     const original = new Function('page', 'axeSrc', 'ok', 'tag', originalBody + '\nreturn { axe, noOverflow };');

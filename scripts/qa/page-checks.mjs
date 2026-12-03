@@ -1,3 +1,5 @@
+import { startPractice } from "./workspace.mjs";
+
 // Shared byte-identical axe and overflow checks; callers retain sequence, messages and failure accounting.
 export function pageChecks(page, axeSrc, ok, tag) {
   const axe = async (area) => {
@@ -7,4 +9,14 @@ export function pageChecks(page, axeSrc, ok, tag) {
   };
   const noOverflow = async (area) => ok(`${tag} no horizontal overflow ${area}`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   return { axe, noOverflow };
+}
+
+export async function checkPracticeSetup(page, { base, locale, exam, out, tag, msgs, axe, noOverflow }) {
+  await page.goto(`${base}/${locale}/xray/${exam}`, { waitUntil: "networkidle" });
+  await axe("exam hub");
+  await page.goto(`${base}/${locale}/xray/${exam}/practice`, { waitUntil: "networkidle" });
+  await axe("setup");
+  await startPractice(page, msgs);
+  await noOverflow("setup");
+  await page.screenshot({ path: `${out}/${tag.replace("/", "-")}-setup.png`, fullPage: true });
 }

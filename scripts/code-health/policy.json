@@ -41,6 +41,31 @@
       "reason": "Existing approved Assess D/base service-check occurrence, shortened from lines 19–64 to 19–51 by the scanner upgrade on unchanged source. Preserve differing RPC contracts and negative witnesses."
     },
     {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-e-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and E practical presentations. Each must be directly pasteable for its distinct RPC and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-f-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and F history and consent v1. Each must be directly pasteable for its distinct response and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-d-closed-service-check.js\",\"scripts/pilot/assess-retention-closed-service-check.js\"],\"javascript\",\"43ddb9468dfa6ec5ddf6afa4c3d0d3f1258a506c90fd535e9fdc7f6189945f68\"]",
+      "count": 1,
+      "reason": "Standalone console bootstrap for D content metadata and retention consent v2. The retention check must remain directly pasteable for its independent owner and participant rehearsal."
+    },
+    {
+      "key": "[[\"scripts/qa/ankle-audit.mjs\",\"scripts/qa/lower-limb-audit.mjs\"],\"javascript\",\"47352f6b80acd18d206780cfa80ae1e412de607feba2de4f3d932cf95a348507\"]",
+      "count": 1,
+      "reason": "Attempt sequence remaining after sharing identical setup and accessibility checks. Keep the ankle and knee or foot scenarios independently readable with their own controls, marker sides and score selectors."
+    },
+    {
+      "key": "[[\"src/data/exams/xray/chest-ap-supine.ts\",\"src/data/exams/xray/chest-lateral-erect.ts\"],\"typescript\",\"5852d851a6c684812cce2de8ee9e343940be741009ba025b4b5a0030e778f1c2\"]",
+      "count": 1,
+      "reason": "Existing PA rule and critical-finding lookup in separately reviewed AP supine and lateral erect exam definitions. Preserve the projection-specific evidence and scoring declarations pending clinical review."
+    },
+    {
       "key": "[[\"src/features/positioning/detector-figures.tsx\",\"src/features/positioning/detector-figures.tsx\"],\"javascript\",\"5165c417abdcb140feb5d5db0885a50210de013a7740ee0a33dcbe5c7effc54f\"]",
       "count": 1,
       "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
