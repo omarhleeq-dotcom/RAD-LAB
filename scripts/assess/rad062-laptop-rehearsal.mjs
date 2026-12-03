@@ -19,7 +19,7 @@ export function localOnly(args, env) {
 const errnoClasses = new Set(Object.keys(constants.errno));
 const sqlstatePattern = /^(?:[0-9]{2}|0[A-Z]|[A-Z][0-9]|HV|XX)[0-9A-Z]{3}$/;
 const rehearsalStage = /^(M0[1-8]|check_[0-9]{2}|selectors|database_owner|socket_auth|connect|inspect|apply_role|pre_diagnostic|pre_frozen_b|transition|counts|data_precheck|invalid_names|capacity|teardown)$/;
-const restoreStage = /^restore:(select|verify|meta|image|container|ready|version|extensions|roles|collation|restore|counts|rehearsal|log|locale)$/;
+const restoreStage = /^restore:(select|verify|meta|image|container|ready|version|extensions|roles|collation|cron|restore|counts|rehearsal|log|locale)$/;
 export function stageStop(stage, error) {
   const stop = new Stop(rehearsalStage.test(stage) || restoreStage.test(stage) ? stage : 'internal');
   const state = error?.sqlstate ?? error?.code;
@@ -193,7 +193,7 @@ export async function rehearse(c, { env = process.env, observeFrozenB, synthetic
     if (program !== 'docker') return execFileSync(program, args, opts);
     if (args[0] === 'run') {
       container = args[args.indexOf('--name') + 1];
-      args = [...args.slice(0, -1), '--mount', `type=bind,src=${socket},dst=/var/run/postgresql`, args.at(-1)];
+      args = ['run', '--mount', `type=bind,src=${socket},dst=/var/run/postgresql`, ...args.slice(1)];
     }
     if (args[0] === 'rm') {
       // Image startup may chown/chmod the mounted socket directory (including sticky bit).
