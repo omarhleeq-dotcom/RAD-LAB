@@ -7,6 +7,7 @@ import type {QueryResult} from 'pg';
 import {openRad085Database} from './rad085-local-db';
 import {catalogueFixture,modes,sql} from './rad062-m09-fixture';
 import {fixture,id} from './selfservice-fixture';
+import {hasSelfServiceSchema} from './selfservice/adapter';
 import {executeGradingWorker} from './server-worker';
 import {createGradingWorkerBinding} from './server-runtime';
 import {gcsWitnessStore,type WitnessStore,type StoredWitness} from './witness';
@@ -42,7 +43,7 @@ export async function productionPromotion(mode:typeof modes[number],deferred?:(c
    // production function bodies and all ACL/default ACL statements in this scope.
    const roles=[...readFileSync('supabase/fixtures/production-schema-2026-11-01/roles.sql','utf8').matchAll(/^CREATE ROLE ([a-z_]+);$/gm)].map(m=>m[1]);
    const bootstrapSql='drop schema assess cascade;drop schema public cascade;drop schema auth cascade;create schema public authorization postgres;'+roles.map(role=>
-    `do $$begin if not exists(select 1 from pg_roles where rolname='${role}') then create role ${role} nologin;end if;end$$;`).join('\n')+productionApplicationSql()+"grant assess_job_a to postgres with admin option, inherit false, set false;grant pg_signal_backend to postgres;";
+    `do $$begin if not exists(select 1 from pg_roles where rolname='${role}') then create role ${role} nologin;end if;end$$;`).join('\n')+productionApplicationSql()+"grant assess_job_a to postgres with admin option, inherit false, set false;grant pg_signal_backend to postgres;grant authenticated to postgres with inherit false, set true;";
    if(mode==='embedded'){
     // Preserve PG18's immutable initial superuser; execute application SQL as a
     // separate non-superuser postgres, matching the pinned provider image.
@@ -248,7 +249,40 @@ export async function productionPromotion(mode:typeof modes[number],deferred?:(c
    ])expect(flatten(await db.admin.query(s4Ready.replace('begin read only;','begin;'+change+';'))).filter(r=>r.ok!==true).map(r=>r.check_name)).toEqual(['functions']);
 
 
-   if(deferred)await deferred({db,snapshot,afterS4});
+   if(deferred){await deferred({db,snapshot,afterS4});return;}
+   await db.admin.query(sql('20261105000700_rad105_rest_readiness.sql'));
+   const afterRest=await snapshot();
+   expect(afterS4.filter(b=>JSON.stringify(b.doc)!==JSON.stringify(afterRest.find(a=>a.kind===b.kind&&a.name===b.name)?.doc))).toEqual([]);
+   expect(afterRest.filter(a=>!afterS4.some(b=>b.kind===a.kind&&b.name===a.name)).map(a=>a.name)).toEqual(['assess.selfservice_rest_ready_v1()']);
+
+   const restCheck=readFileSync('supabase/checks/selfservice-s4-rest-rad085-review-ready.sql','utf8');
+   const restRows=flatten(await db.admin.query(restCheck));
+   expect(restRows.filter(r=>r.ok!==true)).toEqual([]);
+   for(const change of [
+    'grant execute on function assess.selfservice_rest_ready_v1() to anon',
+    'alter function assess.selfservice_rest_ready_v1() volatile',
+   ])expect(flatten(await db.admin.query(restCheck.replace('begin read only;','begin;'+change+';'))).filter(r=>r.ok!==true).map(r=>r.check_name)).toEqual(['functions']);
+
+   const probe=async(claim:string,change?:string)=>{
+    await db.admin.query(change?'begin':'begin read only');
+    try {
+     if(change)await db.admin.query(change);
+     await db.admin.query('set local role authenticated');
+     await db.admin.query("select set_config('request.jwt.claim.sub',$1,true)",[claim]);
+     return (await db.admin.query('select assess.selfservice_rest_ready_v1() as ready')).rows[0]!.ready;
+    }finally{await db.admin.query('rollback');}
+   };
+   expect(hasSelfServiceSchema(await probe(id(2)))).toBe(true);
+   expect(await probe('')).toEqual({version:1,routes:[]});
+   for(const drift of [
+    'revoke execute on function assess.command_v2(uuid,uuid,integer,jsonb) from authenticated',
+    'alter function assess.command_v2(uuid,uuid,integer,jsonb) rename to command_v2_old',
+    "create function assess.command_v2(p_session uuid) returns jsonb language sql as $$select '{}'::jsonb$$",
+   ])expect(hasSelfServiceSchema(await probe(id(2),drift))).toBe(false);
+   for(const role of ['anon','service_role','assess_worker','assess_authoring_bridge']) {
+    const grants=await db.admin.query("select has_function_privilege($1,'assess.selfservice_rest_ready_v1()','EXECUTE') as allowed",[role]);
+    expect(grants.rows[0]!.allowed).toBe(false);
+   }
 
 
   }finally{await db.close();}

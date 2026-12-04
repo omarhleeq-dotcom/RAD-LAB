@@ -41,14 +41,15 @@
     "20261105000300_rad105_selfservice_s2.sql",
     "20261105000400_rad105_eligibility_read.sql",
     "20261105000500_rad105_ui_reads.sql",
-    "20261105000600_rad105_worker_health.sql"
+    "20261105000600_rad105_worker_health.sql",
+    "20261105000700_rad105_rest_readiness.sql"
   ],
   "checks": [
     "supabase/checks/training-ready.sql",
     "supabase/checks/comparison-ready.sql",
     "supabase/checks/selfservice-assess-mixed-ready.sql",
     "supabase/checks/selfservice-assess-practical-ready.sql",
-    "supabase/checks/selfservice-s4-rad085-review-ready.sql",
+    "supabase/checks/selfservice-s4-rest-rad085-review-ready.sql",
     "supabase/checks/selfservice-assess-history-ready.sql",
     "supabase/checks/selfservice-assess-retention-ready.sql",
     "supabase/checks/owner-dashboard-ready.sql",
@@ -100,7 +101,7 @@
     "src/features/assess/AuthoringEntry.tsx": "2abd42dd80e3a1572d563df78cc7c3f2420b9703b094557ad826fc427fa7af52",
     "src/features/authoring-review/sql-adapter.ts": "d4fd25d7896a6888a37a018bd1317fa1e12cf7e6c44ffcfe775d3c319d8356ea",
     "src/features/assess/manual-grading-data.ts": "285fc0e8f2be3c76fd0838cbef23ede79e08789d32ca560df4c9fd2488bd8575",
-    "src/features/assess/selfservice/adapter.ts": "349386506711fc5bfa24599c1dc729946e87bcaa4ef924b724c3eaf10a3fd5aa",
+    "src/features/assess/selfservice/adapter.ts": "e61736fcaf801e29fcfad01ba9dbc3387ce3be725a7b464c3933b6f0ab708864",
     "src/features/assess/selfservice/runner.ts": "587bd24e049594c093321b04c84d6389023f3eb71bea7436fe066b364543e8ee",
     "src/features/assess/selfservice/SelfServiceSession.tsx": "72b9f9a3149936ef3e3ab93b75c4c1d383b9ce2ac0f26d23a536ced9d91e603b"
   },

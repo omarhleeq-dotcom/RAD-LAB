@@ -53,6 +53,7 @@ it('pins all required/deferred migrations, checks and the promoted marker', () =
   '20261105000400_rad105_eligibility_read.sql',
   '20261105000500_rad105_ui_reads.sql',
   '20261105000600_rad105_worker_health.sql',
+  '20261105000700_rad105_rest_readiness.sql',
  ]);
  expect(manifest.deferredMigrations).toEqual({}); // Owner-approved window promotion: restore the exact empty deferred pin.
  expect(manifest.checks).toEqual([
@@ -60,7 +61,7 @@ it('pins all required/deferred migrations, checks and the promoted marker', () =
   'supabase/checks/comparison-ready.sql',
   'supabase/checks/selfservice-assess-mixed-ready.sql',
   'supabase/checks/selfservice-assess-practical-ready.sql',
-  'supabase/checks/selfservice-s4-rad085-review-ready.sql',
+  'supabase/checks/selfservice-s4-rest-rad085-review-ready.sql',
   'supabase/checks/selfservice-assess-history-ready.sql',
   'supabase/checks/selfservice-assess-retention-ready.sql',
   'supabase/checks/owner-dashboard-ready.sql',
@@ -71,5 +72,5 @@ it('pins all required/deferred migrations, checks and the promoted marker', () =
  ]);
  expect(execFileSync(process.execPath, ['scripts/pages/pilot-schema-gate.mjs', '--print-marker'], {
   encoding: 'utf8', env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: 'https://vlacestfruxooznrcjqc.supabase.co' },
- }).trim()).toBe('pilot-v1:8c8207de423ba717b4607f3d9cd029f2f16436f4f6e4b8df06679eff3cc2dedc');
+ }).trim()).toBe('pilot-v1:550d9399ca536a1ae265af742eb5904833b8897235f326efc3ea1eb3e87d0e25');
 });

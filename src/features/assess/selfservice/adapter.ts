@@ -12,16 +12,20 @@ const optionalTime = (v: unknown) => v === null ? null : time(v);
 const boolean = (v: unknown): boolean => typeof v === 'boolean' ? v : invalid();
 const label = (v: unknown): string => typeof v === 'string' && v.length > 0 && v.length <= 200 ? v : invalid();
 export const SELF_SERVICE_RPCS = ['quiz_capability_v1','quiz_permissions_v1','quiz_permission_v1','quiz_publish_v1','assignment_schedule_v2','pool_recommendation_v1','extra_time_v1','new_attempt_v1','quiz_close_v1','assignment_close_v2','assignment_status_v1','attempt_eligibility_page_v1','student_exams_page_v1','history_page_v2','selfservice_metadata_page_v1','owner_resume_v1','witness_accept_v1'] as const;
-/** Read schema metadata first. An absent/hidden/unreadable OpenAPI document fails closed without probing missing RPCs. */
+const requiredRoutes = [...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'];
 export function hasSelfServiceSchema(raw: unknown): boolean {
- return isObject(raw) && isObject(raw.paths) && [...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'].every(name => Object.hasOwn(raw.paths as object, '/rpc/' + name));
+ if (!isObject(raw) || raw.version !== 1 || !Array.isArray(raw.routes) || raw.routes.length !== requiredRoutes.length) return false;
+ const routes = new Set(raw.routes);
+ return requiredRoutes.every(name => routes.has(name));
 }
 export async function bindSelfService(client: SupabaseClient, signal: AbortSignal): Promise<SelfServicePort | null> {
  if (!PILOT) return null;
- const { data } = await client.auth.getSession();
- if (!data.session) return null;
- const response = await fetch(PILOT.url + '/rest/v1/', { signal, cache: 'no-store', headers: { apikey: PILOT.key, Authorization: 'Bearer ' + data.session.access_token, 'Accept-Profile': 'assess', Accept: 'application/openapi+json' } });
- if (!response.ok || !hasSelfServiceSchema(await response.json())) return null;
+ try {
+  const { data } = await client.auth.getSession();
+  if (!data.session) return null;
+  const response = await fetch(PILOT.url + '/rest/v1/rpc/selfservice_rest_ready_v1', { method: 'GET', signal, cache: 'no-store', headers: { apikey: PILOT.key, Authorization: 'Bearer ' + data.session.access_token, 'Accept-Profile': 'assess', Accept: 'application/json' } });
+  if (!response.ok || !hasSelfServiceSchema(await response.json())) return null;
+ } catch { return null; }
  return createSelfServicePort(async (name,args) => {
   const { data,error } = await client.schema('assess').rpc(name,args).retry(false).abortSignal(signal);
   if (error) throw error; return data;

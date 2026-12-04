@@ -21,8 +21,9 @@
 ## 2. جرد المحتوى (L)
 `owner_sql -f supabase/staged/self-service/p6-inventory.sql`؛ سجّل عدد العناصر المتاحة، دون نسخ النص. ملف20عنصرًا الحقيقي يظل لدى المالك وخطوة15 لا تبدأ من جرد Git. **Expected:** جرد مقروء، وfixtures هندسية للمسارات الثلاثة في13. **STOP:** خطأ أو مصدر غير واضح. **rollback:** لا محتوى جديد أو تركيب بديل.
 
-## 3. تطبيق SQL المرحلي (L) — كل ملف معاملة واحدة تتراجع كاملة عند الفشل
-بالترتيب، عبر مسار migrations المراجع فقط، بعد فحص ledger لرفض التكرار:
+## 3. تطبيق SQL المرحلي (L) — معاملة واحدة لكل ملف
+3.1 من P0 جديد فقط، طبّق الملفات الستة بالترتيب بعد فحص ledger وغياب علاماتها. إذا أثبت سجل المالك التزاماتها الستة وفحوصها، كما في نافذة 2026-12-04، ابدأ من 3.2.
+
 ```bash
 owner_sql -f supabase/migrations/20261105000100_rad105_windows.sql
 owner_sql -f supabase/migrations/20261105000200_rad105_witness.sql
@@ -34,8 +35,11 @@ owner_sql -f supabase/migrations/20261105000600_rad105_worker_health.sql
 لا تطبق مصادر P1/P5 المرحلية مرة ثانية. في اتصال واحد اضبط `set radlab.expected_gate='closed'` ثم شغّل selfservice-s4-rad085-review-ready.sql وselfservice-ready.sql وselfservice-s2-ready.sql وselfservice-s3-ready.sql من `supabase/checks/`.
 **Expected:** COMMIT لكل ملف وكل صف ok=true؛ functions `50f46f597788805b0e67bc40c04401d4` وrelations `5c45889099a878446fd3a16a9569940f`. **STOP:** خطأ/صف مفقود/drift. **rollback:** المعاملة الفاشلة ROLLBACK؛ لا عكس ارتجالي لترحيل ناجح، نفذR ومصالحة migration لاحقة مراجعة.
 
+3.2 بعد نجاح فحوص الستة وقبل أي نشر، تحتاج إضافة REST إلى قبول الرأس وإذن مالك صريح. تحقّق من إغلاق gate وNOLOGIN، غياب `assess.selfservice_rest_ready_v1()`، وتوافق ledger مع سجل الستة. طبّق `supabase/migrations/20261105000700_rad105_rest_readiness.sql` وحده. بعد COMMIT شغّل `selfservice-s4-rest-rad085-review-ready.sql` بدل فحص S4 السابق مع `expected_gate=closed` في الاتصال نفسه. **Expected:** 11 صفًا ناجحًا، functions `837b36db42d4154cd8a5e1bcf7930dc4` وrelations `5c45889099a878446fd3a16a9569940f`.
+عند انقطاع أو غياب ACK استخدم R وأثبت الأثر والـledger باستعلامات قراءة فقط. وجود جزئي أو اختلاف يبقى STOP ويتطلب مصالحة مراجعة؛ لا تعِد ملفًا سبق التزامه. سجل تطبيق SQL اليدوي لا يحدّث ledger تلقائيًا؛ [مسار المصالحة](PILOT_SUPABASE_SETUP.md).
+
 ## 4. دمج PR الترقية وفتح النشر (GitHub، L)
-4.1 في النافذة المأذونة فقط وبعد قبول S4، تحقق من دليل النسخة الحديثة في0.2 ومن نجاح كل فحوص SQL في3 والبوابة مغلقة. افحص `GET /rest/v1/` على المشروع نفسه بجلسة مستخدم مصادق ومفتاح النشر، مع `Accept-Profile: assess` و`Accept: application/openapi+json`. طابق كل مسارات RPC التي يتحقق منها [حارس الواجهة](../src/features/assess/selfservice/adapter.ts) وسجّل النتيجة دون رموز الجلسة. يبقى فحص `unavailable` عند غياب المخطط أو إخفائه في بيئة الاختبار دون استدعاء RPC. **STOP:** أي دليل ناقص أو REST مخفي/غير جاهز؛ أبقِ البوابة مغلقة ولا تضبط علامة النشر أو توسّع الصلاحيات.
+4.1 بعد فحوص3 والبوابة مغلقة، استخدم جلسة مستخدم مصادق ومفتاح النشر في طلب `GET /rest/v1/rpc/selfservice_rest_ready_v1` على المشروع نفسه، مع `Accept-Profile: assess` و`Accept: application/json`. **Expected:** HTTP200 و`version=1` و21 اسمًا تطابق [حارس الواجهة](../src/features/assess/selfservice/adapter.ts) دون تكرار. سجّل الحالة والعدد فقط. يفحص RPC كتالوج التوقيعات وصلاحية التنفيذ دون تشغيل عمليات الامتحان. بوابة Supabase تتطلب مفتاحًا سريًا للـOpenAPI الجذري؛ هذا الطلب يستخدم واجهة العميل العادية. **STOP:** أي نقص أو خطأ أو تأخر cache؛ تبقى البوابة مغلقة وVariable دون تغيير.
 
 4.2 بعد نجاح4.1 وبأمر المالك الصريح، ادمج PR الترقية. من نسخة `main` المدموجة، استخدم عنوان المشروع العام نفسه المضبوط في GitHub Actions واحسب علامة S4 محليًا:
 
@@ -43,7 +47,7 @@ owner_sql -f supabase/migrations/20261105000600_rad105_worker_health.sql
 NEXT_PUBLIC_SUPABASE_URL='https://<مرجع-المشروع>.supabase.co' node scripts/pages/pilot-schema-gate.mjs --print-marker
 ```
 
-**Expected:** السطر الوحيد `pilot-v1:8c8207de423ba717b4607f3d9cd029f2f16436f4f6e4b8df06679eff3cc2dedc`. بعد التطابق يحدّث المالك `PILOT_SCHEMA_VERIFIED` وحدها بهذا الناتج في **Settings → Secrets and variables → Actions → Variables**. أعد تشغيل Deploy Pages المحظور للـcommit المراجع على `main` وتحقق من نجاح بوابة المخطط والنشر. **STOP:** اختلاف المشروع أو العلامة أو الـcommit، أو فشل البوابة. **rollback:** R؛ لا تتجاوز البوابة أو تستبدل العلامة لتجاوز الفشل.
+**Expected:** السطر الوحيد `pilot-v1:550d9399ca536a1ae265af742eb5904833b8897235f326efc3ea1eb3e87d0e25`. بعد التطابق يحدّث المالك `PILOT_SCHEMA_VERIFIED` وحدها بهذا الناتج في **Settings → Secrets and variables → Actions → Variables**. أعد تشغيل Deploy Pages المحظور للـcommit المراجع على `main` وتحقق من نجاح بوابة المخطط والنشر. **STOP:** اختلاف المشروع أو العلامة أو الـcommit، أو فشل البوابة. **rollback:** R؛ لا تتجاوز البوابة أو تستبدل العلامة لتجاوز الفشل.
 
 ## 5. الصورة والـJob (L، Cloud Shell)
 5.1 ابنِ مرتين `node scripts/assess/build-grading-worker.mjs --selfservice-r1` من الرأس المدموج؛ قارن manifestSha256، وابنِ [الصورة بالـdigest](ASSESS_ENABLEMENT_WINDOW_RUNBOOK.md#3-w4-image-by-digest-l-20-min). لاحقًا كرر للرأسيْن r2/r3؛ لا تنسخ فوق المدخل v1 الأصلي. **Expected:** كل manifest.selfservice يطابق مرحلته، Dockerfile/base ثابتان، USER=node، المصدر بلا أسرار. **STOP:** فرق أو فشل رفع. **rollback:** لا ربط، R عند وجود تنفيذ.
@@ -81,7 +85,7 @@ Pause/صفرruns، اربطdigest r3، أزل mount وصلاحية تصديق B 
 12.4 تقييد المصدر: [خيارات وكلفة S4](ASSESS_S4_OPERATIONS.md#source-restrictions--cost-stop-sources-read-2026-11-05). **Expected:** قرار مالك موثق بعد التسعير والـentitlement وتحقق IPv6/IPv4 ووصول اللابتوب والبديل والعامل؛ افحص أولًا CIDR الشبكة dual-stack القائمة ومن يشاركها، ولا تصف subnet بأنها عزل لدور واحد. **STOP:** ميزة مدفوعة أو زيادة كلفة بلا قرار؛ لا NAT/IP/plan upgrade أو pooler fallback. **rollback:** لا تفعيل؛ لا تدّعِ تقييدًا من TLS وحده.
 
 ## 12ب. عدّ كتالوج المحاكي (قراءة فقط، قبل الخطوة 13)
-أعد أولًا selfservice-s4-rad085-review-ready.sql مع expected_gate=open في الاتصال نفسه؛ كل الصفوف ناجحة. ثم `owner_sql -f supabase/manual/rad105-simulator-catalogue-count.sql`؛ الحزمة الأصلية تقرأ authoring_references وتجمع kind/active/count فقط. فحص fingerprint منفصل، ولا تدّعِ أن counts تفحص private_items أو صحة publication. **Expected:** active غير صفر لكل simulator-part/full-practical المطلوب، وربط fixtures الصحيحة يثبت منفصلًا في13. **STOP:** drift أو صفر أو مصدر/نسخة غير مثبتة. **rollback:** R؛ لا تعديل للحزمة أو seed محتوى طبي.
+أعد أولًا selfservice-s4-rest-rad085-review-ready.sql مع expected_gate=open في الاتصال نفسه؛ كل الصفوف ناجحة. ثم `owner_sql -f supabase/manual/rad105-simulator-catalogue-count.sql`؛ الحزمة الأصلية تقرأ authoring_references وتجمع kind/active/count فقط. فحص fingerprint منفصل، ولا تدّعِ أن counts تفحص private_items أو صحة publication. **Expected:** active غير صفر لكل simulator-part/full-practical المطلوب، وربط fixtures الصحيحة يثبت منفصلًا في13. **STOP:** drift أو صفر أو مصدر/نسخة غير مثبتة. **rollback:** R؛ لا تعديل للحزمة أو seed محتوى طبي.
 
 ## 13. الإثبات الكامل بلا يد المالك — ثلاثة امتحانات اصطناعية
 من الواجهة الأصلية وبحسابات اصطناعية موافق عليها: questions، mixed، full-practical؛ نسخة مراجعة مثبتة ومرتبطة، استهداف صحيح، نافذة افتراضية ساعتان وحد7أيام، Asia/Amman. انشر واختبر upcoming→open→active→submitted→grading→graded ثم history/result بالرؤية المقررة. التقديم عبر start_v2/command_v2، والتصحيح من Scheduler وصورة r3 المقيدة فقط؛ لا Manual Execute/claim/finish أو تغيير DB مساعد.
@@ -102,4 +106,4 @@ Pause/صفرruns، اربطdigest r3، أزل mount وصلاحية تصديق B 
 S2 مقبولة، والإشعارات OFF بشكل مستقل؛ تطبيق cron والأسرار والإيصال في النافذة فقط. لا request_id بدل receipt ولا held release عام.
 
 ## حد S3 قبل S4/P7
-S3 وساعتها مقبولتان؛ أدلة EN/AR390/1440 وaxe والعائلات يعاد استخدامها عند ثبات UI. OpenAPI/REST وschema detection بوابة صريحة في4؛ لا تجاوز guard. يبقى دليل P7 المباشر غير منفذ.
+S3 وساعتها مقبولتان؛ أدلة EN/AR390/1440 وaxe والعائلات يعاد استخدامها عند ثبات UI. فحص REST الموقّع بوابة صريحة في4؛ لا تجاوز guard. يبقى دليل P7 المباشر غير منفذ.

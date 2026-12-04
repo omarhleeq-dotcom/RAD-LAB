@@ -17,12 +17,29 @@ const id=(n:number)=>`00000000-0000-0000-0000-${String(n).padStart(12,'0')}`,now
 let root:Root,host:HTMLDivElement;
 beforeEach(()=>{host=document.createElement('div');document.body.append(host);root=createRoot(host);});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();vi.unstubAllGlobals();});
-it('schema absence/unreadability issues no missing RPC probes; complete schema is required',async()=>{
+it('binds through the read-only public-client route and requires every expected RPC',async()=>{
  const rpc=vi.fn(),client={auth:{getSession:async()=>({data:{session:{access_token:'synthetic'}}})},schema:()=>({rpc})} as unknown as SupabaseClient;
- vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({paths:{}})})));
- expect(await bindSelfService(client,new AbortController().signal)).toBeNull();expect(rpc).not.toHaveBeenCalled();
- const paths=Object.fromEntries([...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'].map(n=>['/rpc/'+n,{}]));
- expect(hasSelfServiceSchema({paths})).toBe(true);delete paths['/rpc/new_attempt_v1'];expect(hasSelfServiceSchema({paths})).toBe(false);
+ const routes=[...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'];
+ const ready={version:1,routes};
+ const probe=vi.fn(async()=>new Response(JSON.stringify(ready)));
+ vi.stubGlobal('fetch',probe);
+ const signal=new AbortController().signal;
+ expect(await bindSelfService(client,signal)).not.toBeNull();
+ expect(probe).toHaveBeenCalledExactlyOnceWith('https://synthetic.invalid/rest/v1/rpc/selfservice_rest_ready_v1',{
+  method:'GET',signal,cache:'no-store',headers:{apikey:'public-synthetic',Authorization:'Bearer synthetic','Accept-Profile':'assess',Accept:'application/json'},
+ });
+ for(const body of [{version:2,routes},{version:1,routes:routes.slice(1)},{version:1,routes:[routes[1],...routes.slice(1)]},{paths:{}}]){
+  expect(hasSelfServiceSchema(body)).toBe(false);
+  probe.mockResolvedValueOnce(new Response(JSON.stringify(body)));
+  expect(await bindSelfService(client,signal)).toBeNull();
+ }
+ probe.mockResolvedValueOnce(new Response('Secret API key required',{status:401}));
+ expect(await bindSelfService(client,signal)).toBeNull();
+ probe.mockResolvedValueOnce(new Response('not JSON'));
+ expect(await bindSelfService(client,signal)).toBeNull();
+ probe.mockRejectedValueOnce(new Error('connection failed'));
+ expect(await bindSelfService(client,signal)).toBeNull();
+ expect(rpc).not.toHaveBeenCalled();
 });
 it('rejects eligibility invented from failed state and reports definite stale/window/scope errors without retries',async()=>{
  const bad=createSelfServicePort(async()=>({version:1,serverTime:now,rows:[{sessionId:id(6),studentId:id(3),eligible:true,reason:'unknown-history',serverTime:now}],next:null}));
