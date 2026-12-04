@@ -9,7 +9,7 @@ Verified: أُعيد التحقق من #242 ورأس القاعدة المؤقت
 Verified: قارئ/hook إضافيان لـHome وCatalogue عبر getPilotClient وSessionProvider وواجهات Supabase المثبتة؛ لا API أو SQL جديد. إسقاط JSON يحتفظ بـtotal/passed/critical/categories وكل حقول الهوية والإصدار/المقارنة/التنسيق/الوقت؛ يعيد استعمال محلل history والـselectors القائمة.
 Verified: total/passed للاختيار والترتيب والحكم المحفوظ؛ id/time للفصل المستقر والـcursor؛ exam/case/definition/comparison/engine/producer/format لصلاحية التاريخ. critical/categories مطلوبان لفحص الصلاحية حتى إن لم تعرضهما البطاقة؛ لا حذف لهما لتصغير البيانات.
 Verified: الاستبعاد من النقل يقتصر على checks/thresholdMet/primaryVariant وأي مفاتيح نتيجة زائدة لا يستهلكها المحلل؛ لا استنتاج نجاح من درجة ولا إعادة حساب. unknown التاريخي والفحص المؤرشف يبقيان في التجميع والترتيب، ومسار العرض يختار الروابط بالطريقة السابقة.
-Verified: تعداد Home يظهر بعد نجاح وفحص استجابة summary فقط؛ Continue/Review والأحكام تنتظر كل صفحات الدفعة. أي رفض/مهلة يخفي البيانات الجزئية. جيل الحساب/الموافقة يعزل النتيجة فور render، وrefresh/unmount يلغيان النقل؛ لا cache مكتمل أو مشاركة حسابات أو إعادة تلقائية.
+Verified: تعداد Home يظهر بعد نجاح وفحص استجابة summary فقط؛ Continue/Review والأحكام تنتظر كل صفحات الدفعة. أي رفض/مهلة يخفي البيانات الجزئية. جيل الحساب/الموافقة يعزل النتيجة فور render، وrefresh/unmount يلغيان النقل؛ لا cache مكتمل أو مشاركة حسابات. يحتفظ طلب GET بإعادة المحاولة المدمجة في عميل Supabase للأعطال المؤقتة، ضمن مهلة الدفعة.
 Verified: مهلة15ث للدفعة كاملة تشمل اكتساب العميل؛ رفض مستقل عن تعاون النقل مع abort، وفحص الرد المتأخر قبل النشر. لا تغييرات للكتابات أو SessionProvider أو سلوك التدريب التفصيلي.
 
 ## 3. المهمة والقياسات
@@ -77,8 +77,8 @@ Verified: لا تعديل طب أو scoring أو shuffle أو صور/مشاهد 
 
 ## 6. QA وحدوده
 Verified: اختبارات موجهة120/120 عبر9 ملفات، ومنها legacy saved-results/training/saved-training وحراس manifest/schema وcredits/status. بعد إضافتي التغطية النهائيتين نجحت اختبارات P2 الجديدة40/40؛ التوقعات القديمة لم تتغير.
-Verified: تكافؤ النصوص والروابط وأصناف verdict DOM كاملةً بين المصدرين في كل160 عينة؛ اختبارات0/7/100/101/499/500/503، ties/ordering/review وunknown/archived/high-score failure، و14 نوع سجل مشوه مرفوض بالطريقة السابقة.
-Verified: counts الناجحة فقط، أخطاء401/403/500، تبديل الهوية وجيل الحساب، الخروج/التعليق/سحب الموافقة/غياب provider، refresh بعد محاولة جديدة، unmount/remount، مهلة العميل والنقل والرد المتأخر بلا retry.
+Verified: قورنت النصوص والروابط وأصناف verdict DOM بين آخر عينتي before/after لكل سيناريو، بإجمالي8 مقارنات. اختبارات0/7/100/101/499/500/503، ties/ordering/review وunknown/archived/high-score failure، و14 نوع سجل مشوه مرفوض بالطريقة السابقة.
+Verified: counts الناجحة فقط، أخطاء401/403/500، تبديل الهوية وجيل الحساب، الخروج/التعليق/سحب الموافقة/غياب provider، refresh بعد محاولة جديدة، unmount/remount، مهلة العميل والنقل والرد المتأخر. لم يعد hook بدء القراءة بعد خطأ403 أو انتهاء المهلة.
 Verified:16 حالة Home/Catalogue ×EN/AR ×390/1440 ×empty/503؛ axe WCAG2/2.1 A/AA بلا مخالفات، لا overflow أو page errors أو اتصال خارجي. هذه مكونات حقيقية مجمعة production مع حدود جلسة/HTTP اصطناعية.
 Verified: health:source صفر أخطاء؛ health:test9/9؛ lint للملفات المعدلة ناجح، والفحص العام كشف التحذيرين السابقين وإشكال probe صُحح ثم فُحص. فحص TypeScript المباشر لا أخطاء P2؛ بقيت4 أخطاء route types قديمة للمسار emergency بسبب تعذر typegen.
 Verified: شُغّل check/build/build:pages محليًا؛ توقفت عند ERR_SWC_NATIVE_CACHE. اختيار cache خاص/المسار المؤقت المدعوم لم يحل قيد البيئة؛ لا guard أو اعتماد غُيّر. health:sizes نجح على out الموجود مسبقًا، ولا يُعد إثبات بناء هذا الرأس.

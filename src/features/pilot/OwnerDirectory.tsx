@@ -20,8 +20,9 @@ export function OwnerDirectory({ revision=0, picker=false, selected=[], onSelect
  const [draft,setDraft]=useState(initialSearch),[search,setSearch]=useState(initialSearch),[innerStatus,setStatus]=useState("");
  const status=fixedStatus??innerStatus;
  const [position,setPosition]=useState<Position>(FIRST),[result,setResult]=useState<{key:string;account?:typeof state;page?:DirectoryPage;error?:boolean}>({key:""});
+ const [retry,setRetry]=useState(0);
  const idle=searchFirst&&!search;
- const key=JSON.stringify([owner,search,status,position,revision,approvedOnly]);
+ const key=JSON.stringify([owner,search,status,position,revision,approvedOnly,retry]);
  // A new filter, mutation revision or authorization starts a fresh boundary.
  const [seen,setSeen]=useState({status,account:state,revision});
  if(seen.status!==status||seen.account!==state||seen.revision!==revision){setSeen({status,account:state,revision});setPosition(FIRST);}
@@ -35,7 +36,14 @@ export function OwnerDirectory({ revision=0, picker=false, selected=[], onSelect
  const current=result.key===key&&result.account===state;
  const page=owner&&!idle&&current?result.page:undefined;
  return <section className="min-w-0 space-y-3" aria-label={t("search")} data-testid="owner-directory">
-   <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();setSearch(draft.trim());setPosition(FIRST);}}>
+   <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{
+    e.preventDefault();
+    const submitted=draft.trim();
+    // Restart this failed read without changing the shared request identity.
+    if(submitted===search&&position===FIRST&&current&&result.error)setRetry(n=>n+1);
+    setSearch(submitted);
+    setPosition(FIRST);
+   }}>
     <label className="min-w-0 flex-1 text-sm">{t("search")}<input type="search" maxLength={100} className="mt-1 block w-full rounded border border-line bg-panel p-2" value={draft} onChange={e=>setDraft(e.target.value)}/></label>
     {!approvedOnly&&fixedStatus===undefined&&<label className="text-sm">{t("status")}<select className="mt-1 block rounded border border-line bg-panel p-2" value={status} onChange={e=>{setStatus(e.target.value);setPosition(FIRST);}}><option value="">{t("all")}</option>{["pending","approved","suspended"].map(s=><option key={s} value={s}>{t(s)}</option>)}</select></label>}
     <button className={ownerButton}>{t("searchAction")}</button>

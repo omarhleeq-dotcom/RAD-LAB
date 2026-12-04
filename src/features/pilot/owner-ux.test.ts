@@ -144,3 +144,29 @@ it('RAD-106: timeout and service errors end loading, late replies stay hidden, e
  await act(async()=>calls[1]!.resolve({data:null,error:{code:'42501'}}));expect(div.querySelector('[role="alert"]')).not.toBeNull();
  await click(div,messages('en').owner.refresh);await respond(calls[2]!);expect(div.querySelector('[data-testid="owner-directory"] [role="alert"]')).toBeNull();expect(div.textContent).toContain('Synthetic current');
 });
+it('RAD-106: resubmitting the same picker search after a timeout retries the first page',async()=>{
+ vi.useFakeTimers();
+ const {calls}=slowDirectory(),div=await mount(h(OwnerDirectory,{picker:true,searchFirst:true}));
+ const input=div.querySelector<HTMLInputElement>('input[type="search"]')!;
+ const searchLabel=messages('en').owner.dashboard.searchAction;
+ await act(async()=>{
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'Synthetic');
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ await click(div,searchLabel);
+ expect(calls).toHaveLength(1);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(15_000);});
+ expect(calls[0]!.signal?.aborted).toBe(true);
+ expect(div.querySelector('[role="alert"]')).not.toBeNull();
+
+ await click(div,searchLabel);
+ expect(calls).toHaveLength(2);
+ expect(calls[1]!.args).toEqual(calls[0]!.args);
+ expect(div.querySelector('[role="alert"]')).toBeNull();
+ await respond(calls[0]!,directory([person('Late result')]));
+ expect(div.textContent).not.toContain('Late result');
+ await respond(calls[1]!);
+ expect(div.textContent).toContain('Synthetic current');
+ await click(div,searchLabel);
+ expect(calls).toHaveLength(2);
+});
