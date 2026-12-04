@@ -90,13 +90,19 @@ it('actual session visibility rebinding and explicit refresh resynchronize from 
   return {data:{version:1,serverTime:iso(serverNow),next:null,rows:[{id:id(5),name:'Upcoming',track:'mixed',audience:'all-students',opensAt:iso(1000),closesAt:iso(3000),closed:false,sessionId:null,state:null,deadline:null,expiresAt:null,held:false,resultReady:false,grading:false,replacementGranted:false}]},error:null};
  });
  session.client={auth:{getSession:async()=>({data:{session:{access_token:'synthetic'}}})},schema:()=>({rpc:(name:string)=>{const p=rpc(name);return Object.assign(p,{retry:()=>p,abortSignal:()=>p});}})};
- const paths=Object.fromEntries([...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'].map(n=>['/rpc/'+n,{}]));
- vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({paths})})));
- await act(async()=>root.render(createElement(SelfServiceSession,{mode:'student'})));expect(host.querySelector('[data-state=upcoming]')).not.toBeNull();
+ const routes=[...SELF_SERVICE_RPCS,'start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'];
+ const probe=vi.fn(async(url:string,init:RequestInit)=>{
+  expect(url).toBe('https://synthetic.invalid/rest/v1/rpc/selfservice_rest_ready_v1');
+  expect(init.method).toBe('GET');
+  return new Response(JSON.stringify({version:1,routes}));
+ });
+ vi.stubGlobal('fetch',probe);
+ await act(async()=>root.render(createElement(SelfServiceSession,{mode:'student'})));expect(host.querySelector('[data-state=upcoming]')).not.toBeNull();expect(probe).toHaveBeenCalledTimes(1);
  await advance(3000);expect(host.querySelector('[data-state=missed]')).not.toBeNull();expect(rpc).toHaveBeenCalledTimes(1);
  serverNow=1500;Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});
- await act(async()=>document.dispatchEvent(new Event('visibilitychange')));expect(host.querySelector('[data-state=open]')).not.toBeNull();expect(rpc).toHaveBeenCalledTimes(2);
+ await act(async()=>document.dispatchEvent(new Event('visibilitychange')));expect(host.querySelector('[data-state=open]')).not.toBeNull();expect(rpc).toHaveBeenCalledTimes(2);expect(probe).toHaveBeenCalledTimes(2);
  serverNow=4000;await click(selfServiceStrings.en.refresh);expect(host.querySelector('[data-state=missed]')).not.toBeNull();expect(rpc).toHaveBeenCalledTimes(3);
  await act(async()=>root.unmount());unmounted=true;expect(vi.getTimerCount()).toBe(0);
  await act(async()=>document.dispatchEvent(new Event('visibilitychange')));expect(rpc).toHaveBeenCalledTimes(3);
+ expect(probe).toHaveBeenCalledTimes(2);
 });

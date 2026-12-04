@@ -30,7 +30,12 @@ try {
   `:args.path==='EmergencySession'?`export const useEmergencyAlternate=()=>new URLSearchParams(location.search).get('role')==='alternate';`:args.path==='P1Session'?`export const useSupervisorAppointment=()=>new URLSearchParams(location.search).get('role')==='supervisor';`:`
    const params=new URLSearchParams(location.search),clockCase=params.has('clock'),serverEpoch=Date.parse('2026-11-05T12:00:00Z'),received=performance.now(),iso=n=>new Date((clockCase?serverEpoch+performance.now()-received:Date.now())+n).toISOString(),fixed=n=>new Date(serverEpoch+n).toISOString(),id=n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0');let enabled=false,submitted=false;window.calls=[];
    const names=['quiz_capability_v1','quiz_permissions_v1','quiz_permission_v1','quiz_publish_v1','assignment_schedule_v2','pool_recommendation_v1','extra_time_v1','new_attempt_v1','quiz_close_v1','assignment_close_v2','assignment_status_v1','attempt_eligibility_page_v1','student_exams_page_v1','history_page_v2','selfservice_metadata_page_v1','owner_resume_v1','witness_accept_v1','start_v2','command_v2','read_mixed_session_v2','read_practical_session_v2'];
-   const originalFetch=fetch;globalThis.fetch=(input,init)=>String(input)==='https://synthetic.supabase.co/rest/v1/'?Promise.resolve(new Response(JSON.stringify({paths:params.has('unavailable')?{}:Object.fromEntries(names.map(n=>['/rpc/'+n,{}]))}),{status:200})):originalFetch(input,init);
+   const originalFetch=fetch;globalThis.fetch=(input,init)=>{
+    const url=new URL(String(input),location.href);
+    if(url.origin!=='https://synthetic.supabase.co')return originalFetch(input,init);
+    if(url.pathname!=='/rest/v1/rpc/selfservice_rest_ready_v1'||init?.method!=='GET')throw Error('Unexpected synthetic REST request');
+    return Promise.resolve(Response.json({version:1,routes:params.has('unavailable')?[]:names}));
+   };
    const envelope=rows=>({version:1,rows,next:null,serverTime:iso(0)});
    const rpc=async(name,args={})=>{
     window.calls.push({name,args});if(name==='consent_v3')return {accepted:true};if(params.has('error'))throw {code:'57014'};
