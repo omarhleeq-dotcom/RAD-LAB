@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 444,
-  "updated_at": "2026-11-05T06:00:00Z",
-  "timezone": "UTC",
-  "next_id": "RAD-106",
+  "revision": 465,
+  "updated_at": "2026-11-25T18:25:26Z",
+  "timezone": "Asia/Amman",
+  "next_id": "RAD-107",
   "tasks": [
     {
       "id": "RAD-001",
@@ -952,13 +952,23 @@
     },
     {
       "id": "RAD-105",
-      "title": "برنامج امتحانات Assess الذاتية: نوافذ المشرف والعامل الآلي والتحقق التلقائي (تصميم)",
-      "status": "planned",
+      "title": "برنامج امتحانات Assess الذاتية: نوافذ المشرف والعامل الآلي والتحقق التلقائي",
+      "status": "review",
+      "waiting_on": "reviewer",
       "priority": "high",
-      "description": "P0–P6 منفذة مرحليًا في Draft ‏#241 (SQL خارج المانيفست، شاشات خاملة، عامل بدفعة وشاهد استعادة، سكربت Scheduler). P6 توقفت: عنصران فقط. P7 نافذة مالك حية بإذن كتابي؛ PR ترقية منفصل قبلها.",
-      "source_ref": "docs/ASSESS_SELF_SERVICE_DESIGN.md؛ docs/DECISIONS.md#assess-self-service-owner-2026-11-05؛ docs/DECISIONS.md#rad085-review-ready-proposal-2026-11-05؛ docs/archive/reports/2026-11/ASSESS_WINDOW_2026-11-05.md؛ docs/ASSESS_P7_LAPTOP_RUNBOOK.md؛ docs/archive/reports/2026-11/ASSESS_SELF_SERVICE_P0_P6_2026-11-05.md؛ docs/DECISIONS.md#assess-self-service-deviations-2026-11-05",
-      "waiting_on": "owner",
-      "done_when": "يجيب المالك عن الانحرافات، يُدمج PR الترقية، وتنجح نافذة P7 بامتحان يُجدوَل ويُصحَّح بلا خطوة يدوية."
+      "description": "S1–S3 مقبولة؛ تحضير S4 المعدل للمراجعة. النسخ الحالي Windows/WSL، والسحابي وتبعياته مؤجلة بإذن المالك؛ قياس70% من العامل القائم دون امتيازات جديدة. CI للرأس النهائي مطلوب؛ النسخة الحديثة والإيصالات وبقية الأدلة الحية تنتظر عودة المالك باللابتوب. S4 غير مقبولة بعد وP7 لم تبدأ.",
+      "source_ref": "docs/DECISIONS.md#assess-self-service-backup-deferred-owner-2026-11-06؛ docs/archive/reports/2026-11/ASSESS_SELF_SERVICE_S4_AMENDMENT_2026-11-06.md",
+      "done_when": "ترقية مراجعة ومدمجة، ثم دليل P7 للجدولة والتصحيح الآلي للمسارات الثلاثة، والإيقاف والاستئناف والتنبيهات والنسخ الاحتياطي."
+    },
+    {
+      "id": "RAD-106",
+      "title": "تحسين أداء التطبيق بقياسات محددة: الطلبات والتحميل والاستجابة",
+      "status": "review",
+      "waiting_on": "reviewer",
+      "priority": "medium",
+      "description": "قُبل P1/P2، ورُفض P3 بسبب تأخير أول فتح لتدريب المالك. استُعيد تحميل التبويبات السابق؛ ينتظر #243 نجاح الفحوص ودمج P1/P2.",
+      "source_ref": "docs/DECISIONS.md#performance-rounds-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_AUDIT_2026-11-06.md؛ docs/RAD-106_PERFORMANCE_P1_PROMPT.md؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P1_2026-11-06.md؛ docs/DECISIONS.md#performance-p2-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P2_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P3_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-declined-owner-2026-11-25",
+      "done_when": "دمج P1/P2 في #243 بعد نجاح الفحوص، مع بقاء تحميل تبويبات المالك كما في P2."
     }
   ]
 }
