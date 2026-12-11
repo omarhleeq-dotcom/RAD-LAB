@@ -9,7 +9,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Wrist side](#wrist-side-current)
 - [Data and engine separation](#data-and-engine)
 - [Practice/pilot scope](#practice-and-pilot)
-- [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06)
+- [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06); [limited Assess v2 installation and Test 3 resumption](#assess-test3-install-owner-2026-12-11)
 - [Measured application performance rounds](#performance-rounds-owner-2026-11-06)
 - [RAD-106 P3 declined; retain P1/P2](#performance-p3-declined-owner-2026-11-25)
 - [Reference-first and provisional review](#reference-and-source)
@@ -1825,3 +1825,10 @@ Superseded for delivery by [the owner's P3 decision](#performance-p3-declined-ow
 
 The owner declined deferring the Owner tabs because first use of training must stay responsive. Continue #243 with accepted P1/P2. Restore the P2 OwnerPanel and its frontend schema contract, and remove the P3-only test and measurement harness.
 In the [P3 report](archive/reports/2026-11/RAD-106_PERFORMANCE_P3_2026-11-06.md), median first-use training in the independent component scenario rose from 336 to 1092 ms cold and from 305 to 606 ms warm. The report records the experiment and its limits.
+
+<a id="assess-test3-install-owner-2026-12-11"></a>
+### Assess — limited resumption for v2 installation and Test 3, 2026-12-11
+Authority: owner instruction on 2026-12-11 selecting Extended Path A and staged SQL to resolve the missing v2 candidate-to-installed-publication step blocking owner visibility and single-student Test 3.
+Scope: limited Assess resumption for owner-only v2 installation (`install_candidate_v2` and direct `install_draft_v2` for `single-choice`/`written-answer` drafts) plus owner-authenticated `scripts/assess/stage-candidate.mjs --install` (`RAD-107`).
+SQL lives in [the staged installer](../supabase/staged/install-candidate-v2.sql) (matching `single-student-v2.sql`) with zero UI, `frontend-schema.json`, `supabase/migrations/`, or `PILOT_SCHEMA_VERIFIED` changes; formal migration promotion is deferred to the upcoming cleanup session.
+Operational boundaries remain intact: production is untouched here, the owner runs read-only Stage 0 checks before applying staged SQL, `install_draft_v2` rejects untimed or simulator drafts, `publications.document` keeps `authorDisplayName: null`, and P7/Assess-wide rollout remains unstarted until separately verified.

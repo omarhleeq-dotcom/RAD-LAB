@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 465,
-  "updated_at": "2026-11-25T18:25:26Z",
+  "revision": 466,
+  "updated_at": "2026-12-11T20:59:23.093Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-107",
+  "next_id": "RAD-108",
   "tasks": [
     {
       "id": "RAD-001",
@@ -954,9 +954,9 @@
       "id": "RAD-105",
       "title": "برنامج امتحانات Assess الذاتية: نوافذ المشرف والعامل الآلي والتحقق التلقائي",
       "status": "review",
-      "waiting_on": "reviewer",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "S1–S3 مقبولة؛ تحضير S4 المعدل للمراجعة. النسخ الحالي Windows/WSL، والسحابي وتبعياته مؤجلة بإذن المالك؛ قياس70% من العامل القائم دون امتيازات جديدة. CI للرأس النهائي مطلوب؛ النسخة الحديثة والإيصالات وبقية الأدلة الحية تنتظر عودة المالك باللابتوب. S4 غير مقبولة بعد وP7 لم تبدأ.",
+      "description": "دُمجت ترقية S4 (#242)؛ تفعيل P7 والنسخة الحديثة والإيصالات والأدلة الحية ما زالت بانتظار نافذة المالك. مسار تثبيت v2 وTest 3 المرحلي متابع في RAD-107.",
       "source_ref": "docs/DECISIONS.md#assess-self-service-backup-deferred-owner-2026-11-06؛ docs/archive/reports/2026-11/ASSESS_SELF_SERVICE_S4_AMENDMENT_2026-11-06.md",
       "done_when": "ترقية مراجعة ومدمجة، ثم دليل P7 للجدولة والتصحيح الآلي للمسارات الثلاثة، والإيقاف والاستئناف والتنبيهات والنسخ الاحتياطي."
     },
@@ -969,6 +969,16 @@
       "description": "قُبل P1/P2، ورُفض P3 بسبب تأخير أول فتح لتدريب المالك. استُعيد تحميل التبويبات السابق؛ ينتظر #243 نجاح الفحوص ودمج P1/P2.",
       "source_ref": "docs/DECISIONS.md#performance-rounds-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_AUDIT_2026-11-06.md؛ docs/RAD-106_PERFORMANCE_P1_PROMPT.md؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P1_2026-11-06.md؛ docs/DECISIONS.md#performance-p2-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P2_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P3_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-declined-owner-2026-11-25",
       "done_when": "دمج P1/P2 في #243 بعد نجاح الفحوص، مع بقاء تحميل تبويبات المالك كما في P2."
+    },
+    {
+      "id": "RAD-107",
+      "title": "تثبيت مرشّح ومسودة Assess v2 للمالك وتجربة Test 3",
+      "status": "review",
+      "waiting_on": "owner",
+      "priority": "high",
+      "description": "أُضيفت حزمة التثبيت المرحلية للمالك (install_candidate_v2 وinstall_draft_v2) مع تحديث stage-candidate.mjs لجلسة المالك وخيار --install واختبار سلسلة v2 كاملة بلا إدخال يدوي. ينتظر فحص المرحلة 0 وتطبيق SQL الحي وتجربة Test 3 ثم ترقيتها في التنظيف.",
+      "source_ref": "docs/DECISIONS.md#assess-test3-install-owner-2026-12-11؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-107_ASSESS_V2_INSTALL_2026-12-11.md",
+      "done_when": "مراجعة المسودة، فحص المرحلة 0 على القاعدة الحية، تطبيق SQL المرحلي للمالك، ونجاح Test 3 لطالب واحد وظهور الامتحان عند المالك."
     }
   ]
 }
