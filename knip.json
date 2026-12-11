@@ -28,6 +28,7 @@
     "scripts/assess/retention-install-rehearsal.mjs",
     "scripts/assess/retention-rehearsal.mjs",
     "scripts/assess/review-operations.mjs",
+    "scripts/assess/stage-candidate.mjs",
     "scripts/assess/trial-catalog-diff.mjs",
     "scripts/assess/trial-install-rehearsal.mjs",
     "scripts/assess/trial-install.mjs",
