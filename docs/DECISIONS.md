@@ -12,6 +12,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06); [limited Assess v2 installation and Test 3 resumption](#assess-test3-install-owner-2026-12-11); [owner in-app v2 draft install and staged promotion](#assess-owner-inapp-install-2026-12-12)
 - [Measured application performance rounds](#performance-rounds-owner-2026-11-06)
 - [RAD-106 P3 declined; retain P1/P2](#performance-p3-declined-owner-2026-11-25)
+- [Deep cleanup and performance batches (Batch 1)](#cleanup-perf-batch1-owner-2026-12-12)
 - [Reference-first and provisional review](#reference-and-source)
 - [Licensing authority](#licence-authority)
 - [Marker rules](#marker-policy)
@@ -1838,4 +1839,12 @@ Operational boundaries remain intact: production is untouched here, the owner ru
 Authority: owner instruction on 2026-12-12 after verifying live `Test 3` end-to-end (`#260` merged, version `54ab9913-8b7f-4470-b515-e158734fbd97`, single-student assignment `29dcd8d8-7a5e-44f2-8807-e8bb5837162a`, all 20 items opened and answered on `/ar/assess`), requesting zero manual SQL for future timed MCQ/written drafts and starting the cleanup batch (`RAD-108`).
 Scope: close `RAD-107`; promote `single-student-v2.sql` and `install-candidate-v2.sql` into `supabase/migrations/` (`20261212000100`–`000200`); add owner-only `assess.selfservice_drafts_page_v1` (`20261212000300`) and browser UI `OwnerDraftInstall` bound only to `assess.install_draft_v2` on `/ar/owner` (`mode='manage'`); remove duplicate `AssessConsent` on `/ar/assess`; and fix the 1 ms `Date.now()` race in `src/features/supervisor/p4-lifetime.test.ts`.
 Schema gate & rollout: update `frontend-schema.json`, promoted check `supabase/checks/selfservice-v2-install-rad085-review-ready.sql` (preserving relation hashes and `selfservice_rest_ready_v1` v1 compatibility), and pin tests; the owner applies `20261212000300` on production and updates `PILOT_SCHEMA_VERIFIED` to activate the Pages deploy. Manual-grading/simulator bridge staging stays CLI/server-only and P7 worker activation remains gated separately.
+
+<a id="cleanup-perf-batch1-owner-2026-12-12"></a>
+### Deep cleanup and performance — Batch 1 authorised, 2026-12-12
+Authority: owner instruction on 2026-12-12 approving the Phase 1 measurement plan and authorising **Batch 1 only** in an independent Draft PR (`RAD-109`).
+Confirmed live state: `#261` merged, `20261212000300` applied, `PILOT_SCHEMA_VERIFIED` updated, `Deploy Pages` succeeded on `main` (run `48997125861`); `RAD-108` stays `review / owner` pending owner's live `/ar/owner` draft-install button confirmation (and other pending tasks remain unchanged).
+Approved order: `Batch 1` → `Batch 2` (splittable into HTML/RSC messages then `EXAMS`/`OUTLINES`/`Authoring`) → `Batch 3` → `Batch 4`, with `Batch 5` deferred until after Batches 1–4; later batches wait for review of Batch 1 before/after metrics.
+Batch 1 architectural & pin rules: keep `P1SupervisorScope` and `P1Session` in `src/features/supervisor/P1Session.tsx` as the sole `supervisorP1` consumer; lazy-load extracted `P1View` via `next/dynamic`; switch `P1Session`, `P1View`, and `OwnerSupervisorPicker` to `next-intl` and remove full `messages/*.json` imports from `StudentPreview.tsx`; preserve `visibilitychange` revocation checks in `P1SupervisorScope` and `EmergencyAlternateScope`; add bounded `Cache-Control` for `/fonts/*` and `/images/*` in `public/_headers`.
+Schema & boundary condition: update ONLY `guardedFeatures.supervisorP1.consumer.sha256` in Batch 1 (and `browserBoundaries` in later batches, including `ATTEMPT_COLUMNS`/`NOTE_COLUMNS` in Batch 4), keeping `PILOT_SCHEMA_VERIFIED` byte-identical to `main` (0 SQL).
 
