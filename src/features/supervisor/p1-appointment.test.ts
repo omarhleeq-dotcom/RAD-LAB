@@ -11,7 +11,7 @@ vi.mock('../pilot/SessionGate', () => {
  const account = () => ({ state: { kind: 'signedIn', userId: f.user, profile: { role: f.role, status: f.status }, consentVersion: CONSENT_VERSION } });
  return { useSessionAccount: account, useOptionalSessionAccount: account };
 });
-vi.mock('next-intl', () => ({ useLocale: () => 'en' }));
+vi.mock('next-intl', async () => { const { default: m } = await import('../../../messages/en.json'); const t = (k: string) => m.supervisor[k as keyof typeof m.supervisor]; return { useLocale: () => 'en', useTranslations: () => t }; });
 vi.mock('../pilot/client', () => ({ getPilotClient: f.client }));
 import { P1Session, P1SupervisorScope, useSupervisorAppointment } from './P1Session';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

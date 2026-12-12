@@ -1,8 +1,8 @@
 import type { Command, Snapshot } from './contracts';
-import { appCopy } from './copy';
+import type { AppCopy, ReviewCopy } from './copy';
 import { control } from './SupervisorReview';
-export function SharingConsent({ data, locale, act }: { data: Snapshot; locale: string; act: (c: Command) => void }) {
- const ar = locale === 'ar', policy = data.sharingPolicy, t = appCopy[ar ? 'ar' : 'en'];
+export function SharingConsent({ data, locale, t, act }: { data: Snapshot; locale: string; t: ReviewCopy & Partial<AppCopy>; act: (c: Command) => void }) {
+ const ar = locale === 'ar', policy = data.sharingPolicy;
  return <section className="space-y-3 rounded-xl border border-line bg-panel p-4">
   <h2 className="text-xl font-semibold">{t.sharingTitle}</h2>
   {policy?.known ? <>

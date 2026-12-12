@@ -5,7 +5,9 @@ import { expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { localPracticalCatalog } from './catalog';
 import { newDraft, newPractical, studentPreview } from './draft';
-import { StudentPreview } from './StudentPreview';
+import { PREVIEW_ASSESS_MESSAGES, StudentPreview } from './StudentPreview';
+import en from '../../../messages/en.json';
+import ar from '../../../messages/ar.json';
 import { copy } from './copy';
 import * as drawing from '../positioning/drawing-data';
 import { handImage } from '@/data/exams/xray/hand-geometry';
@@ -16,6 +18,12 @@ it('keeps the browser dependency guard intact with the existing scene and no ser
  const inputs: string[] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import {build} from 'esbuild'; const b=await build({entryPoints:['src/features/authoring-review/StudentPreview.tsx'],bundle:true,write:false,platform:'browser',metafile:true}); console.log(JSON.stringify(Object.keys(b.metafile.inputs)));`], { encoding: 'utf8' }));
  expect(inputs.some(p => p.endsWith('/PracticalScene.tsx'))).toBe(true);
  expect(inputs.filter(p => /supabase|features\/pilot|\/server-|\/catalog\.ts|data\/cases|data\/exams|\/evaluation\//.test(p))).toEqual([]);
+});
+it('keeps StudentPreview free of full messages/*.json catalogs while preserving exact part/scene copy', () => {
+ expect(PREVIEW_ASSESS_MESSAGES.en).toEqual({ part: en.assess.part, scene: en.assess.scene });
+ expect(PREVIEW_ASSESS_MESSAGES.ar).toEqual({ part: ar.assess.part, scene: ar.assess.scene });
+ const inputs: string[] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import {build} from 'esbuild'; const b=await build({entryPoints:['src/features/authoring-review/StudentPreview.tsx'],bundle:true,write:false,platform:'browser',metafile:true}); console.log(JSON.stringify(Object.keys(b.metafile.inputs)));`], { encoding: 'utf8' }));
+ expect(inputs.filter(p => /(^|\/)messages\/(en|ar)\.json$/.test(p))).toEqual([]);
 });
 it('exports only drawing frames and displacement data, keeping exam target pixels outside the public shapes', () => {
  for (const k of ['pa', 'lateral'] as const) {

@@ -150,7 +150,7 @@
       },
       "consumer": {
         "path": "src/features/supervisor/P1Session.tsx",
-        "sha256": "5f726a65f1130c9acd6539155a9d868b9a7fa4e50834fc828c840a332619540a"
+        "sha256": "5fff8a8d9b8a11433002ac0e3ad03aaeee67810723b9093df33494aea4657cf2"
       }
     },
     "rad062": {

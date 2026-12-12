@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 467,
-  "updated_at": "2026-12-12T15:25:00Z",
+  "revision": 469,
+  "updated_at": "2026-12-12T20:26:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-109",
+  "next_id": "RAD-110",
   "tasks": [
     {
       "id": "RAD-001",
@@ -985,9 +985,19 @@
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "ترقية single-student-v2 وinstall-candidate-v2 للترحيلات وإضافة selfservice_drafts_page_v1 وواجهة تثبيت المسودات للمالك دون SQL، وإصلاح تكرار موافقة Assess وتذبذب p4-lifetime، وتحديث بصمة Pages. ينتظر تطبيق 0300 وتحديث PILOT_SCHEMA_VERIFIED.",
+      "description": "دُمج #261 وطُبّق 20261212000300 وحُدِّثت PILOT_SCHEMA_VERIFIED ونجح Deploy Pages على main (run 48997125861)؛ ينتظر تأكيد المالك لاختبار تثبيت مسودة حيًا من /ar/owner.",
       "source_ref": "docs/DECISIONS.md#assess-owner-inapp-install-2026-12-12؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-108_CLEANUP_INAPP_INSTALL_2026-12-12.md",
       "done_when": "دمج المسودة، تطبيق ترحيل 20261212000300 على الإنتاج، تحديث PILOT_SCHEMA_VERIFIED، وتأكيد تثبيت مسودة من صفحة المالك دون SQL."
+    },
+    {
+      "id": "RAD-109",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 1 (حزم الترجمة وكاش الأصول)",
+      "status": "review",
+      "waiting_on": "owner",
+      "priority": "high",
+      "description": "مسودة Batch 1 للمراجعة: فصل P1View بـnext/dynamic، واستخدام next-intl في P1 وSharingConsent وPicker، وإزالة messages/*.json من JS المشترك وStudentPreview، وإضافة كاش الخطوط والصور؛ هبط gzip كل صفحة ~92 KB وبقيت PILOT_SCHEMA_VERIFIED مطابقة. ينتظر مراجعة المالك قبل البدء بـBatch 2.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch1-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-109_BATCH1_BUNDLE_CACHE_2026-12-12.md",
+      "done_when": "دمج مسودة RAD-109 بعد مراجعة المالك، وبقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain، واختفاء حزم messages الكاملة من JS."
     }
   ]
 }
