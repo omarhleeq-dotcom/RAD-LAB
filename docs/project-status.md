@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 468,
-  "updated_at": "2026-12-12T17:32:14Z",
+  "revision": 469,
+  "updated_at": "2026-12-12T20:26:00Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-110",
   "tasks": [
@@ -992,12 +992,12 @@
     {
       "id": "RAD-109",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 1 (حزم الترجمة وكاش الأصول)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "فصل P1View بالتحميل الكسول واستخدام next-intl وإزالة استيراد messages/*.json الكامل من JS المشترك وStudentPreview، وإضافة Cache-Control للخطوط والصور في public/_headers دون تغيير SQL أو PILOT_SCHEMA_VERIFIED.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch1-owner-2026-12-12",
-      "done_when": "Draft PR مدمج لـBatch 1 مع تطابق PILOT_SCHEMA_VERIFIED، واختفاء حزم messages الكاملة من JS، ونجاح الفحوص وبناء الصفحات."
+      "description": "مسودة Batch 1 للمراجعة: فصل P1View بـnext/dynamic، واستخدام next-intl في P1 وSharingConsent وPicker، وإزالة messages/*.json من JS المشترك وStudentPreview، وإضافة كاش الخطوط والصور؛ هبط gzip كل صفحة ~92 KB وبقيت PILOT_SCHEMA_VERIFIED مطابقة. ينتظر مراجعة المالك قبل البدء بـBatch 2.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch1-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-109_BATCH1_BUNDLE_CACHE_2026-12-12.md",
+      "done_when": "دمج مسودة RAD-109 بعد مراجعة المالك، وبقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain، واختفاء حزم messages الكاملة من JS."
     }
   ]
 }
