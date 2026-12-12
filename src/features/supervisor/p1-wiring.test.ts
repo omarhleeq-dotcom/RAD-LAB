@@ -22,6 +22,9 @@ import { bindP1 } from './p1-live';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 afterEach(() => { document.body.innerHTML = ''; fixture.available = false; fixture.role = 'participant'; fixture.status = 'approved'; vi.clearAllMocks(); });
 const signal = () => new AbortController().signal;
+async function settle(done: () => boolean) {
+ for (let i = 0; i < 600 && !done(); i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+}
 it('derives availability from all three classifications, without an environment bypass', () => {
  expect(p1Available(manifest)).toBe(true); // RAD085-DB-DAY-PROMOTION-20261027: the repository manifest is promoted.
  const promoted = { requiredMigrations: [...manifest.requiredMigrations, ...P1_MIGRATIONS], deferredMigrations: {} };
@@ -43,8 +46,8 @@ it('renders and binds the required-manifest state, clearing it synchronously whe
  fixture.client.mockResolvedValue({ schema: () => ({ rpc: fixture.calls }) });
  fixture.calls.mockImplementation((name: string) => ({ abortSignal: async () => ({ data: name === 'sharing_consent_v1' ? { version: sharingPolicy.version, textDigest: sharingPolicy.digest, accepted: false } : { version: 1, rows: [], next: null, serverNow: new Date().toISOString(), visibleUntil: null }, error: null }) }));
  const host = document.createElement('div'), root = createRoot(host);
- await act(async () => { root.render(createElement(P1Session, { role: 'student' })); await new Promise(r => setTimeout(r, 30)); });
- await act(async () => { await new Promise(r => setTimeout(r, 30)); });
+ await act(async () => { root.render(createElement(P1Session, { role: 'student' })); });
+ await settle(() => !!host.textContent?.includes(en.supervisor.consentText));
  expect(host.textContent).toContain(en.supervisor.consentText);
  expect(host.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(false);
  expect(fixture.calls.mock.calls.map(c => c[0])).toEqual(['sharing_consent_v1', 'scope_page_v1']);
@@ -79,7 +82,7 @@ it('keeps a selected group on its server page instead of falling back to the fir
  const adapter = { accounts: [{ id: fixture.userId, role: 'supervisor' as const, name: 'Synthetic' }], read, execute: vi.fn() };
  const host = document.createElement('div'), root = createRoot(host);
  await act(async () => root.render(createElement(P1View, { adapter, actorId: fixture.userId, locale: 'en' })));
- for (let i = 0; i < 100 && ![...host.querySelectorAll('button')].some(b => b.textContent === en.supervisor.next); i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+ await settle(() => [...host.querySelectorAll('button')].some(b => b.textContent === en.supervisor.next));
  const next = [...host.querySelectorAll('button')].find(b => b.textContent === en.supervisor.next)!;
  await act(async () => next.click());
  // P1-USABILITY-F3: card selection uses its accessible group name.

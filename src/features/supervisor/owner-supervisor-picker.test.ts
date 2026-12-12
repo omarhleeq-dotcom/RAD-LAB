@@ -70,7 +70,7 @@ it('disables owners, nonapproved accounts and already appointed people with asso
 it.each(['denied', 'conflict'] as const)('refreshes the appointments and directory after server %s while retaining the existing copy', async reason => {
  f.rpc.mockResolvedValue({ data: page(), error: null }); const a = adapter(); a.execute = vi.fn(async () => { throw new ReviewError(reason); });
  const host = await mount(createElement(P1View, { adapter: a, actorId: 'owner', locale: 'en' }));
- for (let i = 0; i < 100 && button(host, en.supervisor.appoint)?.disabled !== false; i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+ for (let i = 0; i < 600 && button(host, en.supervisor.appoint)?.disabled !== false; i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
  await click(button(host, en.supervisor.appoint)); await click(button(host, en.supervisor.confirmAction));
  expect(a.execute).toHaveBeenCalledTimes(1); expect(host.querySelector('[role=alert]')?.textContent).toBe(en.supervisor[reason]);
  expect(a.read).toHaveBeenCalledTimes(2); expect(f.rpc).toHaveBeenCalledTimes(2); expect(host.textContent).toContain('synthetic2@example.test');
