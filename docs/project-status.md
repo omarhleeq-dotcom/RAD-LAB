@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 466,
-  "updated_at": "2026-12-11T20:59:23.093Z",
+  "revision": 467,
+  "updated_at": "2026-12-12T15:25:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-108",
+  "next_id": "RAD-109",
   "tasks": [
     {
       "id": "RAD-001",
@@ -973,12 +973,21 @@
     {
       "id": "RAD-107",
       "title": "تثبيت مرشّح ومسودة Assess v2 للمالك وتجربة Test 3",
+      "status": "done",
+      "priority": "high",
+      "description": "أُنجز: تثبيت v2 للمالك وتجربة Test 3 الحية على الإنتاج؛ الدليل في completion_evidence.",
+      "source_ref": "docs/DECISIONS.md#assess-test3-install-owner-2026-12-11؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-107_ASSESS_V2_INSTALL_2026-12-11.md",
+      "completion_evidence": "دُمج #260 على main (94cddb3)؛ أفاد المالك 2026-12-11/12 بالتحقق الحي: نجاح المرحلة 0 (كل الوظائف true)، تطبيق install-candidate-v2.sql وتثبيت مسودة Test 3 (version 54ab9913-8b7f-4470-b515-e158734fbd97)، rest_ready_routes=21 وظهور الامتحان عند المالك، إسناد طالب واحد (29dcd8d8-7a5e-44f2-8807-e8bb5837162a)، وفتح الطالب الامتحان والإجابة على الأسئلة الـ 20 في rad-lab.pages.dev/ar/assess."
+    },
+    {
+      "id": "RAD-108",
+      "title": "ترقية SQL المرحلي وإضافة التثبيت من صفحة المالك وإصلاحات التنظيف الأولى",
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "أُضيفت حزمة التثبيت المرحلية للمالك (install_candidate_v2 وinstall_draft_v2) مع تحديث stage-candidate.mjs لجلسة المالك وخيار --install واختبار سلسلة v2 كاملة بلا إدخال يدوي. ينتظر فحص المرحلة 0 وتطبيق SQL الحي وتجربة Test 3 ثم ترقيتها في التنظيف.",
-      "source_ref": "docs/DECISIONS.md#assess-test3-install-owner-2026-12-11؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-107_ASSESS_V2_INSTALL_2026-12-11.md",
-      "done_when": "مراجعة المسودة، فحص المرحلة 0 على القاعدة الحية، تطبيق SQL المرحلي للمالك، ونجاح Test 3 لطالب واحد وظهور الامتحان عند المالك."
+      "description": "ترقية single-student-v2 وinstall-candidate-v2 للترحيلات وإضافة selfservice_drafts_page_v1 وواجهة تثبيت المسودات للمالك دون SQL، وإصلاح تكرار موافقة Assess وتذبذب p4-lifetime، وتحديث بصمة Pages. ينتظر تطبيق 0300 وتحديث PILOT_SCHEMA_VERIFIED.",
+      "source_ref": "docs/DECISIONS.md#assess-owner-inapp-install-2026-12-12؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-108_CLEANUP_INAPP_INSTALL_2026-12-12.md",
+      "done_when": "دمج المسودة، تطبيق ترحيل 20261212000300 على الإنتاج، تحديث PILOT_SCHEMA_VERIFIED، وتأكيد تثبيت مسودة من صفحة المالك دون SQL."
     }
   ]
 }
