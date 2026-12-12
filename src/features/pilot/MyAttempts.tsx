@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EXAMS, getExam } from "@/data/exams";
+import { EXAM_META, getExamMeta } from "@/data/exams/meta";
 import { localize } from "@/lib/localized";
 import { Link } from "@/i18n/navigation";
 import { ResultDisclosure } from "@/features/evaluation/ResultDisclosure";
@@ -15,15 +15,16 @@ import { TrainingReadStatus, trainingButton as button, useTraining } from "./Tra
 function useTrainingLabels() {
   const t = useTranslations("training"), locale = useLocale();
   return { t, date: (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)),
-    exam: (id: string) => { const def = getExam(id); return def ? localize(def.title, locale) : t("archivedExam"); } };
+    exam: (id: string) => { const def = getExamMeta(id); return def ? localize(def.title, locale) : t("archivedExam"); } };
 }
 function useSavedReason() {
   const locale = useLocale(), t = useTranslations("training");
   return (a: TrainingAttempt) => {
     if (a.result.passed) return "";
     if (!a.result.critical.length) return t("noCriticalSaved");
+    const labels = getExamMeta(a.exam)?.criticalLabels;
     return a.result.critical.map(id => {
-      const label = getExam(a.exam)?.scoring.criticalFindings.find(f => f.id === id)?.label;
+      const label = labels && Object.hasOwn(labels, id) ? labels[id] : undefined;
       return label ? localize(label, locale) : t("unknownCriticalSaved");
     }).join(" / ");
   };
@@ -93,7 +94,7 @@ function PersonTraining({ request }: { request: TrainingRequest }) {
   const { data, error, refresh, loadOlder, busy } = useSavedResults(request.user ?? null, request.scope, request.days);
   const groups = savedExamResults(data?.rows ?? []);
   const ranked = rankLastResults(data?.rows ?? []);
-  const registered = new Set(EXAMS.map(e => e.id));
+  const registered = new Set(EXAM_META.map(e => e.id));
   const passed = data?.rows.filter(r => r.result.passed).length ?? 0;
   const strongest = ranked.at(-1), weakest = ranked[0];
   return <section className="mt-4" aria-busy={busy || (!data && !error)}>
@@ -101,7 +102,7 @@ function PersonTraining({ request }: { request: TrainingRequest }) {
     {!data ? <TrainingReadStatus error={error} retry={refresh} /> : <>
       <div className="overall-card" data-testid="training-overall">
         <p className="text-lg font-semibold">{t("passedOf", { passed, count: data.rows.length })}</p>
-        <p>{t("examsOf", { count: groups.filter(g => registered.has(g.exam)).length, available: EXAMS.length })}</p>
+        <p>{t("examsOf", { count: groups.filter(g => registered.has(g.exam)).length, available: EXAM_META.length })}</p>
         {strongest && <p>{t("strongest")}: {exam(strongest.exam)} · <bdi>{strongest.last.result.total}</bdi> {strongest.last.result.passed ? "✓" : "✕"}</p>}
         {weakest && <p>{t("weakest")}: {exam(weakest.exam)} · <bdi>{weakest.last.result.total}</bdi> {weakest.last.result.passed ? "✓" : "✕"}</p>}
         <p className="text-sm text-muted">{t(data.next ? "coveredRange" : "allSavedRange", { count: data.rows.length, total: data.summary.attempts, from: data.rows.at(-1) ? date(data.rows.at(-1)!.time) : t("none"), to: date(data.boundary) })}</p>

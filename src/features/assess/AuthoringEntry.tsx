@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSessionAccount } from '../pilot/SessionGate';
 import { getPilotClient } from '../pilot/client';
-import { createSqlAuthoringV2 } from '../authoring-review/sql-adapter';
 import type { AuthoringAdapter, Scope } from '../authoring-review/contracts';
-import { AuthoringSession, GroupPicker } from '../authoring-review/Session';
-import { copy, sqlCopy } from '../authoring-review/copy';
+import type { Copy } from '../authoring-review/copy';
 import { clearAuthoringBatchMemory } from './import-preferences';
 import { Rad062Entry } from './Rad062Entry';
+const GroupPicker = dynamic(() => import('../authoring-review/Session').then(m => m.GroupPicker), { ssr: false });
+const AuthoringSession = dynamic(() => import('../authoring-review/Session').then(m => m.AuthoringSession), { ssr: false });
 const parameters: Record<string, readonly string[]> = {
  scope_page_v1: ['p_kind', 'p_group', 'p_after', 'p_limit'],
  draft_page_v2: ['p_group', 'p_id', 'p_after', 'p_limit'],
@@ -24,10 +25,12 @@ export function AuthoringEntry() {
 }
 function BoundAuthoring({ actor, role, name }: { actor: string; role: 'owner' | 'supervisor'; name: string }) {
  const locale = useLocale() === 'ar' ? 'ar' : 'en', t = useTranslations('assessImport');
- const [adapter, setAdapter] = useState<AuthoringAdapter>(), [scope, setScope] = useState<Scope>(), [error, setError] = useState(false);
+ const [loaded, setLoaded] = useState<{ adapter: AuthoringAdapter; base: Copy }>(), [scope, setScope] = useState<Scope>(), [error, setError] = useState(false);
  useEffect(() => {
   let active = true;
-  void getPilotClient()?.then(client => {
+  const pending = getPilotClient();
+  if (!pending) return;
+  void Promise.all([pending, import('../authoring-review/sql-adapter'), import('../authoring-review/copy')]).then(([client, { createSqlAuthoringV2 }, copyModule]) => {
    const binding = createSqlAuthoringV2({ id: actor, role, name }, {
     async rpc(operation, args, signal) {
      const keys = parameters[operation]; if (!keys || args.length > keys.length) throw Error('invalid_operation');
@@ -40,15 +43,15 @@ function BoundAuthoring({ actor, role, name }: { actor: string; role: 'owner' | 
      return () => data.subscription.unsubscribe();
     },
    });
-   if (active) setAdapter(binding);
+   if (active) setLoaded({ adapter: binding, base: { ...copyModule.copy[locale], ...copyModule.sqlCopy[locale] } as Copy });
   }).catch(() => { if (active) setError(true); });
   return () => { active = false; };
- }, [actor, role, name]);
+ }, [actor, role, name, locale]);
  const select = useCallback((groupId: string) => setScope({ actorId: actor, groupId }), [actor]);
- const text = useMemo(() => ({ ...copy[locale], ...sqlCopy[locale], ...Object.fromEntries(['create', 'save', 'saved', 'loading', 'busy', 'reviewHint', 'limit'].map(key => [key, t(`authoringCopy.${key}`)])) }), [locale, t]);
+ const text = useMemo<Copy | undefined>(() => (loaded ? { ...loaded.base, ...Object.fromEntries(['create', 'save', 'saved', 'loading', 'busy', 'reviewHint', 'limit'].map(key => [key, t(`authoringCopy.${key}`)])) } : undefined), [loaded, t]);
  return <div className="min-w-0 space-y-4" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
   {!scope && <h2 className="text-lg font-semibold">{t('step', { n: 1 })} · {t('chooseGroup')}</h2>}
   {error && <p role="alert">{t('unavailable')}</p>}
-  {adapter && <><div hidden={!!scope}><GroupPicker adapter={adapter} actorId={actor} select={select} t={text} autoSelect/></div>{scope && <AuthoringSession adapter={adapter} scope={scope} locale={locale} text={text}/>}</>}
+  {loaded && text && <><div hidden={!!scope}><GroupPicker adapter={loaded.adapter} actorId={actor} select={select} t={text} autoSelect/></div>{scope && <AuthoringSession adapter={loaded.adapter} scope={scope} locale={locale} text={text}/>}</>}
  </div>;
 }

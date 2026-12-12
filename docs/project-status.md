@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 471,
-  "updated_at": "2026-12-12T21:30:00Z",
+  "revision": 473,
+  "updated_at": "2026-12-12T22:02:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-111",
+  "next_id": "RAD-112",
   "tasks": [
     {
       "id": "RAD-001",
@@ -1001,12 +1001,21 @@
     {
       "id": "RAD-110",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 2أ (تقليص ترجمات HTML/RSC لكل مسار)",
+      "status": "done",
+      "priority": "high",
+      "description": "أُنجزت الدفعة 2أ: حصر التخطيط وتغليف المسارات بـScopedMessages وتضييق practice مع هبوط HTML/RSC؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12؛ docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-110_BATCH2A_SCOPED_MESSAGES_2026-12-12.md",
+      "completion_evidence": "دُمج #263 على main (a09764f) بعد نجاح كل فحوص CI على eb644e7 (unit/db/docs/build/check) ونجاح Deploy Pages على main (49029707603)؛ هبطت أحجام HTML وRSC بنسبة 45%–82% gz مع تطابق عرض الفحوص الـ17 EN/AR وبقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain."
+    },
+    {
+      "id": "RAD-111",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 2ب (فصل EXAMS وAuthoring)",
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "أُنجزت الدفعة 2أ في مسودة PR مستقلة: حصر التخطيط في 7 مفاتيح وتغليف المسارات بـScopedMessages وتضييق practice (هبوط HTML وRSC بنحو 45%–82% gz) دون SQL أو تغيير PILOT_SCHEMA_VERIFIED؛ ينتظر مراجعة المالك قبل Batch 2b.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-110_BATCH2A_SCOPED_MESSAGES_2026-12-12.md",
-      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2a قبل البدء بـBatch 2b."
+      "description": "أُنجزت الدفعة 2ب في مسودة PR مستقلة: فصل EXAMS إلى meta.ts لمسارات التلخيص والتحميل الكسول لـAuthoring وManualGradingEntry وFullPracticalRunner مع إبقاء OwnerPanel وتحديث البصمات الخمس دون SQL أو تغيير PILOT_SCHEMA_VERIFIED.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-111_BATCH2B_EXAMS_AUTHORING_SPLIT_2026-12-12.md",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2b قبل البدء بـBatch 3."
     }
   ]
 }

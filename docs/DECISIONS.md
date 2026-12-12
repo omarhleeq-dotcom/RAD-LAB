@@ -12,7 +12,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06); [limited Assess v2 installation and Test 3 resumption](#assess-test3-install-owner-2026-12-11); [owner in-app v2 draft install and staged promotion](#assess-owner-inapp-install-2026-12-12)
 - [Measured application performance rounds](#performance-rounds-owner-2026-11-06)
 - [RAD-106 P3 declined; retain P1/P2](#performance-p3-declined-owner-2026-11-25)
-- [Deep cleanup and performance batches (Batch 1)](#cleanup-perf-batch1-owner-2026-12-12); [Batch 2a HTML/RSC message scoping](#cleanup-perf-batch2a-owner-2026-12-12)
+- [Deep cleanup and performance batches (Batch 1)](#cleanup-perf-batch1-owner-2026-12-12); [Batch 2a HTML/RSC message scoping](#cleanup-perf-batch2a-owner-2026-12-12); [Batch 2b EXAMS/Authoring split](#cleanup-perf-batch2b-owner-2026-12-12)
 - [Reference-first and provisional review](#reference-and-source)
 - [Licensing authority](#licence-authority)
 - [Marker rules](#marker-policy)
@@ -1853,4 +1853,10 @@ Schema & boundary condition: update ONLY `guardedFeatures.supervisorP1.consumer.
 Authority: owner instruction on 2026-12-12 after merging `#262` (`cb78294`, `RAD-109` closed; `Deploy Pages` succeeded on `main`, run `49025868734`) directing immediate execution of Batch 2 under the approved split in [Batch 1](#cleanup-perf-batch1-owner-2026-12-12).
 Scope (`RAD-110`): execute **Batch 2a** first in an independent Draft PR — scope `next-intl` client messages in `src/app/[locale]/layout.tsx` and per route via `MergeMessages` / `ScopedMessages`, and trim `practice` `radiograph` and `positioning*`/`scene*` namespaces to the open exam only, leaving **Batch 2b (`EXAMS`/`OUTLINES`/`Authoring`)** cleanly separated for the next Draft PR.
 Boundaries: **0 SQL**, **0 changes to `scripts/pages/frontend-schema.json` or `browserBoundaries`**, **`PILOT_SCHEMA_VERIFIED` byte-identical to `main`**, zero changes to clinical content, evaluation/scoring, radiographs, or existing tests. `RAD-108` remains `review / owner` pending live `/ar/owner` confirmation.
+
+<a id="cleanup-perf-batch2b-owner-2026-12-12"></a>
+### Deep cleanup and performance — Batch 2b EXAMS/Authoring split, 2026-12-12
+Authority: owner instruction on 2026-12-12 after merging `#263` (`a09764f`, `RAD-110` closed; `Deploy Pages` succeeded on `main`, run `49029707603`) directing execution of **Batch 2b (`RAD-111`)** in an independent Draft PR under [Batch 1](#cleanup-perf-batch1-owner-2026-12-12).
+Scope (`RAD-111`): extract lightweight `src/data/exams/meta.ts` for Home/Training/Owner and lazy-load `Authoring`, `ManualGradingEntry`, and `FullPracticalRunner` via `next/dynamic`; retain eager tabs on `OwnerPanel.tsx` per [RAD-106 P3 declined](#performance-p3-declined-owner-2026-11-25).
+Boundaries: **0 SQL**, **`PILOT_SCHEMA_VERIFIED` byte-identical to `main`**; update ONLY the 5 touched `browserBoundaries` hashes in `scripts/pages/frontend-schema.json`. Zero changes to clinical facts, scoring, or radiographs; `RAD-108` stays `review / owner`.
 

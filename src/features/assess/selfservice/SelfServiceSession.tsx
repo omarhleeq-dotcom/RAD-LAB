@@ -1,4 +1,5 @@
 "use client";
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useOptionalSessionAccount } from '@/features/pilot/SessionGate';
@@ -10,7 +11,7 @@ import { isUuid } from '../data-guards';
 import { AssessConsent } from '../AssessConsent';
 import { HistoryPanel } from '../HistoryPanel';
 import { Runner } from '../AssessPanel';
-import { FullPracticalRunner } from '../FullPracticalRunner';
+const FullPracticalRunner = dynamic(() => import('../FullPracticalRunner').then(m => m.FullPracticalRunner), { ssr: false });
 import { bindOwnerDraftInstall, bindSelfService } from './adapter';
 import { bindSelfServiceRunners } from './runner';
 import type { OwnerDraftInstallPort } from './draft-install';
