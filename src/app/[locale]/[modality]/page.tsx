@@ -10,6 +10,8 @@ import { examPath } from "@/features/platform/routes";
 import { librarySections } from "@/features/platform/library";
 import { ExamCatalogue } from "@/features/platform/ExamCatalogue";
 import { casesOf, examsOf, findModality } from "@/features/platform/resolve";
+import { ScopedMessages } from "@/i18n/ScopedMessages";
+import { ROUTE_NAMESPACES } from "@/i18n/scope";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => MODALITIES.filter((m) => m.status === "available").map((m) => ({ locale, modality: m.id })));
@@ -37,7 +39,9 @@ export default async function ModalityPage({ params }: PageProps<"/[locale]/[mod
     <div className="platform-page">
       <Breadcrumb items={[{ label: localize(m.name, locale) }]} />
       <div className="platform-heading"><h1>{t("title")}</h1><span className="practice-chip">{th("mvpNote")}</span></div>
-      <ExamCatalogue sections={sections} />
+      <ScopedMessages namespaces={ROUTE_NAMESPACES.modality}>
+        <ExamCatalogue sections={sections} />
+      </ScopedMessages>
     </div>
   );
 }
