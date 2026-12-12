@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 472,
-  "updated_at": "2026-12-12T21:47:00Z",
+  "revision": 473,
+  "updated_at": "2026-12-12T22:02:00Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-112",
   "tasks": [
@@ -1010,12 +1010,12 @@
     {
       "id": "RAD-111",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 2ب (فصل EXAMS وAuthoring)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "استخراج src/data/exams/meta.ts لمسارات Home وTraining وOwner والتحميل الكسول لـAuthoring وManualGradingEntry وFullPracticalRunner مع إبقاء OwnerPanel.tsx وتحديث البصمات الخمس دون SQL أو تغيير PILOT_SCHEMA_VERIFIED.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12",
-      "done_when": "دمج مسودة Batch 2b بعد مراجعة المالك مع إزالة حزم EXAMS والمنحنيات من المسارات غير التدريبية وبقاء PILOT_SCHEMA_VERIFIED مطابقة."
+      "description": "أُنجزت الدفعة 2ب في مسودة PR مستقلة: فصل EXAMS إلى meta.ts لمسارات التلخيص والتحميل الكسول لـAuthoring وManualGradingEntry وFullPracticalRunner مع إبقاء OwnerPanel وتحديث البصمات الخمس دون SQL أو تغيير PILOT_SCHEMA_VERIFIED.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-111_BATCH2B_EXAMS_AUTHORING_SPLIT_2026-12-12.md",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2b قبل البدء بـBatch 3."
     }
   ]
 }
