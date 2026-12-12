@@ -9,11 +9,12 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const actor = { id: 'supervisor', name: 'Supervisor', role: 'supervisor' as const };
 const group = { id: 'group', name: 'Private group', supervisorId: actor.id, startsAt: 0, supervisedFrom: 0, endsAt: 4102444800000, revision: 1 };
 function snapshot(visibilityAge = Infinity): Snapshot {
- return { now: Date.now(), visibilityUntil: Date.now() + visibilityAge, appointed: true, isMember: null,
+ const now = Date.now();
+ return { now, visibilityUntil: now + visibilityAge, appointed: true, isMember: null,
   people: { rows: [], next: null }, groups: { rows: [group], next: null }, group,
   requests: { rows: [{ id: 'request', groupId: group.id, studentId: 'student', studentName: 'Private applicant', status: 'pending', revision: 1 }], next: null },
   members: { rows: [{ id: 'student', name: 'Private student', joinedAt: 0 }], next: null },
-  results: { rows: [{ id: 'result', studentId: 'student', studentName: 'Private result name', kind: 'practice', at: Date.now(), score: '7 / 10', visibleUntil: 4102444800000 }], next: null } };
+  results: { rows: [{ id: 'result', studentId: 'student', studentName: 'Private result name', kind: 'practice', at: now, score: '7 / 10', visibleUntil: 4102444800000 }], next: null } };
 }
 let root: Root | undefined;
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; vi.useRealTimers(); document.body.innerHTML = ''; });

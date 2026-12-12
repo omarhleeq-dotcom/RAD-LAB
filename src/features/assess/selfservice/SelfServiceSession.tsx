@@ -11,36 +11,39 @@ import { AssessConsent } from '../AssessConsent';
 import { HistoryPanel } from '../HistoryPanel';
 import { Runner } from '../AssessPanel';
 import { FullPracticalRunner } from '../FullPracticalRunner';
-import { bindSelfService } from './adapter';
+import { bindOwnerDraftInstall, bindSelfService } from './adapter';
 import { bindSelfServiceRunners } from './runner';
+import type { OwnerDraftInstallPort } from './draft-install';
 import { Management } from './Management';
+import { OwnerDraftInstall } from './OwnerDraftInstall';
 import { Recovery } from './Recovery';
 import { StudentExamList, type StudentItem } from './SelfServiceViews';
 import { selfServiceStrings } from './strings';
 import { SelfServiceError, type SelfServicePort, type Page } from './contracts';
 type Mode='student'|'manage'|'history'|'recovery';
-type Binding={port:SelfServicePort;runners:ReturnType<typeof bindSelfServiceRunners>};
-export function SelfServiceSession({mode}:{mode:Mode}) {
+type Binding={port:SelfServicePort;runners:ReturnType<typeof bindSelfServiceRunners>;drafts?:OwnerDraftInstallPort};
+export function SelfServiceSession({mode,consentHandled=false}:{mode:Mode;consentHandled?:boolean}) {
  const state=useOptionalSessionAccount()?.state,supervisor=useSupervisorAppointment(),alternate=useEmergencyAlternate();
  const identity=state?.kind==='signedIn'&&isUuid(state.userId)&&state.profile.status==='approved'&&!needsConsent(state.consentVersion)?state.userId:null;
  if(!identity||state?.kind!=='signedIn')return null;
  const owner=state.profile.role==='owner';
  if(mode==='manage'&&!owner&&!supervisor||mode==='student'&&owner||mode==='recovery'&&!owner&&!alternate)return null;
- return <AssessConsent key={`${identity}:${mode}`}><Bound key={`${identity}:${mode}:${owner}`} mode={mode} owner={owner}/></AssessConsent>;
+ const body=<Bound key={`${identity}:${mode}:${owner}`} mode={mode} owner={owner}/>;
+ return consentHandled?body:<AssessConsent key={`${identity}:${mode}`}>{body}</AssessConsent>;
 }
 function Bound({mode,owner}:{mode:Mode;owner:boolean}) {
  const locale=useLocale()==='ar'?'ar':'en',s=selfServiceStrings[locale];
- const [binding,setBinding]=useState<Binding|null>(),[revision,setRevision]=useState(0),[fault,setFault]=useState(false);
+ const [binding,setBinding]=useState<Binding|null>(),[revision,setRevision]=useState(0),[manageVersion,setManageVersion]=useState(0),[fault,setFault]=useState(false);
  useEffect(()=>{
   const c=new AbortController(),timer=setTimeout(()=>{c.abort();setBinding(null);setFault(true);},15000);
-  void (async()=>{const client=await getPilotClient();if(!client)return null;const port=await bindSelfService(client,c.signal);return port?{port,runners:bindSelfServiceRunners(client,c.signal)}:null;})()
+  void (async()=>{const client=await getPilotClient();if(!client)return null;const port=await bindSelfService(client,c.signal);return port?{port,runners:bindSelfServiceRunners(client,c.signal),drafts:mode==='manage'&&owner?bindOwnerDraftInstall(client,c.signal):undefined}:null;})()
    .then(b=>{if(!c.signal.aborted)setBinding(b);}).catch(()=>{if(!c.signal.aborted){setBinding(null);setFault(true);}}).finally(()=>clearTimeout(timer));
   const visible=()=>{if(document.visibilityState==='visible'){setBinding(undefined);setFault(false);setRevision(n=>n+1);}};
   document.addEventListener('visibilitychange',visible);
   return()=>{clearTimeout(timer);c.abort();document.removeEventListener('visibilitychange',visible);};
- },[revision]);
+ },[revision,mode,owner]);
  return <div lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="mt-5 min-w-0 space-y-3" data-testid={`selfservice-${mode}`}>
-  {binding===undefined?<p role="status">{s.loading}</p>:!binding?<><p role={fault?'alert':'status'}>{s.unavailable}</p><button className="min-h-11 rounded border border-line px-3" onClick={()=>{setBinding(undefined);setFault(false);setRevision(n=>n+1);}}>{s.refresh}</button></>:mode==='manage'?<Management port={binding.port} owner={owner} locale={locale} strings={s}/>:mode==='recovery'?<Recovery port={binding.port} owner={owner} strings={s}/>:mode==='history'?<HistoryPanel reader={binding.port.history}/>:<Student binding={binding} locale={locale}/>}
+  {binding===undefined?<p role="status">{s.loading}</p>:!binding?<><p role={fault?'alert':'status'}>{s.unavailable}</p><button className="min-h-11 rounded border border-line px-3" onClick={()=>{setBinding(undefined);setFault(false);setRevision(n=>n+1);}}>{s.refresh}</button></>:mode==='manage'?<>{owner&&binding.drafts&&<OwnerDraftInstall port={binding.drafts} locale={locale} onInstalled={()=>setManageVersion(n=>n+1)}/>}<Management key={manageVersion} port={binding.port} owner={owner} locale={locale} strings={s}/></>:mode==='recovery'?<Recovery port={binding.port} owner={owner} strings={s}/>:mode==='history'?<HistoryPanel reader={binding.port.history}/>:<Student binding={binding} locale={locale}/>}
  </div>;
 }
 function Student({binding,locale}:{binding:Binding;locale:'en'|'ar'}) {
