@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 470,
-  "updated_at": "2026-12-12T21:10:00Z",
+  "revision": 471,
+  "updated_at": "2026-12-12T21:30:00Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-111",
   "tasks": [
@@ -1001,12 +1001,12 @@
     {
       "id": "RAD-110",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 2أ (تقليص ترجمات HTML/RSC لكل مسار)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "تمرير نطاقات الترجمة اللازمة فقط في LocaleLayout وكل مسار عبر MergeMessages/ScopedMessages وتضييق radiograph وpositioning*/scene* في practice بحسب الفحص، دون تغيير SQL أو browserBoundaries أو PILOT_SCHEMA_VERIFIED.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12",
-      "done_when": "دمج مسودة Batch 2a بعد مراجعة المالك مع هبوط وزن HTML/RSC وتطابق عرض الفحوص الـ17 EN/AR وبقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain."
+      "description": "أُنجزت الدفعة 2أ في مسودة PR مستقلة: حصر التخطيط في 7 مفاتيح وتغليف المسارات بـScopedMessages وتضييق practice (هبوط HTML وRSC بنحو 45%–82% gz) دون SQL أو تغيير PILOT_SCHEMA_VERIFIED؛ ينتظر مراجعة المالك قبل Batch 2b.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-110_BATCH2A_SCOPED_MESSAGES_2026-12-12.md",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2a قبل البدء بـBatch 2b."
     }
   ]
 }
