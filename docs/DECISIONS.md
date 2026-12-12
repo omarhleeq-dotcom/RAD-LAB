@@ -9,7 +9,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Wrist side](#wrist-side-current)
 - [Data and engine separation](#data-and-engine)
 - [Practice/pilot scope](#practice-and-pilot)
-- [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06); [limited Assess v2 installation and Test 3 resumption](#assess-test3-install-owner-2026-12-11)
+- [Current Assess design](#assess-design); [current laptop backup scope and cloud deferral](#assess-self-service-backup-deferred-owner-2026-11-06); [limited Assess v2 installation and Test 3 resumption](#assess-test3-install-owner-2026-12-11); [owner in-app v2 draft install and staged promotion](#assess-owner-inapp-install-2026-12-12)
 - [Measured application performance rounds](#performance-rounds-owner-2026-11-06)
 - [RAD-106 P3 declined; retain P1/P2](#performance-p3-declined-owner-2026-11-25)
 - [Reference-first and provisional review](#reference-and-source)
@@ -1832,3 +1832,10 @@ Authority: owner instruction on 2026-12-11 selecting Extended Path A and staged 
 Scope: limited Assess resumption for owner-only v2 installation (`install_candidate_v2` and direct `install_draft_v2` for `single-choice`/`written-answer` drafts) plus owner-authenticated `scripts/assess/stage-candidate.mjs --install` (`RAD-107`).
 SQL lives in [the staged installer](../supabase/staged/install-candidate-v2.sql) (matching `single-student-v2.sql`) with zero UI, `frontend-schema.json`, `supabase/migrations/`, or `PILOT_SCHEMA_VERIFIED` changes; formal migration promotion is deferred to the upcoming cleanup session.
 Operational boundaries remain intact: production is untouched here, the owner runs read-only Stage 0 checks before applying staged SQL, `install_draft_v2` rejects untimed or simulator drafts, `publications.document` keeps `authorDisplayName: null`, and P7/Assess-wide rollout remains unstarted until separately verified.
+
+<a id="assess-owner-inapp-install-2026-12-12"></a>
+### Assess — owner in-app v2 draft installation, staged promotion and cleanup fixes, 2026-12-12
+Authority: owner instruction on 2026-12-12 after verifying live `Test 3` end-to-end (`#260` merged, version `54ab9913-8b7f-4470-b515-e158734fbd97`, single-student assignment `29dcd8d8-7a5e-44f2-8807-e8bb5837162a`, all 20 items opened and answered on `/ar/assess`), requesting zero manual SQL for future timed MCQ/written drafts and starting the cleanup batch (`RAD-108`).
+Scope: close `RAD-107`; promote `single-student-v2.sql` and `install-candidate-v2.sql` into `supabase/migrations/` (`20261212000100`–`000200`); add owner-only `assess.selfservice_drafts_page_v1` (`20261212000300`) and browser UI `OwnerDraftInstall` bound only to `assess.install_draft_v2` on `/ar/owner` (`mode='manage'`); remove duplicate `AssessConsent` on `/ar/assess`; and fix the 1 ms `Date.now()` race in `src/features/supervisor/p4-lifetime.test.ts`.
+Schema gate & rollout: update `frontend-schema.json`, promoted check `supabase/checks/selfservice-v2-install-rad085-review-ready.sql` (preserving relation hashes and `selfservice_rest_ready_v1` v1 compatibility), and pin tests; the owner applies `20261212000300` on production and updates `PILOT_SCHEMA_VERIFIED` to activate the Pages deploy. Manual-grading/simulator bridge staging stays CLI/server-only and P7 worker activation remains gated separately.
+

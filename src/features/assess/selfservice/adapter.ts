@@ -3,6 +3,7 @@ import { PILOT } from '@/features/pilot/config';
 import { isObject, isUuid } from '../data-guards';
 import { parseHistoryPage } from '../history-data';
 import { SelfServiceError, type SelfServicePort, type Transport, type Page, type Metadata, type Eligibility, type Permission, type Status, type Recommendation } from './contracts';
+import { createOwnerDraftInstallPort, type OwnerDraftInstallPort } from './draft-install';
 const invalid = (): never => { throw new SelfServiceError('invalid'); };
 const record = (v: unknown) => isObject(v) ? v : invalid();
 const uuid = (v: unknown): string => isUuid(v) ? v : invalid();
@@ -116,4 +117,19 @@ export function createSelfServicePort(transport: Transport): SelfServicePort {
    const r=record(await call('witness_accept_v1',{p_confirm:confirm}));return {epoch:uuid(r.epoch),acceptedAt:time(r.acceptedAt)};
   },
  };
+}
+
+export function bindOwnerDraftInstall(client: SupabaseClient, signal: AbortSignal): OwnerDraftInstallPort {
+ return createOwnerDraftInstallPort(
+  async after => {
+   const { data, error } = await client.schema('assess').rpc('selfservice_drafts_page_v1', { p_after: after, p_limit: 50 }).retry(false).abortSignal(signal);
+   if (error) throw error;
+   return data;
+  },
+  async (draftId, revision) => {
+   const { data, error } = await client.schema('assess').rpc('install_draft_v2', { p_draft: draftId, p_revision: revision }).retry(false).abortSignal(signal);
+   if (error) throw error;
+   return data;
+  },
+ );
 }
