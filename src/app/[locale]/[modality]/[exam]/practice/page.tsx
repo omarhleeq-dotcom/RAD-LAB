@@ -1,5 +1,5 @@
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -9,7 +9,9 @@ import { routing } from "@/i18n/routing";
 import { localize } from "@/lib/localized";
 import { PracticeEntry } from "@/features/platform/PracticeEntry";
 import { examPath, modalityPath } from "@/features/platform/routes";
-import { allExamRoutes, findExam, findModality } from "@/features/platform/resolve";
+import { allExamRoutes, casesOf, findExam, findModality } from "@/features/platform/resolve";
+import { ScopedMessages } from "@/i18n/ScopedMessages";
+import { practiceMessages } from "@/i18n/scope";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => allExamRoutes().map((r) => ({ locale, ...r })));
@@ -43,9 +45,17 @@ export default async function PracticePage({ params }: PageProps<"/[locale]/[mod
           ]}
         />
       </div>
-      <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-6 text-muted">{t("loading")}</p>}>
-        <PracticeEntry modality={m.id} examId={exam.id} />
-      </Suspense>
+      <ScopedMessages
+        messages={practiceMessages(
+          await getMessages(),
+          exam.scene.id,
+          casesOf(exam).map((c) => c.radiograph.projection),
+        )}
+      >
+        <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-6 text-muted">{t("loading")}</p>}>
+          <PracticeEntry modality={m.id} examId={exam.id} />
+        </Suspense>
+      </ScopedMessages>
     </>
   );
 }

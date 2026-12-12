@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 469,
-  "updated_at": "2026-12-12T20:26:00Z",
+  "revision": 471,
+  "updated_at": "2026-12-12T21:30:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-110",
+  "next_id": "RAD-111",
   "tasks": [
     {
       "id": "RAD-001",
@@ -992,12 +992,21 @@
     {
       "id": "RAD-109",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 1 (حزم الترجمة وكاش الأصول)",
+      "status": "done",
+      "priority": "high",
+      "description": "أُنجزت الدفعة 1: فصل P1View وكاش الخطوط والصور وإزالة حزم messages الكاملة من JS (~92 KB gz/صفحة)؛ الدليل في completion_evidence.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch1-owner-2026-12-12؛ docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-109_BATCH1_BUNDLE_CACHE_2026-12-12.md",
+      "completion_evidence": "دُمج #262 على main (cb78294) بعد نجاح كل فحوص CI على 632b5bf (unit/db/docs/build/check) ونجاح Deploy Pages على main (49025868734)؛ اختفت حزم messages الكاملة من JS (ANY_FULL_MSG_CHUNK=[]) وهبطت كل صفحة ~92 KB gz وبقيت PILOT_SCHEMA_VERIFIED مطابقة حرفيًا."
+    },
+    {
+      "id": "RAD-110",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 2أ (تقليص ترجمات HTML/RSC لكل مسار)",
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "مسودة Batch 1 للمراجعة: فصل P1View بـnext/dynamic، واستخدام next-intl في P1 وSharingConsent وPicker، وإزالة messages/*.json من JS المشترك وStudentPreview، وإضافة كاش الخطوط والصور؛ هبط gzip كل صفحة ~92 KB وبقيت PILOT_SCHEMA_VERIFIED مطابقة. ينتظر مراجعة المالك قبل البدء بـBatch 2.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch1-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-109_BATCH1_BUNDLE_CACHE_2026-12-12.md",
-      "done_when": "دمج مسودة RAD-109 بعد مراجعة المالك، وبقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain، واختفاء حزم messages الكاملة من JS."
+      "description": "أُنجزت الدفعة 2أ في مسودة PR مستقلة: حصر التخطيط في 7 مفاتيح وتغليف المسارات بـScopedMessages وتضييق practice (هبوط HTML وRSC بنحو 45%–82% gz) دون SQL أو تغيير PILOT_SCHEMA_VERIFIED؛ ينتظر مراجعة المالك قبل Batch 2b.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2a-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-110_BATCH2A_SCOPED_MESSAGES_2026-12-12.md",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2a قبل البدء بـBatch 2b."
     }
   ]
 }
