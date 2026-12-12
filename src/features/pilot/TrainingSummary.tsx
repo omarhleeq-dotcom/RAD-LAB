@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { MODALITIES } from "@/data/modalities";
-import { getExam } from "@/data/exams";
+import { getExamMeta } from "@/data/exams/meta";
 import { localize } from "@/lib/localized";
 import { rankLastResults, reviewTarget, savedExamResults } from "./saved-results";
 import { useSavedSummary } from "./useSavedSummary";
@@ -59,7 +59,7 @@ export function TrainingSummary() {
   const groups = savedExamResults(data?.rows ?? []);
   const ranked = rankLastResults(data?.rows ?? []);
   const route = (id: string) => {
-    const exam = getExam(id), modality = MODALITIES.find(m => m.status === "available" && m.examModality === exam?.modality);
+    const exam = getExamMeta(id), modality = MODALITIES.find(m => m.status === "available" && m.examModality === exam?.modality);
     return exam && modality ? { href: `/${modality.id}/${exam.id}`, title: localize(exam.title, locale) } : null;
   };
   const last = groups[0] && route(groups[0].exam);

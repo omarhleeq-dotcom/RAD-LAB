@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EXAMS, getExam } from "@/data/exams";
+import { EXAM_META, getExamMeta } from "@/data/exams/meta";
 import { localize } from "@/lib/localized";
 import { Results } from "./MyAttempts";
 import { CsvBar } from "./OwnerActivity";
@@ -19,11 +19,12 @@ function Summaries({filters}:{filters:OwnerFilters}) {
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[key]);
  const r=result.key===key?result:null;
- const exam=(id:string)=>{const e=getExam(id);return e?localize(e.title,locale):t("archivedExam");};
+ const exam=(id:string)=>{const e=getExamMeta(id);return e?localize(e.title,locale):t("archivedExam");};
+ const ruleLabel=(examId:string,ruleId:string)=>{const labels=getExamMeta(examId)?.ruleLabels;return labels&&Object.hasOwn(labels,ruleId)?localize(labels[ruleId]!,locale):ruleId;};
  return <section className="space-y-2"><h3 className="text-lg font-semibold">{t("byExam")}</h3><p className="text-sm text-muted">{t("savedOnly")}</p>
   {!r&&<p role="status">{t("loading")}</p>}{r?.missing&&<p role="status">{t("needsMigration")}</p>}{r?.error&&<p role="alert">{t("error")}</p>}
   {r?.rows?.length===0&&<p>{t("empty")}</p>}
-  <ul className="divide-y divide-line">{r?.rows?.map(e=><li key={e.exam} className="py-1"><details><summary className="min-h-11 cursor-pointer py-2"><h4 className="inline font-semibold">{exam(e.exam)}</h4> · <span>{t("examCounts",{attempts:e.attempts,rate:e.known?Math.round(e.passed/e.known*100):0,known:e.known})}</span></summary><p className="pb-2 text-sm text-muted">{t("wrong")}: {e.wrong.length?e.wrong.map(w=>`${getExam(e.exam)?.rules.find(rule=>rule.id===w.id)?.label ? localize(getExam(e.exam)!.rules.find(rule=>rule.id===w.id)!.label,locale) : w.id} (${w.count})`).join(" · "):t("noWrong")}</p></details></li>)}</ul>
+  <ul className="divide-y divide-line">{r?.rows?.map(e=><li key={e.exam} className="py-1"><details><summary className="min-h-11 cursor-pointer py-2"><h4 className="inline font-semibold">{exam(e.exam)}</h4> · <span>{t("examCounts",{attempts:e.attempts,rate:e.known?Math.round(e.passed/e.known*100):0,known:e.known})}</span></summary><p className="pb-2 text-sm text-muted">{t("wrong")}: {e.wrong.length?e.wrong.map(w=>`${ruleLabel(e.exam,w.id)} (${w.count})`).join(" · "):t("noWrong")}</p></details></li>)}</ul>
   {r?.rows&&<Pager atStart={position===FIRST} hasNext={!!r.next} first={()=>setPosition(FIRST)} next={()=>setPosition(r.next!)} firstLabel={t("first")} nextLabel={t("next")} className={btn}/>}
  </section>;
 }
@@ -34,7 +35,7 @@ function SavedRows({filters}:{filters:OwnerFilters}) {
  const notes=useOwnerData(true,0,"notes",filters,stream==="notes"?cursor:null,stream==="notes"?boundary:null);
  const current=stream==="notes"?notes:attempts,page=current.kind==="ready"?current.page:null;
  const pa=parseAttempts(stream==="attempts"?page?.rows:[]),pn=parseNotes(stream==="notes"?page?.rows:[]);
- const exam=(id:string)=>{const e=getExam(id);return e?localize(e.title,locale):t("archivedExam");};
+ const exam=(id:string)=>{const e=getExamMeta(id);return e?localize(e.title,locale):t("archivedExam");};
  const date=(iso:string)=>new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(iso));
  return <section className="space-y-3">
   <p data-testid="matching-counts" role="status">{attempts.kind==="ready"&&notes.kind==="ready"?t("matching",{attempts:attempts.page.total,notes:notes.page.total}):t("loading")}</p>
@@ -70,12 +71,12 @@ export function OwnerTraining() {
  const invalid=!!from&&!!to&&from>to;
  const filters={...EMPTY_FILTERS,participant:person?.userId??"",participantCode:person?.code??"",exam,from:localDateBound(from),to:localDateBound(to,true)};
  return <div className="space-y-5" data-testid="owner-training"><h2 className="text-xl font-semibold">{ux("tabs.practice")}</h2><p>{t("sameFilters")}</p>
-  <details className="rounded-lg border border-line bg-panel p-2" data-testid="practice-filters"><summary className="min-h-11 cursor-pointer py-2 font-semibold">{ux("filters")}: {person?.name||person?.email||t("all")} · {exam?localize(getExam(exam)?.title??{en:exam,ar:exam},locale):t("all")}{from||to?` · ${from||"…"} – ${to||"…"}`:""}</summary>
+  <details className="rounded-lg border border-line bg-panel p-2" data-testid="practice-filters"><summary className="min-h-11 cursor-pointer py-2 font-semibold">{ux("filters")}: {person?.name||person?.email||t("all")} · {exam?localize(getExamMeta(exam)?.title??{en:exam,ar:exam},locale):t("all")}{from||to?` · ${from||"…"} – ${to||"…"}`:""}</summary>
   <div className="space-y-3 pt-2">
   <details className="rounded border border-line p-2"><summary className="min-h-11 cursor-pointer">{t("participant")}: {person?.name||person?.email||t("all")}</summary>
    {person&&<button className={btn} onClick={()=>setPerson(null)}>{t("clear")}</button>}<OwnerDirectory picker searchFirst selected={person?[person.userId]:[]} onSelect={p=>setPerson(person?.userId===p.userId?null:p)}/>
   </details>
-  <div className="flex flex-wrap gap-3"><label className="min-w-0 text-sm">{t("exam")}<select data-testid="filter-exam" className="block max-w-full rounded border border-line bg-panel p-2" value={exam} onChange={e=>setExam(e.target.value)}><option value="">{t("all")}</option>{EXAMS.map(e=><option key={e.id} value={e.id}>{localize(e.title,locale)}</option>)}</select></label>
+  <div className="flex flex-wrap gap-3"><label className="min-w-0 text-sm">{t("exam")}<select data-testid="filter-exam" className="block max-w-full rounded border border-line bg-panel p-2" value={exam} onChange={e=>setExam(e.target.value)}><option value="">{t("all")}</option>{EXAM_META.map(e=><option key={e.id} value={e.id}>{localize(e.title,locale)}</option>)}</select></label>
    {(["from","to"] as const).map(k=><label key={k} className="text-sm">{t(k)}<input data-testid={`filter-${k}`} type="date" className="block rounded border border-line bg-panel p-2" value={k==="from"?from:to} onChange={e=>(k==="from"?setFrom:setTo)(e.target.value)}/></label>)}
   </div><p className="text-sm text-muted">{t("zone",{zone})}</p></div></details>
   {invalid?<p role="alert">{t("dateError")}</p>:<div key={JSON.stringify(filters)} className="space-y-5"><Summaries filters={filters}/><SavedRows filters={filters}/></div>}
