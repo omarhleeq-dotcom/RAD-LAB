@@ -14,7 +14,7 @@ vi.mock('./p1-availability', async importOriginal => {
 });
 vi.mock('../pilot/config', () => ({ PILOT: true }));
 vi.mock('../pilot/SessionGate', () => ({ useSessionAccount: () => ({ state: { kind: 'signedIn', userId: fixture.userId, profile: { role: fixture.role, status: fixture.status }, consentVersion: CONSENT_VERSION } }) }));
-vi.mock('next-intl', () => ({ useLocale: () => 'en' }));
+vi.mock('next-intl', async () => { const { default: m } = await import('../../../messages/en.json'); const t = (k: string) => m.supervisor[k as keyof typeof m.supervisor]; return { useLocale: () => 'en', useTranslations: () => t }; });
 vi.mock('../pilot/client', () => ({ getPilotClient: fixture.client }));
 import { p1Available, P1_MIGRATIONS } from './p1-availability';
 import { P1Session } from './P1Session';
@@ -79,6 +79,7 @@ it('keeps a selected group on its server page instead of falling back to the fir
  const adapter = { accounts: [{ id: fixture.userId, role: 'supervisor' as const, name: 'Synthetic' }], read, execute: vi.fn() };
  const host = document.createElement('div'), root = createRoot(host);
  await act(async () => root.render(createElement(P1View, { adapter, actorId: fixture.userId, locale: 'en' })));
+ for (let i = 0; i < 100 && ![...host.querySelectorAll('button')].some(b => b.textContent === en.supervisor.next); i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
  const next = [...host.querySelectorAll('button')].find(b => b.textContent === en.supervisor.next)!;
  await act(async () => next.click());
  // P1-USABILITY-F3: card selection uses its accessible group name.

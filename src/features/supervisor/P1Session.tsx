@@ -1,14 +1,12 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useLocale } from 'next-intl';
+import dynamic from 'next/dynamic';
+import { useLocale, useTranslations } from 'next-intl';
 import { P1_AVAILABLE } from './p1-availability';
 import { useOptionalSessionAccount, useSessionAccount } from '../pilot/SessionGate';
 import { needsConsent } from '../pilot/consent';
 import { PILOT } from '../pilot/config';
 import type { Person, ReviewAdapter } from '../supervisor-review/contracts';
-import { ReviewSession } from '../supervisor-review/ReviewSession';
-import { OwnerSupervisorPicker } from './OwnerSupervisorPicker';
-import { appCopy } from '../supervisor-review/copy';
 
 type SupervisorScope = { status: 'loading' | 'appointed' | 'not-supervisor' | 'offline'; adapter?: ReviewAdapter; refresh: () => void };
 const ScopeContext = createContext<SupervisorScope | undefined>(undefined);
@@ -57,14 +55,14 @@ function BoundSupervisorScope({ identity, children }: { identity: string; childr
 
 export function P1Session({ role }: { role: Person['role'] }) {
  const { state } = useSessionAccount();
- const scope = useContext(ScopeContext), locale = useLocale() === 'ar' ? 'ar' : 'en', t = appCopy[locale];
+ const scope = useContext(ScopeContext), locale = useLocale() === 'ar' ? 'ar' : 'en', t = useTranslations('supervisor');
  const identity = PILOT && state.kind === 'signedIn' && state.profile.status === 'approved' && !needsConsent(state.consentVersion)
   && (role === 'owner' ? state.profile.role === 'owner' : state.profile.role === 'participant') ? state.userId : null;
  if (!P1_AVAILABLE) return null;
  if (role === 'supervisor') {
-  if (!identity || scope?.status === 'not-supervisor') return <p role="status">{t.notSupervisor}</p>;
-  if (!scope || scope.status === 'loading') return <p role="status">{t.loading}</p>;
-  if (scope.status === 'offline') return <div><p role="alert">{t.offline}</p><button className="min-h-11 rounded border border-line px-3" onClick={scope.refresh}>{t.retry}</button></div>;
+  if (!identity || scope?.status === 'not-supervisor') return <p role="status">{t('notSupervisor')}</p>;
+  if (!scope || scope.status === 'loading') return <p role="status">{t('loading')}</p>;
+  if (scope.status === 'offline') return <div><p role="alert">{t('offline')}</p><button className="min-h-11 rounded border border-line px-3" onClick={scope.refresh}>{t('retry')}</button></div>;
   return scope.adapter ? <section data-p1-role="supervisor"><P1View adapter={scope.adapter} actorId={identity} locale={locale}/></section> : null;
  }
  if (!identity) return null;
@@ -72,7 +70,7 @@ export function P1Session({ role }: { role: Person['role'] }) {
 }
 function BoundSession({ self }: { self: Person }) {
  const [adapter, setAdapter] = useState<ReviewAdapter>(), [failed, setFailed] = useState(false);
- const locale = useLocale() === 'ar' ? 'ar' : 'en', t = appCopy[locale];
+ const locale = useLocale() === 'ar' ? 'ar' : 'en', t = useTranslations('supervisor');
  useEffect(() => {
   let active = true;
   // The schema gate verifies this exact manifest-derived guard before following the import.
@@ -82,18 +80,9 @@ function BoundSession({ self }: { self: Person }) {
   return () => { active = false; };
  }, [self]);
  return <section data-p1-role={self.role} className="mt-8 space-y-4">
-  {self.role !== 'supervisor' && <h2 className="text-2xl font-semibold">{self.role === 'owner' ? t.owner : t.accountTitle}</h2>}
-  {failed ? <p role="alert">{t.offline}</p> : adapter ? <P1View adapter={adapter} actorId={self.id} locale={locale}/> : <p role="status">{t.loading}</p>}
+  {self.role !== 'supervisor' && <h2 className="text-2xl font-semibold">{self.role === 'owner' ? t('owner') : t('accountTitle')}</h2>}
+  {failed ? <p role="alert">{t('offline')}</p> : adapter ? <P1View adapter={adapter} actorId={self.id} locale={locale}/> : <p role="status">{t('loading')}</p>}
  </section>;
 }
 /** Same injected view for app bindings and isolated database acceptance checks. */
-export function P1View({ adapter, actorId, locale }: { adapter: ReviewAdapter; actorId: string; locale: 'en' | 'ar' }) {
- const [groupId, setGroupId] = useState<string>();
- const [visible, setVisible] = useState(true), [epoch, setEpoch] = useState(0);
- useEffect(() => {
-  const change = () => { setVisible(document.visibilityState === 'visible'); setEpoch(value => value + 1); };
-  document.addEventListener('visibilitychange', change);
-  return () => document.removeEventListener('visibilitychange', change);
- }, []);
- return visible ? <><p>{appCopy[locale].shortHelp}</p><details><summary className="min-h-11 cursor-pointer" aria-label={appCopy[locale].details}>ⓘ</summary><p>{appCopy[locale].archiveHint}</p><p>{appCopy[locale].refreshHint}</p></details><ReviewSession key={epoch} adapter={adapter} actorId={actorId} groupId={groupId} selectGroup={setGroupId} locale={locale} text={appCopy[locale]} ownerAppointments={act => <OwnerSupervisorPicker adapter={adapter} act={act} locale={locale}/>}/></> : null;
-}
+export const P1View = dynamic(() => import('./P1View').then(m => m.P1View), { ssr: false });

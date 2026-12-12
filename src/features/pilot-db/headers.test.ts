@@ -51,3 +51,16 @@ describe("withConnectSrc", () => {
     expect(() => withConnectSrc("connect-src 'self'; connect-src 'self';", "https://a.supabase.co")).toThrow();
   });
 });
+
+describe("static asset cache policy", () => {
+  const block = (path: string) => HEADERS.split(/\r?\n\r?\n/).find((b) => b.split(/\r?\n/).some((l) => l.trim() === path)) ?? "";
+
+  it("caches unhashed fonts and images with bounded max-age and without immutable, while leaving /* uncached", () => {
+    expect(block("/*")).not.toMatch(/Cache-Control:/i);
+    expect(block("/_next/static/*")).toContain("Cache-Control: public, max-age=31536000, immutable");
+    expect(block("/fonts/*")).toContain("Cache-Control: public, max-age=604800, stale-while-revalidate=2592000");
+    expect(block("/fonts/*")).not.toContain("immutable");
+    expect(block("/images/*")).toContain("Cache-Control: public, max-age=86400, stale-while-revalidate=604800");
+    expect(block("/images/*")).not.toContain("immutable");
+  });
+});

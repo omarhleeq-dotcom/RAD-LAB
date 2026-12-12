@@ -1,12 +1,12 @@
 import { SharingConsent } from './SharingConsent';
 import { useState, type ReactNode } from 'react';
 import type { Command, Page, Person, Query, Snapshot } from './contracts';
-import type { ReviewCopy } from './copy';
+import type { AppCopy, ReviewCopy } from './copy';
 export const control = 'min-h-11 max-w-full rounded-md border border-line bg-panel px-3 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60';
 function List<T>({ title, page, children, next, first, t }: { title: string; page: Page<T>; children: (item: T, index: number) => ReactNode; next: () => void; first: () => void; t: ReviewCopy }) {
  return <section className="space-y-3 rounded-xl border border-line bg-panel p-4"><h2 className="text-xl font-semibold">{title}</h2>{page.total !== undefined && <p>{t.total}: {page.total}</p>}{page.rows.length ? <ul className="space-y-3">{page.rows.map((r, i) => <li className="space-y-2 border-b border-line pb-3" key={i}>{children(r, i)}</li>)}</ul> : <p>{title === t.results ? t.noResults : t.empty}</p>}<div className="flex flex-wrap gap-2"><button className={control} onClick={first}>{t.first}</button><button className={control} disabled={!page.next} onClick={next}>{t.next}</button></div></section>;
 }
-export function SupervisorReview({ t, actor, data, act, paging, selectGroup, confirming, confirm, cancel, locale, ownerAppointments }: { ownerAppointments?: (act: (command: Command) => void) => ReactNode; t: ReviewCopy; actor: Person; data: Snapshot; act: (c: Command) => void; paging: (key: keyof Query, value?: string) => void; selectGroup: (id: string) => void; confirming?: Command; confirm: () => void; cancel: () => void; locale: string }) {
+export function SupervisorReview({ t, actor, data, act, paging, selectGroup, confirming, confirm, cancel, locale, ownerAppointments }: { ownerAppointments?: (act: (command: Command) => void) => ReactNode; t: ReviewCopy & Partial<AppCopy>; actor: Person; data: Snapshot; act: (c: Command) => void; paging: (key: keyof Query, value?: string) => void; selectGroup: (id: string) => void; confirming?: Command; confirm: () => void; cancel: () => void; locale: string }) {
  const [creating, setCreating] = useState(false), [copyMessage, setCopyMessage] = useState('');
  async function copyReference(value: string) { try { await navigator.clipboard.writeText(value); setCopyMessage(t.copied); } catch { setCopyMessage(t.copyFailed); } }
  const stamp = (at: number) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(at);
@@ -21,7 +21,7 @@ export function SupervisorReview({ t, actor, data, act, paging, selectGroup, con
   {actor.role === 'owner' && data.service === 'sql' && <section id="supervisor-appointments">{ownerAppointments?.(act)}</section>}
   {actor.role === 'owner' && list(t.owner, data.people, 'peopleCursor', p => <><p>{safeName(p.name) ?? t.nameUnavailable}</p>{data.service === 'sql' && !p.appointed ? <p>{t.revoked}</p> : <button className={control} onClick={() => act({ kind: p.appointed ? 'revoke' : 'appoint', personId: p.id })}>{p.appointed ? t.revoke : t.appoint}</button>}</>)}
   {actor.role === 'supervisor' && data.appointed === false && <p role="alert">{t.revoked}</p>}
-  {actor.role === 'student' && <section className="space-y-3"><h2 className="text-xl font-semibold">{t.stepSharing}</h2><p>{t.withdrawHelp}</p>{data.service === 'sql' && <SharingConsent data={data} locale={locale} act={act}/>}</section>}
+  {actor.role === 'student' && <section className="space-y-3"><h2 className="text-xl font-semibold">{t.stepSharing}</h2><p>{t.withdrawHelp}</p>{data.service === 'sql' && <SharingConsent data={data} locale={locale} t={t} act={act}/>}</section>}
   {actor.role === 'student' && data.sharing === false && <p role="alert">{t.sharingClosed}</p>}
   {actor.role === 'student' && <h2 className="text-xl font-semibold">{t.stepCode}</h2>}
   {actor.role === 'student' && data.sharing !== false && <form className="space-y-3 rounded-xl border border-line bg-panel p-4" onSubmit={e => { e.preventDefault(); act({ kind: 'join', code: String(new FormData(e.currentTarget).get('code')) }); }}><label className="block">{t.enter}<input className={`${control} mt-1 block w-full`} name="code" required maxLength={100} autoComplete="off" dir="ltr"/></label><button className={control}>{t.join}</button><p>{t.codeHint}</p></form>}
