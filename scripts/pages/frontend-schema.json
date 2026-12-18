@@ -78,7 +78,7 @@
     "src/features/pilot/activity.ts": "07fc9bc2f87161a92836dd043d5e9936117da4a4b130b0497813e046558c48f9",
     "src/features/pilot/PilotSessionKeeper.tsx": "c812951455090fc989fd481ddaadced07e16b2533af8d359e276857779b6fe88",
     "src/features/pilot/useOwnerData.ts": "bd6ef03a4143401f32617e24e1ce1d15466b2953151bfcae55e3ffb44958e534",
-    "src/features/pilot/owner-data.ts": "a6b0f47c993869e60c605009d9b7cb483f94bfda3bce83e2e20b1934bb2ea5c4",
+    "src/features/pilot/owner-data.ts": "16118b8c95ed42e4922347b8db183a57ff2fc2ad9db8d8a6284e3f3c6b9929a7",
     "src/features/pilot/TrainingSummary.tsx": "95e6dd3357d3c4fd998e1b70793f1d4d794c2dd1d7e44c08a42686387d7e325d",
     "src/features/pilot/OwnerTraining.tsx": "27682da27b32f15ffa10304d0b6049b5eaf7afbbe0027d5adee407329845c5ec",
     "src/features/pilot/owner-dashboard-data.ts": "7eeeefd28b84f9406bd017e547ea2dba1a9db6c308c81199df3b0fdcceaadc10",

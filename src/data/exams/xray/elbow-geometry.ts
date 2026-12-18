@@ -13,7 +13,6 @@ import { ELBOW_DRAWING, ELBOW_CM_PER_PX } from "@/features/positioning/drawing-d
  *    (365, 525) of A-019, the epicondyles at (128, 330) and (598, 460)); lateral = the mid-elbow joint (p.172; the centre of the condyle
  *    outline, (752, 810) of A-021). The image is placed so that the target lies at the centre of the detector, i.e. at normalised (0, 0).
  */
-export { ELBOW_CM_PER_PX } from "@/features/positioning/drawing-data";
 
 /** The detector the elbow is imaged on: 24 × 30 cm portrait (Bontrager p.166 / 172: the smallest available receptor; AP one exposure; O43). */
 export const ELBOW_DETECTOR = { widthCm: 24, heightCm: 30 } as const;

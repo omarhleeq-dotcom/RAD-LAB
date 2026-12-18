@@ -21,7 +21,7 @@ import outlines from "./foot-outlines.json";
 import { footAnchors, footValue, FOOT_MODEL, type FootKind } from "@/features/lower-limb-model/lower-limb-model";
 import { closeOnBorder, followNearest, type DrawnPart as SharedPart, type Pt } from "./outline-geometry";
 
-export type { Pt, FootKind };
+export type { FootKind };
 type Group = "soft" | "phalanges" | "metatarsals" | "tarsals" | "sesamoids" | "joints" | "prominences";
 interface Structure { id: string; group: Group; closed: boolean; follows: string | null; drawn?: boolean; points: Pt[] }
 export type DrawnPart = SharedPart<Group>;

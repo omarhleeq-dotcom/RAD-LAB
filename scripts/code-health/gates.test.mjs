@@ -53,13 +53,24 @@ test('Knip detects seeded unused file/export/dependency; exact owner exceptions 
   assert.equal(scan.status, 1, scan.stderr);
   const rejected = checkKnip(JSON.parse(scan.stdout), policy.knipExceptions).errors;
   for (const pattern of [/files.*orphan/, /exports unusedSeed/, /dependencies unused-seeded-package/]) assert.ok(rejected.some(e => pattern.test(e)), rejected.join('\n'));
-  const file = 'src/features/pilot/owner-data.ts';
-  const pinned = { issues: [{ file, exports: [{ name: 'ATTEMPT_COLUMNS' }, { name: 'NOTE_COLUMNS' }] }] };
-  assert.deepEqual(checkKnip(pinned, policy.knipExceptions).errors, []);
-  pinned.issues[0].exports.push({ name: 'NEW_UNUSED' });
-  assert.equal(checkKnip(pinned, policy.knipExceptions).errors.length, 1);
-  pinned.issues[0].file = 'src/features/pilot/another-file.ts';
-  assert.equal(checkKnip(pinned, policy.knipExceptions).errors.length, 3);
+  const retiredOwnerData = { issues: [{ file: 'src/features/pilot/owner-data.ts', exports: [{ name: 'ATTEMPT_COLUMNS' }, { name: 'NOTE_COLUMNS' }] }] };
+  assert.equal(checkKnip(retiredOwnerData, policy.knipExceptions).errors.length, 2);
+  const kept = { issues: [{ file: 'src/features/wrist-model/wrist-model.ts', exports: [{ name: 'PA_FOREARM' }] }] };
+  assert.deepEqual(checkKnip(kept, policy.knipExceptions).errors, []);
+  kept.issues[0].exports.push({ name: 'NEW_UNUSED' });
+  assert.equal(checkKnip(kept, policy.knipExceptions).errors.length, 1);
+  kept.issues[0].file = 'src/features/wrist-model/another-file.ts';
+  assert.equal(checkKnip(kept, policy.knipExceptions).errors.length, 2);
+  const exact = [
+    { file: 'src/seed.ts', kind: 'exports', name: 'SEED_A', reason: 'synthetic fixture only' },
+    { file: 'src/seed.ts', kind: 'exports', name: 'SEED_B', reason: 'synthetic fixture only' },
+  ];
+  const synthetic = { issues: [{ file: 'src/seed.ts', exports: [{ name: 'SEED_A' }, { name: 'SEED_B' }] }] };
+  assert.deepEqual(checkKnip(synthetic, exact).errors, []);
+  synthetic.issues[0].exports.push({ name: 'NEW_UNUSED' });
+  assert.equal(checkKnip(synthetic, exact).errors.length, 1);
+  synthetic.issues[0].file = 'src/another-file.ts';
+  assert.equal(checkKnip(synthetic, exact).errors.length, 3);
 }));
 
 test('pure-layer graph catches React, TSX, DOM and indirect imports with the real resolver', () => scratch(dir => {
