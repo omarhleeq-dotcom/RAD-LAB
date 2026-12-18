@@ -124,12 +124,6 @@ function derive(file, view, { margin, bias, eps = 0.9, minArea = 0, tx = (p) => 
   return parts;
 }
 
-const ids = (byId, list) => list.map((id) => {
-  const s = byId.get(id);
-  if (!s) throw new Error(`Unknown traced structure: ${id}`);
-  return s;
-});
-
 /** Reads `export const NAME = …;` from a TypeScript source as data (type casts and comments dropped); no TS toolchain needed. */
 function tsConst(file, name) {
   const src = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -219,7 +213,7 @@ export function build() {
   return `${JSON.stringify({ version: 1, viewBox: [VIEW_W, VIEW_H], graphics: sorted }, null, 1)}\n`;
 }
 
-export { derive, ids, helpers };
+export { derive, helpers };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const text = build();

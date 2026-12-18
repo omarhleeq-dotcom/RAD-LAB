@@ -90,8 +90,6 @@ const touch = (page) => page.evaluate(() => {
   const marker = svg.querySelector("g[role=button]:not([aria-describedby])");
   const visible = marker && marker.querySelector("rect:not([fill=transparent])");
   const letter = marker && marker.querySelector("text");
-  // In scene units (viewBox space), so letterboxing and scale do not matter: the stored position maps to the same centre.
-  const vb = svg.viewBox.baseVal, inv = svg.getScreenCTM().inverse();
   // Normalised to the detector frame (-1..1), i.e. the stored coordinates, whatever the view box or zoom.
   const det = svg.querySelectorAll(":scope > rect")[1].getBoundingClientRect();
   const norm = (rc) => ({ x: ((rc.x + rc.width / 2 - det.x) / det.width) * 2 - 1, y: ((rc.y + rc.height / 2 - det.y) / det.height) * 2 - 1 });

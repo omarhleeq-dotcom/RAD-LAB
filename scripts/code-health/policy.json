@@ -68,12 +68,12 @@
     {
       "key": "[[\"src/features/positioning/detector-figures.tsx\",\"src/features/positioning/detector-figures.tsx\"],\"javascript\",\"5165c417abdcb140feb5d5db0885a50210de013a7740ee0a33dcbe5c7effc54f\"]",
       "count": 1,
-      "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
+      "reason": "Historical jscpd 4.0.5 self-clone in detector-figures.tsx (two baseline spans in CODE_HEALTH_BASELINE_2026-11-03.json: 166-293/132-206 and 255-384/166-206; jscpd 5.4.3 emits 0 clones). Repeated limb Orientation and DetectorFigure entries are retained byte-identical to preserve scene hashes and readability."
     },
     {
       "key": "[[\"src/features/positioning/detector-figures.tsx\",\"src/features/positioning/detector-figures.tsx\"],\"javascript\",\"c41f17e297f5947c0e89f1ea9195f0bdbc3c90e48185bd28633a2b0c23e7272e\"]",
       "count": 1,
-      "reason": "Existing isolated service-check scenario; differing RPC contracts retained to preserve negative witnesses."
+      "reason": "Historical jscpd 4.0.5 self-clone in detector-figures.tsx (second of the two baseline spans in CODE_HEALTH_BASELINE_2026-11-03.json: 166-293/132-206 and 255-384/166-206; jscpd 5.4.3 emits 0 clones). Repeated limb Orientation and DetectorFigure entries are retained byte-identical to preserve scene hashes and readability."
     },
     {
       "key": "[[\"scripts/qa/hand-audit.mjs\",\"scripts/qa/wrist-audit.mjs\"],\"javascript\",\"4cbac0bb0faadefb9feade70098759199b04a91487d633ff91e380c4e6034af7\"]",
@@ -97,7 +97,7 @@
       "file": "scripts/assess/rad085-production-shape.mjs",
       "kind": "exports",
       "name": "productionApplicationSql",
-      "reason": "Existing production-fixture projection API retained with the protected RAD-085 calibration code; remove only in a separately authorised fixture change."
+      "reason": "Live test fixture dynamically imported via concatenated path in selfservice-promotion.test.ts and rad085-production-calibration.test.ts; Knip cannot resolve the dynamic specifier."
     },
     {
       "file": "src/features/assess/server-rad085-contracts.ts",
@@ -118,40 +118,16 @@
       "reason": "Deferred SQL contract DTO/API retained byte-identical with the promoted Assess contract; remove with the next authorised contract change."
     },
     {
-      "file": "scripts/library-graphics/build-library-graphics.mjs",
-      "kind": "exports",
-      "name": "ids",
-      "reason": "Graphics builder API retained byte-identical; graphics and generated image/hash changes are out of scope; remove in a dedicated graphics cleanup."
-    },
-    {
-      "file": "src/features/pilot/owner-data.ts",
-      "kind": "exports",
-      "name": "ATTEMPT_COLUMNS",
-      "reason": "pinned browser boundary; remove with the next authorised pin change"
-    },
-    {
-      "file": "src/features/pilot/owner-data.ts",
-      "kind": "exports",
-      "name": "NOTE_COLUMNS",
-      "reason": "pinned browser boundary; remove with the next authorised pin change"
-    },
-    {
       "file": "src/features/pilot/survey.ts",
       "kind": "exports",
       "name": "SURVEY_URL",
-      "reason": "Unused survey URL binding retained byte-identical with existing survey helpers; remove in the next authorised survey cleanup."
+      "reason": "Retained by owner decisions in docs/DECISIONS.md (keep survey code and NEXT_PUBLIC_SURVEY_URL for future research); remove only in an authorised survey cleanup."
     },
     {
       "file": "src/features/wrist-model/wrist-model.ts",
       "kind": "exports",
       "name": "PA_FOREARM",
       "reason": "Declared dead geometry constant retained byte-identical; scene/model changes are out of scope; remove with the next authorised model change."
-    },
-    {
-      "file": "src/data/exams/xray/elbow-geometry.ts",
-      "kind": "exports",
-      "name": "ELBOW_CM_PER_PX",
-      "reason": "Unused geometry re-export retained byte-identical; exam/scene changes are out of scope; remove with the next authorised geometry change."
     },
     {
       "file": "src/features/assess/server-contracts.ts",
@@ -170,18 +146,6 @@
       "kind": "types",
       "name": "AttemptStateV2",
       "reason": "Unused versioned DTO retained byte-identical with the protected Assess API; remove in a separately authorised contract cleanup."
-    },
-    {
-      "file": "src/features/positioning/foot-outline-drawing.ts",
-      "kind": "types",
-      "name": "Pt",
-      "reason": "Unused exported point type retained byte-identical; scene/drawing source is out of scope; remove in a dedicated type-only drawing cleanup."
-    },
-    {
-      "file": "src/features/positioning/wrist-outline-drawing.ts",
-      "kind": "types",
-      "name": "Pt",
-      "reason": "Unused exported point type retained byte-identical; scene/drawing source is out of scope; remove in a dedicated type-only drawing cleanup."
     }
   ],
   "layerExceptions": []

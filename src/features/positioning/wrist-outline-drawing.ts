@@ -21,7 +21,6 @@ import { interpolateAnchors, wristLateralCopies, wristPaShifts, WRIST_MODEL } fr
 import { TUNING } from "@/features/radiograph/tuning";
 import { closeOnBorder, followNearest, type DrawnPart as SharedPart, type Pt } from "./outline-geometry";
 
-export type { Pt };
 export type WristKind = "pa" | "lateral";
 type Group = "soft" | "metacarpals" | "carpals" | "forearm" | "joints" | "prominences";
 interface Structure { id: string; group: Group; closed: boolean; follows: string | null; drawn?: boolean; points: Pt[] }

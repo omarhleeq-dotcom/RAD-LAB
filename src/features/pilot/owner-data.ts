@@ -34,10 +34,6 @@ export type OwnerNote = {
   readonly at: string;
 };
 
-/** The columns the owner page selects: no `device`, and nothing that could name a person. */
-export const ATTEMPT_COLUMNS = "id,user_id,attempt_no,exam_id,case_id,definition_version,settings,result,locale,started_at,finished_at";
-export const NOTE_COLUMNS = "id,user_id,exam_id,attempt_id,text,at";
-
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
