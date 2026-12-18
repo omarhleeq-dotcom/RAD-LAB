@@ -1019,11 +1019,11 @@
     {
       "id": "RAD-112",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 3 (طلبات الشبكة وكاش القراءة)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "تنفيذ الدفعة 3 في مسودة PR مستقلة: إيقاف الجلب المسبق الافتراضي لـLink، وتقييد قراءة ExamCatalogue بالفئة المفتوحة، وتشارك وكاش useSavedSummary لـ60ث، وإعادة استخدام الحساب في AttemptRecorder، وتأجيل قراءة الأقسام المطوية في OwnerAssessPanel وOwnerContentPanel، وإسقاط quiz_capability_v1 للمالك وRad062Entry المكرر.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18",
+      "description": "أُنجزت الدفعة 3 في مسودة PR مستقلة: إيقاف prefetch الافتراضي، وتقييد ExamCatalogue بالفئة المفتوحة، وتشارك وكاش useSavedSummary (60ث)، وإعادة استخدام الحساب في AttemptRecorder، وتأجيل قراءة الأقسام المطوية، وإسقاط quiz_capability_v1 للمالك وRad062Entry المكرر دون تغيير فحوص visibilitychange أو PILOT_SCHEMA_VERIFIED.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-112_BATCH3_NETWORK_DEDUPE_CACHE_2026-12-18.md",
       "done_when": "مراجعة المالك لقياسات قبل/بعد في مسودة Batch 3 ودمجها مع بقاء فحوص visibilitychange دون تأخير وPILOT_SCHEMA_VERIFIED مطابقة لـmain."
     }
   ]
