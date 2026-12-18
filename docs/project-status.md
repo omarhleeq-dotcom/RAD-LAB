@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 473,
-  "updated_at": "2026-12-12T22:02:00Z",
+  "revision": 474,
+  "updated_at": "2026-12-18T23:06:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-112",
+  "next_id": "RAD-113",
   "tasks": [
     {
       "id": "RAD-001",
@@ -1010,12 +1010,21 @@
     {
       "id": "RAD-111",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 2ب (فصل EXAMS وAuthoring)",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "أُنجزت الدفعة 2ب في مسودة PR مستقلة: فصل EXAMS إلى meta.ts لمسارات التلخيص والتحميل الكسول لـAuthoring وManualGradingEntry وFullPracticalRunner مع إبقاء OwnerPanel وتحديث البصمات الخمس دون SQL أو تغيير PILOT_SCHEMA_VERIFIED.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12؛ docs/archive/reports/2026-12/RAD-111_BATCH2B_EXAMS_AUTHORING_SPLIT_2026-12-12.md",
-      "done_when": "مراجعة المالك لقياسات قبل/بعد ودمج مسودة Batch 2b قبل البدء بـBatch 3."
+      "description": "أُنجزت الدفعة 2ب: فصل EXAMS إلى meta.ts والتحميل الكسول لـAuthoring وManualGradingEntry وFullPracticalRunner مع إبقاء OwnerPanel؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch2b-owner-2026-12-12؛ docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-111_BATCH2B_EXAMS_AUTHORING_SPLIT_2026-12-12.md",
+      "completion_evidence": "دُمج #264 على main (8b3ab46) بعد نجاح كل فحوص CI على 188dbc5 (unit/db/docs/build/check) وDeploy Pages؛ ونجاح CI (49033306867) وDeploy Pages (49033307044) على main؛ وبقيت PILOT_SCHEMA_VERIFIED مطابقة لـmain."
+    },
+    {
+      "id": "RAD-112",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 3 (طلبات الشبكة وكاش القراءة)",
+      "status": "in_progress",
+      "waiting_on": "code",
+      "priority": "high",
+      "description": "تنفيذ الدفعة 3 في مسودة PR مستقلة: إيقاف الجلب المسبق الافتراضي لـLink، وتقييد قراءة ExamCatalogue بالفئة المفتوحة، وتشارك وكاش useSavedSummary لـ60ث، وإعادة استخدام الحساب في AttemptRecorder، وتأجيل قراءة الأقسام المطوية في OwnerAssessPanel وOwnerContentPanel، وإسقاط quiz_capability_v1 للمالك وRad062Entry المكرر.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد في مسودة Batch 3 ودمجها مع بقاء فحوص visibilitychange دون تأخير وPILOT_SCHEMA_VERIFIED مطابقة لـmain."
     }
   ]
 }
