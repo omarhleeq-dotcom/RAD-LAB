@@ -34,7 +34,9 @@ export function ExamCatalogue({ sections }: { sections: readonly LibrarySection[
   const locale = useLocale();
   const account = useOptionalSessionAccount();
   const state = account?.state;
-  const { data } = useSavedSummary(PILOT && state?.kind === "signedIn" && state.profile.status === "approved" ? state.userId : null);
+  const region = useSyncExternalStore(subscribeCategory, currentCategory, serverCategory);
+  const selected = sections.find((section) => section.region.id === region);
+  const { data } = useSavedSummary(selected && PILOT && state?.kind === "signedIn" && state.profile.status === "approved" ? state.userId : null);
   const results = new Map(savedExamResults(data?.rows ?? []).map(g => [g.exam, g.last]));
   const tt = useTranslations("training");
   const inputId = useId();
@@ -44,8 +46,6 @@ export function ExamCatalogue({ sections }: { sections: readonly LibrarySection[
   const categoryButtons = useRef<Record<string, HTMLButtonElement | null>>({});
   const previousRegion = useRef("");
   const [query, setQuery] = useState("");
-  const region = useSyncExternalStore(subscribeCategory, currentCategory, serverCategory);
-  const selected = sections.find((section) => section.region.id === region);
   const planned = LIBRARY_REGIONS.filter((entry) => entry.status === "planned");
   const items = selected ? filterLibrary([selected], query, region).flatMap((section) => section.items) : [];
   useEffect(() => {

@@ -88,7 +88,7 @@ export function AssessPanel(){
    {(supervisor||state.profile.role==="owner")&&<a className={button} href="?author=1" aria-current={author?"page":undefined}>{a("entry")}</a>}
    <a className={button} href="?track=mixed">{t("tracks")}</a><a className={button} href="?history=1">{t("history")}</a>
   </nav>
-  <Rad062Entry>{grading?<ManualGradingEntry/>:author?(supervisor||state.profile.role==="owner")&&<><AuthoringEntry/><SelfServiceSession mode="manage"/></>:<AssessView/>}</Rad062Entry>
+  <Rad062Entry>{grading?<ManualGradingEntry/>:author?(supervisor||state.profile.role==="owner")&&<><AuthoringEntry nameChecked/><SelfServiceSession mode="manage"/></>:<AssessView/>}</Rad062Entry>
  </div>:<p className="mt-6">{t("approved")}</p>;
 }
 

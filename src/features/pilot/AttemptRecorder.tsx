@@ -10,6 +10,8 @@ import { createAttemptLogger, type Snapshot } from "./attempt-logger";
 import { needsConsent, parseConsentVersion } from "./consent";
 import { getPilotClient } from "./client";
 import { PILOT, sessionStorageKey } from "./config";
+import { useOptionalSessionAccount } from "./SessionGate";
+import type { AccountState } from "./useAccount";
 import { savedAttempt, type SavedAttempt } from "./saved-attempt";
 
 // Retain one detached observer only while the existing simulation snapshot and login session are unchanged.
@@ -17,7 +19,7 @@ import { savedAttempt, type SavedAttempt } from "./saved-attempt";
 let detached: {
   snapshot: Snapshot;
   session: string;
-  context: { locale: string; saved: SavedAttempt; status: Promise<ProfileStatus | null> | null };
+  context: { locale: string; account: AccountState | undefined; saved: SavedAttempt; status: Promise<ProfileStatus | null> | null };
   logger: ReturnType<typeof createAttemptLogger>;
 } | null = null;
 
@@ -32,17 +34,26 @@ function savedSession(): string | null {
 
 export function AttemptRecorder() {
   const locale = useLocale();
+  const account = useOptionalSessionAccount()?.state;
   useEffect(() => {
     const session = savedSession();
     if (!session) { detached = null; return; }
     const previous = detached?.snapshot === useSimulationStore.getState() && detached.session === session ? detached : null;
     detached = null;
-    const context = previous?.context ?? { locale, saved: null, status: null as Promise<ProfileStatus | null> | null };
+    const context = previous?.context ?? { locale, account, saved: null, status: null as Promise<ProfileStatus | null> | null };
     context.locale = locale;
+    context.account = account;
     context.status = null;
     const logger = previous?.logger ?? createAttemptLogger({
       getClient: async () => (await getPilotClient()) ?? null,
       getStatus: (client) => {
+        const current = context.account;
+        if (current?.kind === "signedIn") {
+          return Promise.resolve(!needsConsent(current.consentVersion) ? current.profile.status : null);
+        }
+        if (current?.kind === "signedOut" || current?.kind === "profileError") {
+          return Promise.resolve(null);
+        }
         context.status ??= (async () => {
           const { data: s } = await client.auth.getSession();
           if (!s.session) return null;
@@ -65,6 +76,6 @@ export function AttemptRecorder() {
       detached = { snapshot: useSimulationStore.getState(), session, context, logger };
       savedAttempt.set(null);
     };
-  }, [locale]);
+  }, [locale, account]);
   return null;
 }

@@ -71,9 +71,10 @@ function Administration({section,onQueue}:{section:Section;onQueue?:(count:numbe
   const [busy,setBusy]=useState(false);
   const [queue,setQueue]=useState<{count:number;more:boolean}|null>(null);
   const [message,setMessage]=useState<"saved"|AssessAdminError["kind"]|null>(null);
-  const groups=usePage("groups",null,"",revision);
-  const members=usePage("members",section==="groups"?group?.id??null:null,"",revision), versions=usePage("versions",null,"",revision,section==="assess");
-  const assignments=usePage("assignments",null,"",revision,section==="assess"),targets=usePage("targets",assignment?.id??null,"",revision);
+  const [opened,setOpened]=useState({assign:false,published:false,content:false});
+  const groups=usePage("groups",null,"",revision,section==="groups"||opened.assign);
+  const members=usePage("members",section==="groups"?group?.id??null:null,"",revision), versions=usePage("versions",null,"",revision,section==="assess"&&opened.assign);
+  const assignments=usePage("assignments",null,"",revision,section==="assess"&&opened.published),targets=usePage("targets",assignment?.id??null,"",revision);
   async function write(command:AdminCommand) {
     setBusy(true);setMessage(null);
     try {
@@ -117,7 +118,7 @@ function Administration({section,onQueue}:{section:Section;onQueue?:(count:numbe
       </>}
       {section==="assess"&&<>
         <SelfServiceSession mode="manage"/>
-        <Fold title={ux("assign")} testId="assess-assign">
+        <Fold title={ux("assign")} testId="assess-assign" onToggle={open=>{if(open)setOpened(o=>o.assign?o:{...o,assign:true});}}>
           <ResultDisclosure title={`ⓘ ${t("assignment")}`}><p className="text-sm text-muted">{t("assignmentHelp")}</p></ResultDisclosure>
           <Rows title={`1. ${t("versions")}`} data={versions}>{row=><label className="flex min-h-11 items-center gap-2"><input type="radio" name="assess-version" className="size-5 shrink-0" checked={version?.id===row.id} onChange={()=>setVersion(row)}/>{row.name} — {row.version} ({t(row.track!)})</label>}</Rows>
           {version&&<p>{t("chosenVersion",{name:version.name??"",version:version.version??""})}</p>}
@@ -126,8 +127,8 @@ function Administration({section,onQueue}:{section:Section;onQueue?:(count:numbe
           {selection}
           <button className={button} disabled={!version||(!people.length&&!selectedGroups.length)} onClick={()=>{if(version&&window.confirm(t("confirmAssign")))void write({type:"assign",version:version.id,users:people,groups:selectedGroups});}}>{t("publishAssignment")}</button>
         </Fold>
-        <Fold title={ux("published")} testId="assess-published">
-          <OwnerAssignments/>
+        <Fold title={ux("published")} testId="assess-published" onToggle={open=>{if(open)setOpened(o=>o.published?o:{...o,published:true});}}>
+          {opened.published&&<OwnerAssignments/>}
           <Rows title={t("assignments")} data={assignments}>{row=><button className={button} aria-pressed={assignment?.id===row.id} onClick={()=>setAssignment(row)}>{t("manageTargets",{name:row.name??"",version:row.version??""})}</button>}</Rows>
           {assignment&&<section className="space-y-3" aria-label={t("assignmentTargets",{name:assignment.name??""})}><h3 className="font-semibold">{t("assignmentTargets",{name:assignment.name??""})}</h3>
             {picker}{selection}
@@ -138,7 +139,7 @@ function Administration({section,onQueue}:{section:Section;onQueue?:(count:numbe
         <Fold title={queue?ux(queue.more?"gradingMore":"gradingCount",{count:queue.count}):g("title")} testId="assess-grading">
           <ManualGradingEntry onQueue={(count,more)=>{setQueue({count,more});onQueue?.(count,more);}}/>
         </Fold>
-        <Fold title={ux("content")} testId="assess-content-section"><OwnerContentPanel/></Fold>
+        <Fold title={ux("content")} testId="assess-content-section" onToggle={open=>{if(open)setOpened(o=>o.content?o:{...o,content:true});}}>{opened.content&&<OwnerContentPanel/>}</Fold>
       </>}
     </fieldset>
   </div>;
