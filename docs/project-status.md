@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 474,
-  "updated_at": "2026-12-18T23:06:00Z",
+  "revision": 475,
+  "updated_at": "2026-12-18T23:39:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-113",
+  "next_id": "RAD-114",
   "tasks": [
     {
       "id": "RAD-001",
@@ -874,11 +874,11 @@
     {
       "id": "RAD-096",
       "title": "Post-launch code-health follow-up",
-      "status": "planned",
+      "status": "in_progress",
       "priority": "medium",
-      "description": "After the 2026-11-05 launch: (1) remove dead symbols kept as knipExceptions in scripts/code-health/policy.json where no pin/hash/guard covers the file; (2) remove ATTEMPT_COLUMNS/NOTE_COLUMNS from owner-data.ts only with an authorised pin change and marker promotion; (3) fix the copy-pasted reason on both detector-figures.tsx longClones entries.",
-      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03",
-      "waiting_on": "owner",
+      "description": "Batch 4 (RAD-113) implements: (1) remove unpinned dead knipExceptions where permitted; (2) remove ATTEMPT_COLUMNS/NOTE_COLUMNS from owner-data.ts with single browserBoundaries hash update (PILOT_SCHEMA_VERIFIED unchanged: marker hashes SQL/checks only); (3) fix both detector-figures.tsx longClones reasons.",
+      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18",
+      "waiting_on": "code",
       "done_when": "health:source passes with only justified exceptions, and the new marker is promoted and evidenced."
     },
     {
@@ -1019,12 +1019,21 @@
     {
       "id": "RAD-112",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 3 (طلبات الشبكة وكاش القراءة)",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "أُنجزت الدفعة 3 في مسودة PR مستقلة: إيقاف prefetch الافتراضي، وتقييد ExamCatalogue بالفئة المفتوحة، وتشارك وكاش useSavedSummary (60ث)، وإعادة استخدام الحساب في AttemptRecorder، وتأجيل قراءة الأقسام المطوية، وإسقاط quiz_capability_v1 للمالك وRad062Entry المكرر دون تغيير فحوص visibilitychange أو PILOT_SCHEMA_VERIFIED.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-112_BATCH3_NETWORK_DEDUPE_CACHE_2026-12-18.md",
-      "done_when": "مراجعة المالك لقياسات قبل/بعد في مسودة Batch 3 ودمجها مع بقاء فحوص visibilitychange دون تأخير وPILOT_SCHEMA_VERIFIED مطابقة لـmain."
+      "description": "أُنجزت الدفعة 3: تقليص طلبات الشبكة المكررة وكاش useSavedSummary (60ث) مع إبقاء visibilitychange؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-112_BATCH3_NETWORK_DEDUPE_CACHE_2026-12-18.md",
+      "completion_evidence": "دُمج #266 على main (4ad02d0) بعد نجاح CI على 2a7ac24 (50408838656: unit/db/docs/build/check) وDeploy Pages (50408838653)؛ وعلى main نجح Deploy Pages (50410503554) وCI (50410503265: build/unit/docs، وdb قيد التشغيل وقت Commit 1)؛ وبقيت PILOT_SCHEMA_VERIFIED مطابقة لـmain."
+    },
+    {
+      "id": "RAD-113",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 4 (التنظيف الموجّه للكود وصحة الشيفرة)",
+      "status": "in_progress",
+      "waiting_on": "code",
+      "priority": "high",
+      "description": "تنفيذ الدفعة 4 في مسودة PR مستقلة: إزالة ATTEMPT_COLUMNS/NOTE_COLUMNS مع تحديث بصمة owner-data فقط، وإزالة 4 تصديرات/أنواع ميتة غير مثبتة، وتصحيح سببي detector-figures.tsx في policy.json، وتحديث gates.test.mjs، وإزالة تحذيري lint في simulator-layout-audit.mjs.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18",
+      "done_when": "مراجعة المالك لمسودة Batch 4 ودمجها مع بقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain واجتياز health:source وlint بلا تحذيرات."
     }
   ]
 }
