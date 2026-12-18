@@ -874,11 +874,11 @@
     {
       "id": "RAD-096",
       "title": "Post-launch code-health follow-up",
-      "status": "in_progress",
+      "status": "review",
       "priority": "medium",
-      "description": "Batch 4 (RAD-113) implements: (1) remove unpinned dead knipExceptions where permitted; (2) remove ATTEMPT_COLUMNS/NOTE_COLUMNS from owner-data.ts with single browserBoundaries hash update (PILOT_SCHEMA_VERIFIED unchanged: marker hashes SQL/checks only); (3) fix both detector-figures.tsx longClones reasons.",
-      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18",
-      "waiting_on": "code",
+      "description": "Batch 4 (RAD-113) implements all 3 follow-up items in Draft PR: 6 dead knipExceptions removed (10 justified kept), ATTEMPT_COLUMNS/NOTE_COLUMNS removed with single owner-data hash update (PILOT_SCHEMA_VERIFIED unchanged: SQL/checks only), and both detector-figures.tsx reasons corrected.",
+      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
+      "waiting_on": "owner",
       "done_when": "health:source passes with only justified exceptions, and the new marker is promoted and evidenced."
     },
     {
@@ -1023,16 +1023,16 @@
       "priority": "high",
       "description": "أُنجزت الدفعة 3: تقليص طلبات الشبكة المكررة وكاش useSavedSummary (60ث) مع إبقاء visibilitychange؛ الدليل أدناه.",
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batch3-owner-2026-12-18؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-112_BATCH3_NETWORK_DEDUPE_CACHE_2026-12-18.md",
-      "completion_evidence": "دُمج #266 على main (4ad02d0) بعد نجاح CI على 2a7ac24 (50408838656: unit/db/docs/build/check) وDeploy Pages (50408838653)؛ وعلى main نجح Deploy Pages (50410503554) وCI (50410503265: build/unit/docs، وdb قيد التشغيل وقت Commit 1)؛ وبقيت PILOT_SCHEMA_VERIFIED مطابقة لـmain."
+      "completion_evidence": "دُمج #266 على main (4ad02d0) بعد نجاح CI على 2a7ac24 (50408838656: unit/db/docs/build/check) وDeploy Pages (50408838653)؛ وعلى main نجح Deploy Pages (50410503554) وCI (50410503265: build/db/unit/docs/check)؛ وبقيت PILOT_SCHEMA_VERIFIED مطابقة لـmain."
     },
     {
       "id": "RAD-113",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 4 (التنظيف الموجّه للكود وصحة الشيفرة)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "high",
-      "description": "تنفيذ الدفعة 4 في مسودة PR مستقلة: إزالة ATTEMPT_COLUMNS/NOTE_COLUMNS مع تحديث بصمة owner-data فقط، وإزالة 4 تصديرات/أنواع ميتة غير مثبتة، وتصحيح سببي detector-figures.tsx في policy.json، وتحديث gates.test.mjs، وإزالة تحذيري lint في simulator-layout-audit.mjs.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18",
+      "description": "أُنجزت الدفعة 4 في مسودة PR مستقلة: إزالة ATTEMPT_COLUMNS/NOTE_COLUMNS مع تحديث بصمة owner-data فقط، وإزالة 4 تصديرات/أنواع ميتة، وتصحيح سببي detector-figures.tsx في policy.json، وتحديث gates.test.mjs، وإزالة تحذيري lint في simulator-layout-audit.mjs، مع إبقاء 10 استثناءات مبرّرة وPILOT_SCHEMA_VERIFIED مطابقة لـmain.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
       "done_when": "مراجعة المالك لمسودة Batch 4 ودمجها مع بقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain واجتياز health:source وlint بلا تحذيرات."
     }
   ]
