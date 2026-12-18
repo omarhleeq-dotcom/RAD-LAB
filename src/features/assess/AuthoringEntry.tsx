@@ -16,11 +16,12 @@ const parameters: Record<string, readonly string[]> = {
  draft_save_v2: ['p_group', 'p_id', 'p_revision', 'p_document', 'p_refs'],
 };
 /** Authenticated public client; only the existing scoped authoring RPCs, never a publisher. */
-export function AuthoringEntry() {
+export function AuthoringEntry({ nameChecked = false }: { nameChecked?: boolean } = {}) {
  const { state } = useSessionAccount(), t = useTranslations('assessImport');
  if (state.kind !== 'signedIn' || state.profile.status !== 'approved') return null;
+ const authoring = <BoundAuthoring key={state.userId} actor={state.userId} role="supervisor" name={state.displayName ?? ''}/>;
  return <section className="mt-8 min-w-0 space-y-4 border-t border-line pt-5" data-testid="assess-authoring">
-  {state.profile.role === 'owner' ? <p><span>{t('ownerOnly')}</span> <a className="underline" href="#supervisor-appointments">{t('appointmentsLink')}</a></p> : <Rad062Entry><BoundAuthoring key={state.userId} actor={state.userId} role="supervisor" name={state.displayName ?? ''}/></Rad062Entry>}
+  {state.profile.role === 'owner' ? <p><span>{t('ownerOnly')}</span> <a className="underline" href="#supervisor-appointments">{t('appointmentsLink')}</a></p> : nameChecked ? authoring : <Rad062Entry>{authoring}</Rad062Entry>}
  </section>;
 }
 function BoundAuthoring({ actor, role, name }: { actor: string; role: 'owner' | 'supervisor'; name: string }) {

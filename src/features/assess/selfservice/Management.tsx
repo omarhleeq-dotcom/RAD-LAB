@@ -16,7 +16,7 @@ export function Management({port,owner,strings:s,locale}:Props) {
  const lock=useRef(false),operation=useRef<string|null>(null),live=useRef(true);
  const fail=useCallback((e:unknown)=>{if(live.current){setMessage(e instanceof SelfServiceError?s[e.kind]:s.unknown);setBlocked(true);setAllowed(false);}},[s]);
  const refresh=useCallback(async()=> {
-  const [a,v,c,p]=await Promise.all([port.metadata('assignments'),port.metadata('versions'),port.capability(),owner?port.permissions():Promise.resolve(undefined)]);
+  const [a,v,c,p]=await Promise.all([port.metadata('assignments'),port.metadata('versions'),owner?Promise.resolve(true):port.capability(),owner?port.permissions():Promise.resolve(undefined)]);
   if(live.current){setAssignments(a);setVersions(v);setAllowed(owner||c);setPermissions(p);setSelected(undefined);setVersion(undefined);setPool(undefined);setVersionPool(undefined);setStatus(undefined);setEligibility(undefined);setBlocked(false);}
  },[port,owner]);
  useEffect(()=>{live.current=true;void refresh().catch(fail).finally(()=>{if(live.current)setBusy(false);});return()=>{live.current=false;};},[refresh,fail]); // account-bound port is discarded on identity/visibility changes
