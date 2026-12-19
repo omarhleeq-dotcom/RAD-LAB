@@ -1039,7 +1039,7 @@
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "نُفّذت الدفعة 5 في مسودة PR مستقلة: خُفّضت JS+CSS الأولية في /practice من 407,492 إلى 255,259 B gz (-37.4%)، وصافي الفتح الأول بنسبة -24.6%..-29.6% بعد تقسيم الحالات والمشاهد الكسولة وResultPanel دون SQL أو تعديل frontend-schema.",
+      "description": "نُفّذت الدفعة 5 في مسودة PR مستقلة: خُفّضت JS+CSS الأولية في /practice من 407,492 إلى 255,272 B gz (-37.4%)، وصافي الفتح الأول بنسبة -24.6%..-29.6% مع فصل figures-*.tsx لحفظ حارس StudentPreview ودون SQL أو تعديل frontend-schema.",
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-114_BATCH5_PRACTICE_SPLIT_2026-12-19.md",
       "done_when": "مراجعة المالك لقياسات قبل/بعد وفحص الهاتف وCI في مسودة Batch 5 ثم دمجها مع بقاء الاختبارات والصور وPILOT_SCHEMA_VERIFIED مطابقة."
     },
