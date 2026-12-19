@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 476,
-  "updated_at": "2026-12-19T00:15:00Z",
+  "revision": 477,
+  "updated_at": "2026-12-19T13:45:00Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-116",
   "tasks": [
@@ -981,12 +981,11 @@
     {
       "id": "RAD-108",
       "title": "ترقية SQL المرحلي وإضافة التثبيت من صفحة المالك وإصلاحات التنظيف الأولى",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "دُمج #261 وطُبّق 20261212000300 وحُدِّثت PILOT_SCHEMA_VERIFIED ونجح Deploy Pages على main (run 48997125861)؛ ينتظر تأكيد المالك لاختبار تثبيت مسودة حيًا من /ar/owner.",
-      "source_ref": "docs/DECISIONS.md#assess-owner-inapp-install-2026-12-12؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-108_CLEANUP_INAPP_INSTALL_2026-12-12.md",
-      "done_when": "دمج المسودة، تطبيق ترحيل 20261212000300 على الإنتاج، تحديث PILOT_SCHEMA_VERIFIED، وتأكيد تثبيت مسودة من صفحة المالك دون SQL."
+      "description": "أُنجزت ترقية SQL المرحلي وتثبيت المسودة من صفحة المالك وأُكّد الاختبار الحي من /ar/owner؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#assess-owner-inapp-install-2026-12-12؛ docs/STAGE_V2_CANDIDATE.md؛ docs/archive/reports/2026-12/RAD-108_CLEANUP_INAPP_INSTALL_2026-12-12.md؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19",
+      "completion_evidence": "دُمج #261 (c1aa4fc) وطُبّق 20261212000300 وحُدِّثت PILOT_SCHEMA_VERIFIED ونجح Deploy Pages على main (48997125861)، وأكّد المالك 2026-12-19 نجاح اختبار تثبيت المسودة حيًا من /ar/owner."
     },
     {
       "id": "RAD-109",
@@ -1036,21 +1035,20 @@
     {
       "id": "RAD-114",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 5 (تقسيم صفحة المحاكي /practice)",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "نُفّذت الدفعة 5 في مسودة PR مستقلة: خُفّضت JS+CSS الأولية في /practice من 407,492 إلى 255,272 B gz (-37.4%)، وصافي الفتح الأول بنسبة -24.6%..-29.6% مع فصل figures-*.tsx لحفظ حارس StudentPreview ودون SQL أو تعديل frontend-schema.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-114_BATCH5_PRACTICE_SPLIT_2026-12-19.md",
-      "done_when": "مراجعة المالك لقياسات قبل/بعد وفحص الهاتف وCI في مسودة Batch 5 ثم دمجها مع بقاء الاختبارات والصور وPILOT_SCHEMA_VERIFIED مطابقة."
+      "description": "أُنجزت الدفعة 5: تقليص JS+CSS الأولية في /practice بنسبة -37.4% وفصل figures-*.tsx لحفظ StudentPreview؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-114_BATCH5_PRACTICE_SPLIT_2026-12-19.md؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19",
+      "completion_evidence": "دُمج #268 على main (ad3f44d) بعد نجاح CI (50423677897) وDeploy Pages (50423677946) على f65e906، وCI (50425448765) وDeploy Pages (50425448641) على main، وأكّد المالك فحص /practice على الهاتف؛ PILOT_SCHEMA_VERIFIED مطابقة."
     },
     {
       "id": "RAD-115",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 6 (تسريع اختبارات CI ووظيفة db)",
-      "status": "planned",
-      "waiting_on": "owner",
+      "status": "in_progress",
+      "waiting_on": "code",
       "priority": "medium",
       "description": "خطة مسجّلة (دون تنفيذ هنا) لتقليص زمن وظيفة db في CI من ~11.5 د إلى ~3–4 د دون حذف حراس الأمان: (1) توازي البروفات وتقسيم Vitest shard، (2) نقل اختبارات واجهة Assess النقية إلى unit، (3) توسيع فلتر PRs مع إبقاء main كاملًا، (4) قياس أبطأ ملفات db.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19",
       "done_when": "تنفيذ الدفعة 6 في Draft PR مستقل بعد قرار المالك مع حفظ حراس الأمان والمجمّع check وقياس زمن CI قبل/بعد."
     }
   ]
