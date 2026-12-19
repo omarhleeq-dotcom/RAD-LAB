@@ -1044,12 +1044,12 @@
     {
       "id": "RAD-115",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 6 (تسريع اختبارات CI ووظيفة db)",
-      "status": "in_progress",
-      "waiting_on": "code",
+      "status": "review",
+      "waiting_on": "owner",
       "priority": "medium",
-      "description": "خطة مسجّلة (دون تنفيذ هنا) لتقليص زمن وظيفة db في CI من ~11.5 د إلى ~3–4 د دون حذف حراس الأمان: (1) توازي البروفات وتقسيم Vitest shard، (2) نقل اختبارات واجهة Assess النقية إلى unit، (3) توسيع فلتر PRs مع إبقاء main كاملًا، (4) قياس أبطأ ملفات db.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19",
-      "done_when": "تنفيذ الدفعة 6 في Draft PR مستقل بعد قرار المالك مع حفظ حراس الأمان والمجمّع check وقياس زمن CI قبل/بعد."
+      "description": "نُفّذت الدفعة 6 في Draft PR مستقل: تقسيم db إلى backup وworkers و3 shards عبر db-prepare مع حفظ المجمّع db وبوابة check، ونقل 29 اختبارًا غير معتمد على DB إلى unit، وتوسيع فلتر PRs fail-closed، وتحليل أبطأ 5 ملفات؛ بانتظار قياس CI الحي بعد التغيير.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-115_BATCH6_CI_DB_SPEEDUP_2026-12-19.md",
+      "done_when": "قياس CI الحي قبل/بعد في Draft PR مع حفظ حراس الأمان والمجمّع check، ثم مراجعة المالك ودمجه."
     }
   ]
 }
