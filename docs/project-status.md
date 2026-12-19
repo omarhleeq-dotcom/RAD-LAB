@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 477,
-  "updated_at": "2026-12-19T13:45:00Z",
+  "revision": 478,
+  "updated_at": "2026-12-19T14:19:08Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-116",
   "tasks": [
@@ -1044,12 +1044,11 @@
     {
       "id": "RAD-115",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 6 (تسريع اختبارات CI ووظيفة db)",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "medium",
-      "description": "نُفّذت الدفعة 6 في Draft PR #269: خُفّض زمن db الجداري في CI من 659–677s إلى 217s (227s بالمجمّع، -65.6%..-67.9%) وإجمالي CI إلى 250s (run 50495407109؛ Deploy Pages 50495407063) مع نجاح 303/303 ملفًا وحفظ جميع الحراس وبوابة check.",
+      "description": "أُنجزت الدفعة 6: توازي وظيفة db وتجزئة db-vitest إلى 3 shards ونقل 29 اختبارًا نقيًا إلى unit؛ الدليل أدناه.",
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-115_BATCH6_CI_DB_SPEEDUP_2026-12-19.md",
-      "done_when": "قياس CI الحي قبل/بعد في Draft PR مع حفظ حراس الأمان والمجمّع check، ثم مراجعة المالك ودمجه."
+      "completion_evidence": "دُمج #269 على main (50d3ab8) بعد نجاح CI على PR (50495407109: db 217s وإجمالي 250s مقابل 659–677s و669–685s قبلًا، و50495970652: 252s) وDeploy Pages (50495970659)؛ وعلى main نجح CI (50497551126: db 193s/202s وإجمالي 215s) وDeploy Pages (50497551278) مع حفظ الحراس وcheck وPILOT_SCHEMA_VERIFIED."
     }
   ]
 }
