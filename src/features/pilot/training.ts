@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { backendFailure } from "./profile-read";
+import { withAbortSignal } from "./read-timeout";
 
 export type TrainingView = "summary" | "people" | "exams" | "history";
 export type TrainingRequest = { view: TrainingView; scope: "own" | "all"; user?: string; exam?: string; search?: string; status?: string; days?: number | null; cursor?: Record<string, string> | null; boundary?: string | null };
@@ -48,12 +49,17 @@ export function parseTrainingPage(raw: unknown, view: TrainingView): TrainingPag
   return raw as unknown as TrainingPage;
 }
 
-export async function readTraining(client: SupabaseClient, request: TrainingRequest): Promise<TrainingPage> {
-  const { data, error, status } = await client.rpc("training_page_v1_with_comparison", {
-    p_view: request.view, p_scope: request.scope, p_user: request.user ?? null, p_exam: request.exam ?? null,
-    p_search: request.search ?? "", p_status: request.status ?? "", p_days: request.days ?? null,
-    p_cursor: request.cursor ?? null, p_boundary: request.boundary ?? null, p_limit: 20,
-  });
+export async function readTraining(client: SupabaseClient, request: TrainingRequest, signal?: AbortSignal): Promise<TrainingPage> {
+  if (signal?.aborted) throw new TrainingReadError("error");
+  const { data, error, status } = await withAbortSignal(
+    client.rpc("training_page_v1_with_comparison", {
+      p_view: request.view, p_scope: request.scope, p_user: request.user ?? null, p_exam: request.exam ?? null,
+      p_search: request.search ?? "", p_status: request.status ?? "", p_days: request.days ?? null,
+      p_cursor: request.cursor ?? null, p_boundary: request.boundary ?? null, p_limit: 20,
+    }),
+    signal,
+  );
+  if (signal?.aborted) throw new TrainingReadError("error");
   if (error) {
     const kind = backendFailure(error, status);
     throw new TrainingReadError(kind === "schema" || kind === "expired" || kind === "denied" ? kind : "error");

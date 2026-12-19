@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseTrainingPage, readTraining, TrainingReadError, type TrainingAttempt, type TrainingSummaryData } from "./training";
 import { backendFailure } from "./profile-read";
+import { withAbortSignal } from "./read-timeout";
 export const SAVED_PAGE_SIZE = 100;
 export const SAVED_BATCH_PAGES = 5;
 export type SavedCursor = { time: string; id: string };
@@ -9,14 +10,17 @@ export type SavedResults = { rows: TrainingAttempt[]; summary: TrainingSummaryDa
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const timestamp = (s: string) => /^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)$/.test(s) && Number.isFinite(Date.parse(s));
 
-export async function readSavedResults(client: SupabaseClient, user: string, scope: "own" | "all" = "own", days: number | null = null, previous?: SavedResults): Promise<SavedResults> {
+export async function readSavedResults(client: SupabaseClient, user: string, scope: "own" | "all" = "own", days: number | null = null, previous?: SavedResults, signal?: AbortSignal): Promise<SavedResults> {
+  if (signal?.aborted) throw new TrainingReadError("error");
   if (!uuid.test(user)) throw new TrainingReadError("error");
-  const overview = previous ?? await readTraining(client, { view: "summary", scope, user, days });
+  const overview = previous ?? await readTraining(client, { view: "summary", scope, user, days }, signal);
+  if (signal?.aborted) throw new TrainingReadError("error");
   if (!overview.summary) throw new TrainingReadError("error");
   const boundary = overview.boundary;
   let next: SavedCursor | null = previous?.next ?? null;
   const rows = previous ? [...previous.rows] : [];
   for (let page = 0; page < SAVED_BATCH_PAGES; page++) {
+    if (signal?.aborted) throw new TrainingReadError("error");
     let query = client.from("attempts").select("id,exam_id,case_id,definition_version,comparison_version,engine_version,producer_version,result_format_version,finished_at,result")
       .eq("user_id", user).eq("mode", "practice").eq("record_kind", "attempt").lte("finished_at", boundary)
       .order("finished_at", { ascending: false }).order("id", { ascending: true }).limit(SAVED_PAGE_SIZE + 1);
@@ -25,7 +29,8 @@ export async function readSavedResults(client: SupabaseClient, user: string, sco
       if (!uuid.test(next.id) || !timestamp(next.time)) throw new TrainingReadError("error");
       query = query.or(`finished_at.lt.${next.time},and(finished_at.eq.${next.time},id.gt.${next.id})`);
     }
-    const { data, error, status } = await query;
+    const { data, error, status } = await withAbortSignal(query, signal);
+    if (signal?.aborted) throw new TrainingReadError("error");
     if (error) { const kind = backendFailure(error, status); throw new TrainingReadError(kind === "expired" || kind === "denied" || kind === "schema" ? kind : "error"); }
     if (!Array.isArray(data) || data.length > SAVED_PAGE_SIZE + 1) throw new TrainingReadError("error");
     const selected = data.slice(0, SAVED_PAGE_SIZE).map((r) => ({ id: r.id, exam: r.exam_id, case: r.case_id, definition: r.definition_version, comparison: r.comparison_version,

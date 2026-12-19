@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getPilotClient } from "./client";
+import { withAbortSignal, withReadTimeout } from "./read-timeout";
 import { type Cursor, type OwnerFilters, type OwnerPage, type OwnerStream, readOwnerPage } from "./owner-data";
 
 export type OwnerData = { kind: "loading" } | { kind: "error" } | { kind: "ready"; page: OwnerPage };
@@ -12,15 +13,16 @@ export function useOwnerData(enabled: boolean, version: number, stream: OwnerStr
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    void (async () => {
-      try {
-        const client = await getPilotClient();
-        if (!client) throw new Error("off");
-        const page = await readOwnerPage((args) => client.rpc("owner_page_v1", args), stream, filters, cursor, boundary, false, limit);
-        if (!cancelled) setResult({ key, data: { kind: "ready", page } });
-      } catch { if (!cancelled) setResult({ key, data: { kind: "error" } }); }
-    })();
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+    void withReadTimeout(async (signal) => {
+      const client = await getPilotClient();
+      if (!client || signal.aborted) throw new Error("off");
+      return readOwnerPage((args) => withAbortSignal(client.rpc("owner_page_v1", args), signal), stream, filters, cursor, boundary, false, limit);
+    }, { signal: controller.signal }).then(
+      (page) => { if (!cancelled) setResult({ key, data: { kind: "ready", page } }); },
+      () => { if (!cancelled) setResult({ key, data: { kind: "error" } }); },
+    );
+    return () => { cancelled = true; controller.abort(); };
     // key captures every serializable request parameter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

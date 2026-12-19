@@ -3,13 +3,14 @@
 // Account state for the account page (RAD-041b): session + own profile + the four actions. All network goes through getPilotClient().
 import { clearAuthoringBatchMemory } from "../assess/import-preferences";
 import type { Session } from "@supabase/supabase-js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type AuthErrorKey, authErrorKey, type Profile } from "./account-state";
 import { recordActivity } from "./activity";
 import { CONSENT_VERSION } from "./consent";
 import { validName } from "./training";
 import { readAccountProfile, ProfileReadError, type ProfileReadFailure } from "./profile-read";
 import { getPilotClient } from "./client";
+import { withReadTimeout } from "./read-timeout";
 
 export type AccountState =
   | { kind: "loading" }
@@ -23,29 +24,47 @@ export function useAccount(redirectTo: string) {
   const [state, setState] = useState<AccountState>({ kind: "loading" });
   const loaded = useRef<string | null>(null);
   const loadGeneration = useRef(0);
+  const loadController = useRef<AbortController | null>(null);
 
   const load = useCallback(async (session: Session | null, announce: boolean) => {
     const generation = ++loadGeneration.current;
+    loadController.current?.abort();
+    const controller = new AbortController();
+    loadController.current = controller;
     if (session && loaded.current !== session.user.id) setState({ kind: "loading" });
-    const client = await getPilotClient();
-    if (!client || generation !== loadGeneration.current) return;
+    const clientPromise = getPilotClient();
+    if (!clientPromise) return;
     if (!session) {
+      try {
+        const client = await withReadTimeout(() => clientPromise, { signal: controller.signal });
+        if (!client || generation !== loadGeneration.current) return;
+      } catch {
+        if (generation !== loadGeneration.current) return;
+        setState({ kind: "profileError", email: "", reason: "network" });
+        return;
+      }
       loaded.current = null;
       setState({ kind: "signedOut" });
       return;
     }
     const email = session.user.email ?? "";
-    let loadedProfile;
+    let loadedResult;
     try {
-      loadedProfile = await readAccountProfile(client, session.user.id);
+      loadedResult = await withReadTimeout(async (signal) => {
+        const client = await clientPromise;
+        if (!client || signal.aborted || generation !== loadGeneration.current) return null;
+        const data = await readAccountProfile(client, session.user.id, signal);
+        return { client, data };
+      }, { signal: controller.signal });
     } catch (error) {
       if (generation !== loadGeneration.current) return;
-      setState({ kind: "profileError", email, reason: error instanceof ProfileReadError ? error.kind : "service" });
+      setState({ kind: "profileError", email, reason: error instanceof ProfileReadError ? error.kind : "network" });
       return;
     }
-    if (generation !== loadGeneration.current) return;
-    const { profile } = loadedProfile;
-    setState({ kind: "signedIn", email, userId: session.user.id, ...loadedProfile });
+    if (!loadedResult || generation !== loadGeneration.current) return;
+    const { client, data } = loadedResult;
+    const { profile } = data;
+    setState({ kind: "signedIn", email, userId: session.user.id, ...data });
     if (loaded.current !== session.user.id) {
       loaded.current = session.user.id;
       await recordActivity(client, profile.status, announce ? "signed_in" : "heartbeat");
@@ -55,21 +74,39 @@ export function useAccount(redirectTo: string) {
   useEffect(() => {
     let off: (() => void) | undefined;
     let cancelled = false;
-    void getPilotClient()?.then(async (client) => {
-      if (cancelled) return;
+    const effectController = new AbortController();
+    const clientPromise = getPilotClient();
+    if (!clientPromise) {
+      return () => {
+        cancelled = true;
+        effectController.abort();
+        loadController.current?.abort();
+        loadGeneration.current++;
+      };
+    }
+    void withReadTimeout(async () => {
+      const client = await clientPromise;
+      if (!client || cancelled) return null;
       const { data } = await client.auth.getSession();
+      if (cancelled) return null;
+      return { client, session: data.session };
+    }, { signal: effectController.signal }).then(async (res) => {
+      if (!res || cancelled) return;
+      await load(res.session, false);
       if (cancelled) return;
-      await load(data.session, false);
-      if (cancelled) return;
-      const sub = client.auth.onAuthStateChange((event, session) => {
+      const sub = res.client.auth.onAuthStateChange((event, session) => {
         // INITIAL_SESSION / TOKEN_REFRESHED fire on their own; only a real sign-in or sign-out changes what the page shows.
         if (event === "SIGNED_OUT") { clearAuthoringBatchMemory(); void load(null, false); }
         else if (event === "SIGNED_IN") void load(session, true);
       });
       off = () => sub.data.subscription.unsubscribe();
+    }).catch(() => {
+      if (!cancelled) setState({ kind: "profileError", email: "", reason: "network" });
     });
     return () => {
       cancelled = true;
+      effectController.abort();
+      loadController.current?.abort();
       // Invalidate all reads, including those started after this effect was set up.
       // eslint-disable-next-line react-hooks/exhaustive-deps
       loadGeneration.current++;
@@ -153,10 +190,26 @@ export function useAccount(redirectTo: string) {
   }, [state]);
 
   const retry = useCallback(async () => {
+    const generation = ++loadGeneration.current;
+    loadController.current?.abort();
+    const controller = new AbortController();
+    loadController.current = controller;
     setState({ kind: "loading" });
-    const client = await getPilotClient();
-    const { data } = (await client?.auth.getSession()) ?? { data: { session: null } };
-    await load(data.session, false);
+    try {
+      const clientPromise = getPilotClient();
+      if (!clientPromise) return;
+      const session = await withReadTimeout(async () => {
+        const client = await clientPromise;
+        if (!client) return null;
+        const { data } = await client.auth.getSession();
+        return data.session;
+      }, { signal: controller.signal });
+      if (generation !== loadGeneration.current) return;
+      await load(session, false);
+    } catch {
+      if (generation !== loadGeneration.current) return;
+      setState({ kind: "profileError", email: "", reason: "network" });
+    }
   }, [load]);
 
   const saveName = useCallback(async (value: string): Promise<boolean> => {
@@ -172,5 +225,8 @@ export function useAccount(redirectTo: string) {
     } catch { return false; }
   }, [state]);
 
-  return { state, saveName, signIn, signUp, signOut, retry, acceptTerms, surveyOpened, requestReset, updatePassword };
+  return useMemo(
+    () => ({ state, saveName, signIn, signUp, signOut, retry, acceptTerms, surveyOpened, requestReset, updatePassword }),
+    [state, saveName, signIn, signUp, signOut, retry, acceptTerms, surveyOpened, requestReset, updatePassword],
+  );
 }

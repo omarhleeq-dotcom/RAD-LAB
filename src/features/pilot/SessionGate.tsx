@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { recoveryFromHash } from "./account-state";
@@ -32,8 +32,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [recovery, setRecovery] = useState(() => typeof window === "undefined" ? null : recoveryFromHash(window.location.hash));
   const consumeRecovery = useCallback(() => setRecovery(null), []);
   const account = useAccount(redirectTo);
+  const value = useMemo(() => ({ ...account, recovery, consumeRecovery }), [account, recovery, consumeRecovery]);
   return (
-    <AccountContext.Provider value={{ ...account, recovery, consumeRecovery }}>
+    <AccountContext.Provider value={value}>
       {PILOT && account.state.kind === "signedIn" && <PilotSessionKeeper profileStatus={account.state.profile.status} />}
       <WriteLimitNotice identity={account.state.kind==="signedIn"?account.state.userId:null}/>
       {children}

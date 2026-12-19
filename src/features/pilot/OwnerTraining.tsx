@@ -10,12 +10,13 @@ import { OwnerDirectory, ownerButton as btn } from "./OwnerDirectory";
 import { Pager } from "./OwnerUi";
 import { useOwnerData } from "./useOwnerData";
 import { getPilotClient } from "./client";
+import { withReadTimeout } from "./read-timeout";
 import { examSummaryPage, FIRST, type DirectoryPerson, type ExamSummary, type Position } from "./owner-dashboard-data";
 function Summaries({filters}:{filters:OwnerFilters}) {
  const t=useTranslations("owner.dashboard"),locale=useLocale();
  const [position,setPosition]=useState<Position>(FIRST),[result,setResult]=useState<{key:string;rows?:ExamSummary[];next?:Position|null;missing?:boolean;error?:boolean}>({key:""});
  const key=JSON.stringify([filters,position]);
- useEffect(()=>{let ignore=false;void(async()=>{try{const c=await getPilotClient();if(!c)throw new Error();const p=await examSummaryPage(c,filters,position);if(!ignore)setResult(p?{key,...p}:{key,missing:true});}catch{if(!ignore)setResult({key,error:true});}})();return()=>{ignore=true;};
+ useEffect(()=>{let ignore=false;const controller=new AbortController();void withReadTimeout(async signal=>{const c=await getPilotClient();if(!c||signal.aborted)throw new Error();return examSummaryPage(c,filters,position,signal);},{signal:controller.signal}).then(p=>{if(!ignore)setResult(p?{key,...p}:{key,missing:true});},()=>{if(!ignore)setResult({key,error:true});});return()=>{ignore=true;controller.abort();};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[key]);
  const r=result.key===key?result:null;

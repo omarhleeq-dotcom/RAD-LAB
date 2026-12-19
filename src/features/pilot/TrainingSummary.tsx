@@ -11,6 +11,7 @@ import { getPilotClient } from "./client";
 import { PILOT } from "./config";
 import { useSessionAccount } from "./SessionGate";
 import { readTraining, TrainingReadError, type TrainingPage, type TrainingRequest, type TrainingSummaryData } from "./training";
+import { withReadTimeout } from "./read-timeout";
 
 export const trainingButton = "inline-block rounded-md border border-line px-4 py-2 font-medium text-brand hover:bg-paper disabled:opacity-60";
 export function useTraining(request: TrainingRequest) {
@@ -19,17 +20,16 @@ export function useTraining(request: TrainingRequest) {
   const [result, setResult] = useState<{ key: string; page?: TrainingPage; error?: "error" | "expired" | "denied" | "schema" } | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void (async () => {
-      try {
-        const client = await getPilotClient();
-        if (!client) throw new TrainingReadError("error");
-        const page = await readTraining(client, request);
-        if (!cancelled) setResult({ key, page });
-      } catch (error) {
-        if (!cancelled) setResult({ key, error: error instanceof TrainingReadError ? error.kind : "error" });
-      }
-    })();
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+    void withReadTimeout(async (signal) => {
+      const client = await getPilotClient();
+      if (!client || signal.aborted) throw new TrainingReadError("error");
+      return readTraining(client, request, signal);
+    }, { signal: controller.signal }).then(
+      (page) => { if (!cancelled) setResult({ key, page }); },
+      (error) => { if (!cancelled) setResult({ key, error: error instanceof TrainingReadError ? error.kind : "error" }); },
+    );
+    return () => { cancelled = true; controller.abort(); };
     // All query values are captured in key. Late responses cannot cross requests or account remounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
