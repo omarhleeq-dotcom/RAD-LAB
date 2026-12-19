@@ -9,6 +9,7 @@ describe("EXAM_META parity with EXAMS", () => {
       const meta = getExamMeta(exam.id);
       expect(meta, exam.id).toBeDefined();
       expect(meta?.id).toBe(exam.id);
+      expect(meta?.sceneId).toBe(exam.scene.id);
       expect(meta?.modality).toBe(exam.modality);
       expect(meta?.title).toEqual(exam.title);
       expect(meta?.criticalLabels).toEqual(

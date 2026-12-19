@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { localize } from "@/lib/localized";
 import { PatientInstructionsPanel } from "@/features/patient/PatientInstructionsPanel";
 import type { SceneSlots } from "@/features/positioning/PositioningView";
-import { PositioningScene } from "@/features/positioning/scenes";
+import { LazyPositioningScene } from "@/features/positioning/LazyPositioningScene";
 import { assessReadiness } from "@/features/technique/readiness";
 import { ChoiceControls, ConsolePanel, ProjectionControl } from "@/features/xray-console/ConsolePanel";
 import { ReadinessPanel } from "@/features/xray-console/ReadinessPanel";
@@ -190,7 +190,7 @@ export function PhoneWorkspace({ radCase, settings, mode, onChange, onExpose, lo
             }}
             className={enlarged ? "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-paper" : "shrink-0 border-b border-line bg-paper"}
           >
-            <PositioningScene
+            <LazyPositioningScene
               radCase={radCase}
               settings={settings}
               mode={mode}

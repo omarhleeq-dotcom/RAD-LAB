@@ -1,11 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import type { RadCase } from "@/domain/case";
 import { localize } from "@/lib/localized";
-import { ResultPanel } from "@/features/evaluation/ResultPanel";
 import { PatientInstructionsPanel } from "@/features/patient/PatientInstructionsPanel";
-import { PositioningScene } from "@/features/positioning/scenes";
+import { LazyPositioningScene } from "@/features/positioning/LazyPositioningScene";
 import { AttemptSaveNote } from "@/features/pilot/AttemptSaveNote";
 import { AttemptRecorder } from "@/features/pilot/AttemptRecorder";
 import { ResultDisclosure } from "@/features/evaluation/ResultDisclosure";
@@ -16,6 +17,8 @@ import { ConsolePanel } from "@/features/xray-console/ConsolePanel";
 import { useSimulationStore } from "@/stores/simulation-store";
 import { PhoneWorkspace } from "./PhoneWorkspace";
 
+const ResultPanel = dynamic(() => import("@/features/evaluation/ResultPanel").then((m) => m.ResultPanel), { ssr: false });
+
 // Below the site's desktop breakpoint (the side navigation's 1024px) the simulator uses the tabbed phone layout (UI-3, F3).
 const PHONE_QUERY = "(max-width: 1023px)";
 const subscribePhone = (onChange: () => void) => {
@@ -25,7 +28,7 @@ const subscribePhone = (onChange: () => void) => {
 };
 const usePhoneLayout = () => useSyncExternalStore(subscribePhone, () => matchMedia(PHONE_QUERY).matches, () => false);
 
-export function SimulationWorkspace({ caseId, backHref = "/" }: { caseId: string; backHref?: string }) {
+export function SimulationWorkspace({ caseId, radCase, backHref = "/" }: { caseId?: string; radCase?: RadCase; backHref?: string }) {
   const t = useTranslations("workspace");
   const tr = useTranslations("result");
   const saved = useSyncExternalStore(savedAttempt.subscribe, savedAttempt.get, () => null);
@@ -35,16 +38,18 @@ export function SimulationWorkspace({ caseId, backHref = "/" }: { caseId: string
     useSimulationStore();
   const resultRef = useRef<HTMLDivElement>(null);
   const phone = usePhoneLayout();
+  const targetId = radCase?.id ?? caseId;
 
   useEffect(() => {
+    if (!targetId) return;
     // Locale navigation remounts this workspace; only a different case starts a new simulation.
-    if (useSimulationStore.getState().activeCase?.id !== caseId) loadCase(caseId);
-  }, [caseId, loadCase]);
+    if (useSimulationStore.getState().activeCase?.id !== targetId) loadCase(radCase ?? targetId);
+  }, [targetId, radCase, loadCase]);
   useEffect(() => {
     if (phase === "result") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [phase]);
 
-  if (!activeCase || !settings || activeCase.id !== caseId) return null;
+  if (!targetId || !activeCase || !settings || activeCase.id !== targetId) return null;
   const c = activeCase;
   const locked = phase === "result";
 
@@ -109,7 +114,7 @@ export function SimulationWorkspace({ caseId, backHref = "/" }: { caseId: string
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-5">
-            <PositioningScene radCase={c} settings={settings} mode={mode} onChange={setSetting} disabled={locked} />
+            <LazyPositioningScene radCase={c} settings={settings} mode={mode} onChange={setSetting} disabled={locked} />
             <PatientInstructionsPanel radCase={c} settings={settings} onChange={setSetting} disabled={locked} />
           </div>
           <ConsolePanel radCase={c} settings={settings} mode={mode} onChange={setSetting} onExpose={expose} locked={locked} />

@@ -13,7 +13,7 @@ import { roundTo } from "@/features/simulation/coords";
 import { DetectorWorkspace } from "./DetectorWorkspace";
 import { normalizedSize, normalizedCentreX, normalizedCentreY } from "./cm-controls";
 import { phoneFit } from "./fit-view";
-import { CHEST_PA_LAYOUT, type SceneLayout } from "./scene-layouts";
+import type { SceneLayout } from "./scene-layout-types";
 import type { DetectorSection, WorkspaceTab } from "@/features/simulation/workspace-tabs";
 
 interface Props {
@@ -22,8 +22,8 @@ interface Props {
   mode: SimulationMode;
   onChange: <K extends keyof SimulationSettings>(key: K, value: SimulationSettings[K]) => void;
   disabled: boolean;
-  /** What differs per exam: detector figure, second view, cues panel and texts (registry: `scene-layouts.tsx`, S14-0). Default: Chest PA. */
-  layout?: SceneLayout;
+  /** What differs per exam: detector figure, second view, cues panel and texts (registry: `scene-layouts.tsx`, S14-0). */
+  layout: SceneLayout;
   /** Phone layout (UI-3, F3): where the control groups and notes are portalled; omitted = the unchanged single-section layout. */
   slots?: SceneSlots;
   /** Phone layout: the scene header's "Enlarge scene" / "Close" toggle (the enlarged view itself is the workspace's). */
@@ -51,7 +51,7 @@ export interface SceneSlots {
   notes: Element | null;
 }
 
-export function PositioningView({ radCase, settings, mode, onChange, disabled, layout = CHEST_PA_LAYOUT, slots, enlarge, step = "positioning", section = "centring" }: Props) {
+export function PositioningView({ radCase, settings, mode, onChange, disabled, layout, slots, enlarge, step = "positioning", section = "centring" }: Props) {
   const t = useTranslations("positioning");
   const tw = useTranslations("workspace");
   const tAny = useTranslations() as unknown as (key: string) => string;

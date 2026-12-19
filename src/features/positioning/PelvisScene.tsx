@@ -1,7 +1,10 @@
 "use client";
-import type { SceneProps } from "./scenes";
+import { PELVIS_FIGURE } from "./PelvisFigure";
+import { PelvisSideView } from "./PelvisSideView";
 import { PositioningView } from "./PositioningView";
-import { PELVIS_LAYOUT } from "./scene-layouts";
+import type { SceneLayout, SceneProps } from "./scene-layout-types";
+
+export const PELVIS_LAYOUT: SceneLayout = { figure: PELVIS_FIGURE, SecondView: PelvisSideView, texts: { detectorCaption: "positioningPelvis.detectorCaption", secondViewCaption: "positioningPelvis.sideViewCaption", schematicNote: "positioningPelvis.schematicNote", rotationHelp: "positioningPelvis.rotationHelp", markerConvention: "positioningPelvis.markerConvention", markerHint: "positioningPelvis.markerHint", rotationLabel: "positioningPelvis.rotation" } };
 
 /** Local font metrics keep the new landscape diagram's label pills inside its
  * established margin slots. No earlier scene typography or shared layout changes.

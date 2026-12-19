@@ -2,6 +2,7 @@
 import { act, createElement as h } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCase } from "@/data/cases";
 import { useSimulationStore } from "@/stores/simulation-store";
 import { savedAttempt } from "@/features/pilot/saved-attempt";
 import { CONSENT_VERSION } from "@/features/pilot/consent";
@@ -27,6 +28,7 @@ vi.mock("@/features/pilot/client", () => ({ getPilotClient: async () => ({
 vi.mock("@/features/evaluation/ResultPanel", () => ({ ResultPanel: () => null }));
 vi.mock("@/features/patient/PatientInstructionsPanel", () => ({ PatientInstructionsPanel: () => null }));
 vi.mock("@/features/positioning/scenes", () => ({ PositioningScene: () => null }));
+vi.mock("@/features/positioning/LazyPositioningScene", () => ({ LazyPositioningScene: () => null }));
 vi.mock("@/features/xray-console/ConsolePanel", () => ({ ConsolePanel: () => null }));
 vi.mock("@/features/pilot/FeedbackBox", () => ({ FeedbackBox: () => null }));
 vi.mock("@/features/pilot/AttemptSaveNote", () => ({ AttemptSaveNote: () => null }));
@@ -37,7 +39,7 @@ const st = () => useSimulationStore.getState();
 const mount = async (locale: string, caseId = "wrist-pa") => {
   fixture.locale = locale;
   // Changing key reproduces the localized route's React remount; the real store/logger/recorder are retained.
-  await act(async () => root.render(h(SimulationWorkspace, { key: locale, caseId })));
+  await act(async () => root.render(h(SimulationWorkspace, { key: locale, radCase: getCase(caseId) })));
 };
 const flush = async () => { await act(async () => { await new Promise(r => setTimeout(r, 50)); }); };
 beforeEach(() => {

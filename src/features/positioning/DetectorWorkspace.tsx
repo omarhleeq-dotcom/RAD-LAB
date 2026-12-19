@@ -16,7 +16,7 @@ import {
   type FieldEdge,
 } from "@/features/simulation/coords";
 import { collimatedField } from "@/features/simulation/geometry";
-import { CHEST_PA_FIGURE, DETECTOR_FIGURES, U, type DetectorFigure } from "./detector-figures";
+import { U, type DetectorFigure } from "./detector-figure-shared";
 import { SceneArrow, SceneLabel, UnderStroked } from "./SceneParts";
 import { LABEL_SIZE, SCENE, STROKE, UNDER } from "./scene-style";
 import { MarkerGuideOverlays, MarkerGuideLegend } from "./MarkerGuides";
@@ -41,8 +41,8 @@ interface Props {
   onChange: <K extends keyof SimulationSettings>(key: K, value: SimulationSettings[K]) => void;
   disabled: boolean;
   showGuides: boolean;
-  /** Which hand-drawn patient figure to draw: an entry of the figure registry (`detector-figures.tsx`, S14-0). Default: the Chest PA frontal figure. */
-  figure?: DetectorFigure;
+  /** Which hand-drawn patient figure to draw: an entry of the figure registry (`detector-figures.tsx`, S14-0). */
+  figure: DetectorFigure;
   /** Phone layout (UI-3): measures the on-screen scale and draws the touch hit areas at >= 44 CSS px and a larger marker letter. Omitted on desktop: the DOM is unchanged. */
   phone?: boolean;
   /** Phone only: show the detector fitted to the anatomy and the field (the viewBox only; stored coordinates are unaffected). Omitted/false = the whole detector. */
@@ -86,14 +86,14 @@ function keyDelta(e: KeyboardEvent): [number, number] | null {
  * Touch: Chromium only honours `touch-action` on the root <svg>, not on SVG children, so the workspace
  * suppresses touch panning while editable (and releases it once locked); the surrounding gutter still scrolls.
  */
-export function DetectorWorkspace({ radCase, settings, onChange, disabled, showGuides, figure = CHEST_PA_FIGURE, phone = false, fit = false, markerGuides = true }: Props) {
+export function DetectorWorkspace({ radCase, settings, onChange, disabled, showGuides, figure, phone = false, fit = false, markerGuides = true }: Props) {
   const t = useTranslations("positioning");
   const tAny = useTranslations() as unknown as (key: string) => string;
   const ts = useTranslations("scene");
   const { Drawing } = figure;
   // The side / axis / midline labels follow the SELECTED projection, not the exam (S-VIS-1b-4, O72): a limb figure (they all declare margin guide
   // labels) is looked up by the projection id; the chest figures keep their own labels (byte-identical).
-  const labels: DetectorFigure = figure.marginGuideLabels ? (DETECTOR_FIGURES[settings.projection] ?? figure) : figure;
+  const labels: DetectorFigure = figure.marginGuideLabels ? (figure.projectionFigures?.[settings.projection] ?? figure) : figure;
   const { Orientation } = labels;
   const [drag, setDrag] = useState<{ target: DragTarget; grab: NormPoint } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);

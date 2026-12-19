@@ -7,7 +7,7 @@ import type { RadCase } from "@/domain/case";
 import type { SimulationSettings } from "@/domain/simulation";
 import { normToView, type Box } from "@/features/simulation/coords";
 import { collimatedField } from "@/features/simulation/geometry";
-import { U } from "./detector-figures";
+import { U } from "./detector-figure-shared";
 
 /** The whole-detector view with its label bands (the unchanged desktop viewBox). */
 export function detectorViewBox(W: number, H: number, marginGuideLabels: boolean): Box {

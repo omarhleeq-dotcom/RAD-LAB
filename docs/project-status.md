@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 475,
-  "updated_at": "2026-12-18T23:39:00Z",
+  "revision": 476,
+  "updated_at": "2026-12-19T00:15:00Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-114",
+  "next_id": "RAD-116",
   "tasks": [
     {
       "id": "RAD-001",
@@ -874,12 +874,11 @@
     {
       "id": "RAD-096",
       "title": "Post-launch code-health follow-up",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "Batch 4 (RAD-113) implements all 3 follow-up items in Draft PR: 6 dead knipExceptions removed (10 justified kept), ATTEMPT_COLUMNS/NOTE_COLUMNS removed with single owner-data hash update (PILOT_SCHEMA_VERIFIED unchanged: SQL/checks only), and both detector-figures.tsx reasons corrected.",
-      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
-      "waiting_on": "owner",
-      "done_when": "health:source passes with only justified exceptions, and the new marker is promoted and evidenced."
+      "description": "Closed by Batch 4 (#267): removed 6 dead knipExceptions (10 kept), retired owner-data exports with pin update, and fixed both detector-figures reasons.",
+      "source_ref": "docs/CODE_HEALTH_REPORT_2026-11-03.md؛ docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
+      "completion_evidence": "Merged #267 on main (8030b6c); CI (50414545495) and Deploy Pages (50414545502) succeeded. Removed 6 dead knipExceptions (10 justified kept), removed ATTEMPT_COLUMNS/NOTE_COLUMNS with owner-data.ts pin update (PILOT_SCHEMA_VERIFIED unchanged: marker hashes SQL/checks only), and fixed both detector-figures.tsx longClones reasons."
     },
     {
       "id": "RAD-097",
@@ -1028,12 +1027,31 @@
     {
       "id": "RAD-113",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 4 (التنظيف الموجّه للكود وصحة الشيفرة)",
+      "status": "done",
+      "priority": "high",
+      "description": "أُنجزت الدفعة 4: إزالة التصديرات الميتة وتحذيرَي lint وتصحيح policy.json مع بقاء PILOT_SCHEMA_VERIFIED مطابقة؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
+      "completion_evidence": "دُمج #267 على main (8030b6c) بعد نجاح CI (50413318464) وDeploy Pages (50413318456) على 5f2eb38، وCI (50414545495) وDeploy Pages (50414545502) على main؛ knipExceptions 16←10 وتحذيرات lint 2←0 وبصمة PILOT_SCHEMA_VERIFIED مطابقة."
+    },
+    {
+      "id": "RAD-114",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 5 (تقسيم صفحة المحاكي /practice)",
       "status": "review",
       "waiting_on": "owner",
       "priority": "high",
-      "description": "أُنجزت الدفعة 4 في مسودة PR مستقلة: إزالة ATTEMPT_COLUMNS/NOTE_COLUMNS مع تحديث بصمة owner-data فقط، وإزالة 4 تصديرات/أنواع ميتة، وتصحيح سببي detector-figures.tsx في policy.json، وتحديث gates.test.mjs، وإزالة تحذيري lint في simulator-layout-audit.mjs، مع إبقاء 10 استثناءات مبرّرة وPILOT_SCHEMA_VERIFIED مطابقة لـmain.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch4-owner-2026-12-18؛ docs/archive/reports/2026-12/RAD-113_BATCH4_TARGETED_CLEANUP_2026-12-18.md",
-      "done_when": "مراجعة المالك لمسودة Batch 4 ودمجها مع بقاء PILOT_SCHEMA_VERIFIED مطابقة لـmain واجتياز health:source وlint بلا تحذيرات."
+      "description": "نُفّذت الدفعة 5 في مسودة PR مستقلة: خُفّضت JS+CSS الأولية في /practice من 407,492 إلى 255,272 B gz (-37.4%)، وصافي الفتح الأول بنسبة -24.6%..-29.6% مع فصل figures-*.tsx لحفظ حارس StudentPreview ودون SQL أو تعديل frontend-schema.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-114_BATCH5_PRACTICE_SPLIT_2026-12-19.md",
+      "done_when": "مراجعة المالك لقياسات قبل/بعد وفحص الهاتف وCI في مسودة Batch 5 ثم دمجها مع بقاء الاختبارات والصور وPILOT_SCHEMA_VERIFIED مطابقة."
+    },
+    {
+      "id": "RAD-115",
+      "title": "التنظيف العميق وتسريع الأداء — الدفعة 6 (تسريع اختبارات CI ووظيفة db)",
+      "status": "planned",
+      "waiting_on": "owner",
+      "priority": "medium",
+      "description": "خطة مسجّلة (دون تنفيذ هنا) لتقليص زمن وظيفة db في CI من ~11.5 د إلى ~3–4 د دون حذف حراس الأمان: (1) توازي البروفات وتقسيم Vitest shard، (2) نقل اختبارات واجهة Assess النقية إلى unit، (3) توسيع فلتر PRs مع إبقاء main كاملًا، (4) قياس أبطأ ملفات db.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19",
+      "done_when": "تنفيذ الدفعة 6 في Draft PR مستقل بعد قرار المالك مع حفظ حراس الأمان والمجمّع check وقياس زمن CI قبل/بعد."
     }
   ]
 }
