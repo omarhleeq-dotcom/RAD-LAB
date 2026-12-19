@@ -28,80 +28,31 @@ jobs:
       - run: npm test
         env:
           CI_TEST_LANE: unit
-  db:
+  # RAD-115: the former single db job runs as parallel jobs with per-job preparation
+  # (.github/actions/db-prepare); the db aggregator keeps the db status name for check.
+  db-rehearsals-backup:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # the status transition check needs the fork point from the target branch
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - id: prepare
+        uses: ./.github/actions/db-prepare
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Classify heavy rehearsals (PR only; unknown paths run full)
-        id: rehearsals
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { execFileSync } from 'node:child_process';
-          import { appendFileSync } from 'node:fs';
-          // Only these reviewed audit/report paths cannot affect DB rehearsals.
-          // supabase/**, scripts/**, all src, workflows/lock/config, phone packets,
-          // docs read by code, renamed/deleted sensitive paths, and unknowns run full.
-          const safe = new Set([
-            'docs/TEST_AUDIT_REPORT_2026-11-02.md',
-            'docs/TEST_AUDIT_INVENTORY_2026-11-02.json',
-            'docs/TEST_CLEANUP_REPORT_2026-11-02.md',
-          ]);
-          let full = true;
-          if (process.env.EVENT_NAME === 'pull_request') {
-            try {
-              const paths = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z',
-                `${process.env.BASE_SHA}...${process.env.HEAD_SHA}`], { encoding: 'utf8' }).split('\0').filter(Boolean);
-              full = paths.length === 0 || paths.some(path => !safe.has(path));
-            } catch { full = true; }
-          }
-          appendFileSync(process.env.GITHUB_OUTPUT, `full=${full}\n`);
-          NODE
-      - name: Required RAD-086 tools for the laptop backup tests (age, PostgreSQL 16 server and client; no skip)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends age postgresql-16 postgresql-client-16
-          age-keygen --version && pg_dump --version
-      - name: Required RAD-086 Supabase vault and ICU restore image (no skip)
-        run: docker pull supabase/postgres:17.11.0.016@sha256:6ce438c186e9f0a0aad707c2151cc0023e26bb7afd57e20080fdcd2bd76ba57d
+          install_pg16_age: 'true'
+          pull_supabase_image: 'true'
+          pull_pg17_image: 'true'
+          setup_embedded_pg: 'true'
       - name: Required synthetic Supabase vault restore proof (failure, never skip)
         run: node --test scripts/docs/laptop-icu.test.mjs
       - name: Required owner rehearsal on synthetic RAD-086 backup (pass and STOP teardown; no skip)
-        if: steps.rehearsals.outputs.full == 'true'
+        if: steps.prepare.outputs.full_rehearsals == 'true'
         run: node --test scripts/assess/rad062-laptop-rehearsal.test.mjs scripts/assess/rad062-data-precheck.test.mjs
       - name: Required 0200 then 0300 window on synthetic encrypted RAD-086 backup (no skip)
         run: node --test scripts/assess/rad085-window-rehearsal.test.mjs
       - name: Required real CRLF production catalogue and 0200 to 0300 regression (empty RAD-086 backup; no skip)
         run: node --test scripts/assess/rad062-catalogue-rehearsal.test.mjs
-      - name: Required P10 PostgreSQL 17.11 locale matrix image (no skip)
-        run: docker pull postgres:17.11-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
-      - name: Prepare pinned isolated PostgreSQL (required, no skip)
-        run: node scripts/assess/setup-rad085-postgres.mjs
-      - name: Required RAD-059 phone emergency stop and monitoring (synthetic PostgreSQL)
-        run: node --test scripts/assess/emergency-stop-rehearsal.test.mjs
-      - name: Required RAD-085 pinned lock and cascading membership witnesses
-        run: node --test scripts/assess/rad085-lock-witness.test.mjs
-      - name: Required synthetic erasure recovery failures (no skip)
-        run: node --test scripts/assess/rad085-erasure-recovery.test.mjs
-      - name: Required RAD-085 local worker image and PostgreSQL witnesses (no skip)
-        if: steps.rehearsals.outputs.full == 'true'
-        run: node scripts/assess/rad085-worker-rehearsal.mjs
-      - name: Required W1-W3 grading worker rehearsal (embedded, pinned 17.11, Supabase 17.11; no skip)
-        run: node --test scripts/assess/grading-worker-rehearsal.test.mjs
-      - name: Required W4 production grading image rehearsal (Supabase 17.11, W1 SQL, refusals; no skip)
-        if: steps.rehearsals.outputs.full == 'true'
-        run: node --test scripts/assess/grading-worker-image-rehearsal.test.mjs
       - run: npm run docs:test
       - name: Test first-version secret uploader (synthetic only)
         run: python3 -B -m unittest discover -s scripts/assess -p test_upload_worker_secret.py
@@ -113,10 +64,81 @@ jobs:
         run: node --test scripts/assess/recovery-attestation.test.mjs
       - name: Test read-only connection probe (synthetic only)
         run: node --test scripts/assess/connection-probe.test.mjs
-      - name: Required DB lane including production fixture calibration in embedded and pinned Supabase 17.11 ICU (no skip)
-        run: npm test
+  db-rehearsals-workers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the status transition check needs the fork point from the target branch
+      - id: prepare
+        uses: ./.github/actions/db-prepare
+        with:
+          install_pg16_age: 'false'
+          pull_supabase_image: 'true'
+          pull_pg17_image: 'true'
+          setup_embedded_pg: 'true'
+      - name: Required RAD-059 phone emergency stop and monitoring (synthetic PostgreSQL)
+        run: node --test scripts/assess/emergency-stop-rehearsal.test.mjs
+      - name: Required RAD-085 pinned lock and cascading membership witnesses
+        run: node --test scripts/assess/rad085-lock-witness.test.mjs
+      - name: Required synthetic erasure recovery failures (no skip)
+        run: node --test scripts/assess/rad085-erasure-recovery.test.mjs
+      - name: Required RAD-085 local worker image and PostgreSQL witnesses (no skip)
+        if: steps.prepare.outputs.full_rehearsals == 'true'
+        run: node scripts/assess/rad085-worker-rehearsal.mjs
+      - name: Required W1-W3 grading worker rehearsal (embedded, pinned 17.11, Supabase 17.11; no skip)
+        run: node --test scripts/assess/grading-worker-rehearsal.test.mjs
+      - name: Required W4 production grading image rehearsal (Supabase 17.11, W1 SQL, refusals; no skip)
+        if: steps.prepare.outputs.full_rehearsals == 'true'
+        run: node --test scripts/assess/grading-worker-image-rehearsal.test.mjs
+  db-vitest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the status transition check needs the fork point from the target branch
+      - id: prepare
+        uses: ./.github/actions/db-prepare
+        with:
+          install_pg16_age: 'false'
+          pull_supabase_image: 'true'
+          pull_pg17_image: 'false'
+          setup_embedded_pg: 'true'
+          skip_prep_when_docs_only: 'true'
+      - name: Required DB lane including production fixture calibration in embedded and pinned Supabase 17.11 ICU (shard ${{ matrix.shard }}/3; no skip)
+        if: steps.prepare.outputs.full_db_vitest == 'true'
+        run: npm test -- --shard=${{ matrix.shard }}/3
         env:
           CI_TEST_LANE: db
+      - name: Documentation-only PR (DB lane runs in full on main after merge)
+        if: steps.prepare.outputs.full_db_vitest != 'true'
+        run: echo "::notice::Docs-only PR proven unread by code; DB lane shard ${{ matrix.shard }}/3 not run here and runs on main."
+  db:
+    name: db
+    if: always()
+    needs: [db-rehearsals-backup, db-rehearsals-workers, db-vitest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require every db job and all three DB lane shards to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, sys
+          results = json.loads(os.environ['RESULTS'])
+          expected = {'db-rehearsals-backup', 'db-rehearsals-workers', 'db-vitest'}
+          ok = set(results) == expected and all(job['result'] == 'success' for job in results.values())
+          if not ok:
+              print({name: job['result'] for name, job in results.items()})
+              sys.exit(1)
+          PYTHON
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
