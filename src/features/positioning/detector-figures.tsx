@@ -5,11 +5,11 @@
  * consumers (`scenes.tsx`, `PracticalScene.tsx`, tests) while `/practice` lazy-loads one family at a time via `LazyPositioningScene`.
  */
 import type { DetectorFigure } from "./detector-figure-shared";
-import { CHEST_AP_FIGURE, CHEST_LATERAL_FIGURE, CHEST_PA_FIGURE } from "./family-chest";
-import { ELBOW_AP_FIGURE, ELBOW_LATERAL_FIGURE } from "./family-elbow";
-import { HAND_LATERAL_FIGURE, HAND_PA_FIGURE } from "./family-hand";
-import { ANKLE_AP_FIGURE, ANKLE_LATERAL_FIGURE, FOOT_AP_FIGURE, FOOT_OBLIQUE_FIGURE, KNEE_AP_FIGURE, KNEE_LATERAL_FIGURE } from "./family-lower-limb";
-import { WRIST_LATERAL_FIGURE, WRIST_PA_FIGURE } from "./family-wrist";
+import { CHEST_AP_FIGURE, CHEST_LATERAL_FIGURE, CHEST_PA_FIGURE } from "./figures-chest";
+import { ELBOW_AP_FIGURE, ELBOW_LATERAL_FIGURE } from "./figures-elbow";
+import { HAND_LATERAL_FIGURE, HAND_PA_FIGURE } from "./figures-hand";
+import { ANKLE_AP_FIGURE, ANKLE_LATERAL_FIGURE, FOOT_AP_FIGURE, FOOT_OBLIQUE_FIGURE, KNEE_AP_FIGURE, KNEE_LATERAL_FIGURE } from "./figures-lower-limb";
+import { WRIST_LATERAL_FIGURE, WRIST_PA_FIGURE } from "./figures-wrist";
 
 export { U, type DetectorFigure, type FigureProps, type OrientationProps } from "./detector-figure-shared";
 export {
