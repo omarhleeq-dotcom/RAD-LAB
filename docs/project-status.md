@@ -1047,7 +1047,7 @@
       "status": "review",
       "waiting_on": "owner",
       "priority": "medium",
-      "description": "نُفّذت الدفعة 6 في Draft PR مستقل: تقسيم db إلى backup وworkers و3 shards عبر db-prepare مع حفظ المجمّع db وبوابة check، ونقل 29 اختبارًا غير معتمد على DB إلى unit، وتوسيع فلتر PRs fail-closed، وتحليل أبطأ 5 ملفات؛ بانتظار قياس CI الحي بعد التغيير.",
+      "description": "نُفّذت الدفعة 6 في Draft PR #269: خُفّض زمن db الجداري في CI من 659–677s إلى 217s (227s بالمجمّع، -65.6%..-67.9%) وإجمالي CI إلى 250s (run 50495407109؛ Deploy Pages 50495407063) مع نجاح 303/303 ملفًا وحفظ جميع الحراس وبوابة check.",
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-115_BATCH6_CI_DB_SPEEDUP_2026-12-19.md",
       "done_when": "قياس CI الحي قبل/بعد في Draft PR مع حفظ حراس الأمان والمجمّع check، ثم مراجعة المالك ودمجه."
     }
