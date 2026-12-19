@@ -92,22 +92,58 @@ runs:
         console.log(`full_db_vitest=${fullDbVitest}`);
         appendFileSync(process.env.GITHUB_OUTPUT, `full_rehearsals=${fullRehearsals}\nfull_db_vitest=${fullDbVitest}\n`);
         NODE
-    - name: Required RAD-086 tools for the laptop backup tests (age, PostgreSQL 16 server and client; no skip)
-      if: inputs.install_pg16_age == 'true'
+    - name: Prepare enabled DB tools and images in parallel (fail-closed, no skip)
       shell: bash
+      env:
+        INSTALL_PG16_AGE: ${{ inputs.install_pg16_age }}
+        PULL_SUPABASE_IMAGE: ${{ inputs.pull_supabase_image }}
+        PULL_PG17_IMAGE: ${{ inputs.pull_pg17_image }}
+        SETUP_EMBEDDED_PG: ${{ inputs.setup_embedded_pg }}
+        SKIP_PREP_DOCS: ${{ inputs.skip_prep_when_docs_only }}
+        FULL_DB_VITEST: ${{ steps.rehearsals.outputs.full_db_vitest }}
       run: |
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends age postgresql-16 postgresql-client-16
-        age-keygen --version && pg_dump --version
-    - name: Required RAD-086 Supabase vault and ICU restore image (no skip)
-      if: inputs.pull_supabase_image == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
-      shell: bash
-      run: docker pull supabase/postgres:17.11.0.016@sha256:6ce438c186e9f0a0aad707c2151cc0023e26bb7afd57e20080fdcd2bd76ba57d
-    - name: Required P10 PostgreSQL 17.11 locale matrix image (no skip)
-      if: inputs.pull_pg17_image == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
-      shell: bash
-      run: docker pull postgres:17.11-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
-    - name: Prepare pinned isolated PostgreSQL (required, no skip)
-      if: inputs.setup_embedded_pg == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
-      shell: bash
-      run: node scripts/assess/setup-rad085-postgres.mjs
+        set -euo pipefail
+        run_prep=true
+        if [ "$SKIP_PREP_DOCS" = "true" ] && [ "$FULL_DB_VITEST" != "true" ]; then
+          run_prep=false
+        fi
+        logdir=$(mktemp -d)
+        trap 'rm -rf "$logdir"' EXIT
+        pids=()
+        labels=()
+        logs=()
+        launch() {
+          local label="$1"
+          shift
+          local log="$logdir/${#pids[@]}.log"
+          "$@" >"$log" 2>&1 &
+          pids+=("$!")
+          labels+=("$label")
+          logs+=("$log")
+        }
+        if [ "$INSTALL_PG16_AGE" = "true" ]; then
+          launch "apt-pg16-age" bash -euo pipefail -c 'sudo apt-get update && sudo apt-get install -y --no-install-recommends age postgresql-16 postgresql-client-16 && age-keygen --version && pg_dump --version'
+        fi
+        if [ "$run_prep" = "true" ] && [ "$PULL_SUPABASE_IMAGE" = "true" ]; then
+          launch "pull-supabase-17" docker pull supabase/postgres:17.11.0.016@sha256:6ce438c186e9f0a0aad707c2151cc0023e26bb7afd57e20080fdcd2bd76ba57d
+        fi
+        if [ "$run_prep" = "true" ] && [ "$PULL_PG17_IMAGE" = "true" ]; then
+          launch "pull-pg17" docker pull postgres:17.11-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
+        fi
+        if [ "$run_prep" = "true" ] && [ "$SETUP_EMBEDDED_PG" = "true" ]; then
+          launch "setup-embedded-pg" node scripts/assess/setup-rad085-postgres.mjs
+        fi
+        failed=0
+        for i in "${!pids[@]}"; do
+          if wait "${pids[$i]}"; then
+            echo "::group::${labels[$i]} (ok)"
+            cat "${logs[$i]}"
+            echo "::endgroup::"
+          else
+            rc=$?
+            echo "::error::db-prepare task ${labels[$i]} failed (exit $rc)"
+            cat "${logs[$i]}"
+            failed=1
+          fi
+        done
+        exit "$failed"

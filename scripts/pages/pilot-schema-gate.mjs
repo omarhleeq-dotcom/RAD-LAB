@@ -9,6 +9,8 @@ import { assertPublishableKey, supabaseOrigin } from "./headers.mjs";
 
 const require = createRequire(import.meta.url);
 let ts;
+const MAX_AST_CACHE = 512;
+const astCache = new Map();
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -33,9 +35,25 @@ export function inspectBrowserBoundaries(projectRoot = root) {
   const files = sourceFiles(resolve(projectRoot, "src"));
   const sources = new Map(files.map((file) => [file, readFileSync(file, "utf8")]));
   const parsed = new Map();
-  // Each file is parsed at most once. JSDoc is never visited by forEachChild, so skipping
-  // its parse (RAD-SCHEMA-GATE S8) leaves every import/call/literal check unchanged.
-  const parse = (path, text) => ts.createSourceFile(path, text, { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone }, false);
+  // Each file is parsed once per (path, sha256) content version. Any 1-byte edit changes the
+  // cache key and reparses from scratch. JSDoc is skipped (RAD-SCHEMA-GATE S8).
+  const parse = (filePath, text) => {
+    const key = `${filePath}\0${digest(text)}`;
+    const hit = astCache.get(key);
+    if (hit) {
+      astCache.delete(key);
+      astCache.set(key, hit);
+      return hit;
+    }
+    const tree = ts.createSourceFile(filePath, text, { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone }, false);
+    astCache.set(key, tree);
+    while (astCache.size > MAX_AST_CACHE) {
+      const oldest = astCache.keys().next().value;
+      if (oldest === undefined) break;
+      astCache.delete(oldest);
+    }
+    return tree;
+  };
   const load = (path) => {
     if (!parsed.has(path)) parsed.set(path, parse(path, sources.get(path) ?? readFileSync(path, "utf8")));
     return parsed.get(path);
