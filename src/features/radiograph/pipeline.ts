@@ -61,25 +61,42 @@ function hash32(x: number): number {
   return (x ^ (x >>> 16)) >>> 0;
 }
 
+const SQRT3 = Math.sqrt(3);
+
 /** Approximately N(0,1), deterministic in (index, seed). */
 export function gaussianNoise(index: number, seed: number): number {
   const base = Math.imul(index, 4) ^ seed;
   let s = 0;
   for (let k = 0; k < 4; k++) s += hash32(base + k * 0x9e3779b9) / 4294967296;
-  return (s - 2) * Math.sqrt(3);
+  return (s - 2) * SQRT3;
 }
 
-/** Separable box blur with edge clamping; `rx`/`ry` are radii in pixels (0 = none on that axis). */
-export function boxBlur(src: Float32Array, w: number, h: number, rx: number, ry: number): Float32Array {
+/**
+ * Row-major separable box blur with edge clamping writing into `dst`.
+ * Safe for `src === dst` when `rx > 0 && ry > 0` because the horizontal pass reads `src` into `tmp` first.
+ */
+function boxBlurInto(src: Float32Array, dst: Float32Array, tmp: Float32Array | null, w: number, h: number, rx: number, ry: number): void {
+  if (w === 0 || h === 0) return;
   let cur = src;
   if (rx > 0) {
-    const out = new Float32Array(w * h);
+    const out = ry > 0 ? tmp! : dst;
     const n = 2 * rx + 1;
+    const leadEnd = Math.min(w, rx);
+    const midEnd = Math.min(w, w - rx - 1);
+    const tailStart = Math.max(leadEnd, midEnd);
     for (let y = 0; y < h; y++) {
       const row = y * w;
       let sum = 0;
       for (let k = -rx; k <= rx; k++) sum += cur[row + Math.min(w - 1, Math.max(0, k))]!;
-      for (let x = 0; x < w; x++) {
+      for (let x = 0; x < leadEnd; x++) {
+        out[row + x] = sum / n;
+        sum += cur[row + Math.min(w - 1, x + rx + 1)]! - cur[row + Math.max(0, x - rx)]!;
+      }
+      for (let x = leadEnd; x < midEnd; x++) {
+        out[row + x] = sum / n;
+        sum += cur[row + x + rx + 1]! - cur[row + x - rx]!;
+      }
+      for (let x = tailStart; x < w; x++) {
         out[row + x] = sum / n;
         sum += cur[row + Math.min(w - 1, x + rx + 1)]! - cur[row + Math.max(0, x - rx)]!;
       }
@@ -87,25 +104,43 @@ export function boxBlur(src: Float32Array, w: number, h: number, rx: number, ry:
     cur = out;
   }
   if (ry > 0) {
-    const out = new Float32Array(w * h);
     const n = 2 * ry + 1;
-    for (let x = 0; x < w; x++) {
-      let sum = 0;
-      for (let k = -ry; k <= ry; k++) sum += cur[Math.min(h - 1, Math.max(0, k)) * w + x]!;
-      for (let y = 0; y < h; y++) {
-        out[y * w + x] = sum / n;
-        sum += cur[Math.min(h - 1, y + ry + 1) * w + x]! - cur[Math.max(0, y - ry) * w + x]!;
+    const colSum = new Float64Array(w);
+    for (let k = -ry; k <= ry; k++) {
+      const r = Math.min(h - 1, Math.max(0, k)) * w;
+      for (let x = 0; x < w; x++) colSum[x] = colSum[x]! + cur[r + x]!;
+    }
+    for (let y = 0; y < h; y++) {
+      const outRow = y * w;
+      const addRow = Math.min(h - 1, y + ry + 1) * w;
+      const subRow = Math.max(0, y - ry) * w;
+      for (let x = 0; x < w; x++) {
+        const s = colSum[x]!;
+        dst[outRow + x] = s / n;
+        colSum[x] = s + (cur[addRow + x]! - cur[subRow + x]!);
       }
     }
-    cur = out;
+  } else if (cur !== dst) {
+    dst.set(cur);
   }
-  return cur === src ? new Float32Array(src) : cur;
 }
 
-/** Three box passes ≈ a Gaussian. */
-function gaussBlur(src: Float32Array, w: number, h: number, radius: number): Float32Array {
+/** Separable box blur with edge clamping; `rx`/`ry` are radii in pixels (0 = none on that axis). */
+export function boxBlur(src: Float32Array, w: number, h: number, rx: number, ry: number): Float32Array {
+  if (rx <= 0 && ry <= 0) return new Float32Array(src);
+  const dst = new Float32Array(w * h);
+  const tmp = rx > 0 && ry > 0 ? new Float32Array(w * h) : null;
+  boxBlurInto(src, dst, tmp, w, h, rx, ry);
+  return dst;
+}
+
+/** Three box passes ≈ a Gaussian, reusing two scratch buffers without mutating `src`. */
+function gaussBlurInto(src: Float32Array, dst: Float32Array, tmp: Float32Array, w: number, h: number, radius: number): Float32Array {
   const r = Math.max(1, Math.round(radius / 1.7));
-  return boxBlur(boxBlur(boxBlur(src, w, h, r, r), w, h, r, r), w, h, r, r);
+  boxBlurInto(src, dst, tmp, w, h, r, r);
+  boxBlurInto(dst, dst, tmp, w, h, r, r);
+  boxBlurInto(dst, dst, tmp, w, h, r, r);
+  return dst;
 }
 
 // ───────────────────────── limb rotation (every limb exam; see limbRotationValue) ─────────────────────────
@@ -170,18 +205,60 @@ export function renderRadiograph(
   // the source image (where reference data exist). Field-but-no-data is drawn as a neutral hatch, never black.
   const f = plan.fieldCm, im = plan.image;
   const edge = (c: number, lo: number, hi: number) => smoothstep(lo - feather / 2, lo + feather / 2, c) * (1 - smoothstep(hi - feather / 2, hi + feather / 2, c));
-  const mask = new Float32Array(N); // field × data: where the image is real, exposed data
   const fieldMask = new Float32Array(N);
   const dataMask = new Float32Array(N);
   const luma = new Float32Array(N);
   const zone = needZone ? new Float32Array(N) : null;
+  const srcData = src.data;
+  const swMax = sw - 1;
+  const shMax = sh - 1;
+  const denseZones = spec.denseZones ?? [];
+  const hasDenseZones = denseZones.length > 0;
+  const hasScapulae = Boolean(plan.positioning.scapulaeOverlap && spec.scapulae);
+  const hasJaw = Boolean(plan.positioning.jawOverlap);
+  const hasTrans = Boolean(rot && spec.midlineU !== undefined);
+
+  // X-axis coordinates and weights depend only on column index; Float64Array preserves exact parity.
+  const fCol = new Float64Array(W);
+  const dCol = new Float64Array(W);
+  const uOutCol = new Float64Array(W);
+  const ucCol = new Float64Array(W);
+  const sepWeightCol = separated ? new Float64Array(W) : null;
+  const sepSampleUCol = separated ? new Float64Array(W) : null;
+  const transCol = hasTrans ? new Float64Array(W) : null;
+  const invImW = 1 / im.widthCm;
+  for (let x = 0; x < W; x++) {
+    const cx = ox + (x + 0.5) / pxPerCm;
+    fCol[x] = edge(cx, f.x1, f.x2);
+    dCol[x] = edge(cx, im.x1, im.x1 + im.widthCm);
+    const uOut = (cx - im.x1) * invImW;
+    uOutCol[x] = uOut;
+    let uSrc = uOut;
+    if (rot && !separated) {
+      // Backward mapping with one refinement step: content at u moves by rotationShiftU(u).
+      const first = uOut - rotationShiftU(uOut, rot, spec);
+      uSrc = uOut - rotationShiftU(first, rot, spec);
+    }
+    const uc = clamp01(uSrc);
+    ucCol[x] = uc;
+    if (separated && rot) {
+      const sep = lateralSeparation(uc, rot, spec);
+      sepWeightCol![x] = sep.weight;
+      sepSampleUCol![x] = clamp01(uc - sep.shiftU);
+    }
+    if (transCol && rot && spec.midlineU !== undefined) {
+      // Relative transradiancy difference between the hemithoraces (educational, small).
+      const side = Math.max(-1, Math.min(1, (uc - spec.midlineU) / 0.4));
+      transCol[x] = 1 - rot.transradiancy * side;
+    }
+  }
 
   const sample = (u: number, v: number): number => {
-    const fx = u * (sw - 1), fy = v * (sh - 1);
+    const fx = u * swMax, fy = v * shMax;
     const x0 = Math.floor(fx), y0 = Math.floor(fy);
-    const x1 = Math.min(sw - 1, x0 + 1), y1 = Math.min(sh - 1, y0 + 1);
+    const x1 = x0 + 1 < sw ? x0 + 1 : swMax, y1 = y0 + 1 < sh ? y0 + 1 : shMax;
     const tx = fx - x0, ty = fy - y0;
-    const a = src.data[y0 * sw + x0]!, b = src.data[y0 * sw + x1]!, c = src.data[y1 * sw + x0]!, d = src.data[y1 * sw + x1]!;
+    const a = srcData[y0 * sw + x0]!, b = srcData[y0 * sw + x1]!, c = srcData[y1 * sw + x0]!, d = srcData[y1 * sw + x1]!;
     return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
   };
 
@@ -191,101 +268,121 @@ export function renderRadiograph(
     const vOut = (cy - im.y1) / im.heightCm;
     const vSrc = lut ? lut[Math.round(clamp01(vOut) * (lut.length - 1))]! : vOut;
     const vc = clamp01(vSrc);
-    const limbSample = plan.limb && spec.limbRotation ? prepareLimbRow(plan.limb.rotation, spec.limbRotation, sample, vc) : null;
+    const fy = vc * shMax;
+    const y0 = Math.floor(fy);
+    const y1 = y0 + 1 < sh ? y0 + 1 : shMax;
+    const ty = fy - y0;
+    const omtY = 1 - ty;
+    const r0 = y0 * sw;
+    const r1 = y1 * sw;
+    const sampleRow = (u: number): number => {
+      const fx = u * swMax;
+      const x0 = Math.floor(fx);
+      const x1 = x0 + 1 < sw ? x0 + 1 : swMax;
+      const tx = fx - x0;
+      const omtX = 1 - tx;
+      const a = srcData[r0 + x0]!, b = srcData[r0 + x1]!, c = srcData[r1 + x0]!, d = srcData[r1 + x1]!;
+      return (a * omtX + b * tx) * omtY + (c * omtX + d * tx) * ty;
+    };
+    const limbRowSample = (u: number, v: number): number => (v === vc ? sampleRow(u) : sample(u, v));
+    const limbSample = plan.limb && spec.limbRotation ? prepareLimbRow(plan.limb.rotation, spec.limbRotation, limbRowSample, vc) : null;
+    const rowBase = y * W;
     for (let x = 0; x < W; x++) {
-      const cx = ox + (x + 0.5) / pxPerCm;
-      const i = y * W + x;
-      const fm = fRow * edge(cx, f.x1, f.x2), dm = dRow * edge(cx, im.x1, im.x1 + im.widthCm);
-      fieldMask[i] = fm;
-      dataMask[i] = dm;
-      mask[i] = fm * dm;
-      const uOut = (cx - im.x1) / im.widthCm;
-      let uSrc = uOut;
-      if (rot && !separated) {
-        // Backward mapping with one refinement step: content at u moves by rotationShiftU(u).
-        const first = uOut - rotationShiftU(uOut, rot, spec);
-        uSrc = uOut - rotationShiftU(first, rot, spec);
-      }
-      const uc = clamp01(uSrc);
-      let value = limbSample ? limbSample(uOut) : sample(uc, vc);
+      const i = rowBase + x;
+      fieldMask[i] = fRow * fCol[x]!;
+      dataMask[i] = dRow * dCol[x]!;
+      const uc = ucCol[x]!;
+      let value = limbSample ? limbSample(uOutCol[x]!) : sampleRow(uc);
       if (separated) {
-        const sep = lateralSeparation(uc, rot, spec);
-        value += sep.weight * (sample(clamp01(uc - sep.shiftU), vc) - value);
+        value += sepWeightCol![x]! * (sampleRow(sepSampleUCol![x]!) - value);
       }
-      if (plan.positioning.scapulaeOverlap && spec.scapulae) {
+      if (hasScapulae && spec.scapulae) {
         value += scapulaOverlay(spec.scapulae.left, "left", uc, vc) + scapulaOverlay(spec.scapulae.right, "right", uc, vc);
       }
-      if (plan.positioning.jawOverlap) value += jawOverlay(spec, uc, vc);
-      if (rot && spec.midlineU !== undefined) {
-        // Relative transradiancy difference between the hemithoraces (educational, small).
-        const side = Math.max(-1, Math.min(1, (uc - spec.midlineU) / 0.4));
-        value *= 1 - rot.transradiancy * side;
-      }
+      if (hasJaw) value += jawOverlay(spec, uc, vc);
+      if (transCol) value *= transCol[x]!;
       luma[i] = value;
-      if (zone) zone[i] = denseZoneWeight(spec.denseZones ?? [], uc, vc);
+      if (zone && hasDenseZones) zone[i] = denseZoneWeight(denseZones, uc, vc);
     }
   }
 
   // Reference level for display processing: mean over the exposed image area, before motion/technique effects.
   const meanOf = (a: Float32Array) => {
     let sum = 0, n = 0;
-    for (let i = 0; i < N; i++) if (mask[i]! > 0.5) { sum += a[i]!; n++; }
+    for (let i = 0; i < N; i++) if (Math.fround(fieldMask[i]! * dataMask[i]!) > 0.5) { sum += a[i]!; n++; }
     return n ? sum / n : 0;
   };
   const meanRef = meanOf(luma);
 
   let img: Float32Array = luma;
+  let scratchB: Float32Array | null = null;
+  let scratchC: Float32Array | null = null;
+  const needB = () => (scratchB ??= new Float32Array(N));
+  const needC = () => (scratchC ??= new Float32Array(N));
+  let modified = false;
+
   if (plan.motion) {
-    img = boxBlur(img, W, H, Math.max(1, Math.round(plan.motion.horizontalCm * pxPerCm)), Math.max(1, Math.round(plan.motion.verticalCm * pxPerCm)));
+    const out = needB();
+    boxBlurInto(img, out, needC(), W, H, Math.max(1, Math.round(plan.motion.horizontalCm * pxPerCm)), Math.max(1, Math.round(plan.motion.verticalCm * pxPerCm)));
+    scratchB = img;
+    img = out;
+    modified = true;
   }
 
   if (plan.technique.penetrationContrastKept !== null && zone) {
-    const base = gaussBlur(img, W, H, TUNING.penetration.baseRadiusCm * pxPerCm);
+    const base = gaussBlurInto(img, needB(), needC(), W, H, TUNING.penetration.baseRadiusCm * pxPerCm);
     const keep = plan.technique.penetrationContrastKept;
-    const out = new Float32Array(N);
-    for (let i = 0; i < N; i++) out[i] = img[i]! - (1 - keep) * zone[i]! * (img[i]! - base[i]!);
-    img = out;
+    const oneMinusKeep = 1 - keep;
+    for (let i = 0; i < N; i++) img[i] = img[i]! - oneMinusKeep * zone[i]! * (img[i]! - base[i]!);
+    modified = true;
   }
 
   if (plan.technique.detailGain < 1) {
-    const base = boxBlur(img, W, H, Math.max(1, Math.round(TUNING.noise.detailRadiusCm * pxPerCm)), Math.max(1, Math.round(TUNING.noise.detailRadiusCm * pxPerCm)));
+    const dr = Math.max(1, Math.round(TUNING.noise.detailRadiusCm * pxPerCm));
+    const base = needB();
+    boxBlurInto(img, base, needC(), W, H, dr, dr);
     const g = plan.technique.detailGain;
-    const out = new Float32Array(N);
-    for (let i = 0; i < N; i++) out[i] = base[i]! + g * (img[i]! - base[i]!);
-    img = out;
+    for (let i = 0; i < N; i++) img[i] = base[i]! + g * (img[i]! - base[i]!);
+    modified = true;
   }
 
   if (plan.technique.noiseSigma > 0) {
     // Mottle: white deterministic noise, lightly correlated ([1 2 1]² kernel, re-scaled to unit variance).
-    const white = new Float32Array(N);
+    const white = needB();
+    const tmp = needC();
     for (let i = 0; i < N; i++) white[i] = gaussianNoise(i, plan.technique.noiseSeed);
-    const smooth = boxBlurBinomial(white, W, H);
+    boxBlurBinomialInto(white, tmp, W, H);
     const sigma = plan.technique.noiseSigma;
-    const out = new Float32Array(N);
+    const db = TUNING.noise.densityBias;
+    const dbBase = 1 - db / 2;
     for (let i = 0; i < N; i++) {
-      const density = Math.min(1, Math.max(0, img[i]! / 255));
-      out[i] = img[i]! + sigma * (1 - TUNING.noise.densityBias / 2 + TUNING.noise.densityBias * density) * smooth[i]! / 0.375;
+      const cur = img[i]!;
+      const density = Math.min(1, Math.max(0, cur / 255));
+      img[i] = cur + sigma * (dbBase + db * density) * white[i]! / 0.375;
     }
-    img = out;
+    modified = true;
   }
 
   // Display processing: keep the displayed brightness at the pre-technique level (DR image processing).
-  const meanNow = meanOf(img);
+  const meanNow = modified ? meanOf(img) : meanRef;
   const gain = meanNow > 0 ? Math.min(TUNING.maxDisplayGain, Math.max(1 / TUNING.maxDisplayGain, meanRef / meanNow)) : 1;
 
   const bg = TUNING.background;
+  const noDataLight = TUNING.noData.light;
+  const noDataDark = TUNING.noData.dark;
   const outLuma = new Uint8ClampedArray(N);
   let sum = 0, n = 0;
   const period = TUNING.noData.periodCm * pxPerCm;
   for (let y = 0; y < H; y++) {
+    const rowBase = y * W;
     for (let x = 0; x < W; x++) {
-      const i = y * W + x;
+      const i = rowBase + x;
       const d = dataMask[i]!, fm = fieldMask[i]!;
       // Diagonal hatch in detector space: the same pattern regardless of any effect on the image.
-      const hatch = Math.floor((x + y) / period) % 2 === 0 ? TUNING.noData.light : TUNING.noData.dark;
+      const hatch = Math.floor((x + y) / period) % 2 === 0 ? noDataLight : noDataDark;
       const exposed = d * Math.min(255, Math.max(0, img[i]! * gain)) + (1 - d) * hatch;
       outLuma[i] = bg + (exposed - bg) * fm;
-      if (mask[i]! > 0.5) { sum += outLuma[i]!; n++; }
+      if (Math.fround(fm * d) > 0.5) { sum += outLuma[i]!; n++; }
     }
   }
   return {
@@ -299,19 +396,22 @@ export function renderRadiograph(
   };
 }
 
-/** [1 2 1]/4 in x then y. Reduces unit-variance white noise to variance 0.375² (so callers divide by 0.375). */
-function boxBlurBinomial(src: Float32Array, w: number, h: number): Float32Array {
-  const tmp = new Float32Array(src.length);
+/** [1 2 1]/4 in x then y in place via `tmp`. Reduces unit-variance white noise to variance 0.375² (so callers divide by 0.375). */
+function boxBlurBinomialInto(src: Float32Array, tmp: Float32Array, w: number, h: number): void {
+  if (w === 0 || h === 0) return;
+  const wMax = w - 1;
   for (let y = 0; y < h; y++) {
     const r = y * w;
-    for (let x = 0; x < w; x++) {
-      tmp[r + x] = 0.25 * src[r + Math.max(0, x - 1)]! + 0.5 * src[r + x]! + 0.25 * src[r + Math.min(w - 1, x + 1)]!;
+    tmp[r] = 0.25 * src[r]! + 0.5 * src[r]! + 0.25 * src[r + (w > 1 ? 1 : 0)]!;
+    for (let x = 1; x < wMax; x++) {
+      tmp[r + x] = 0.25 * src[r + x - 1]! + 0.5 * src[r + x]! + 0.25 * src[r + x + 1]!;
     }
+    if (w > 1) tmp[r + wMax] = 0.25 * src[r + wMax - 1]! + 0.5 * src[r + wMax]! + 0.25 * src[r + wMax]!;
   }
-  const out = new Float32Array(src.length);
   for (let y = 0; y < h; y++) {
-    const ym = Math.max(0, y - 1) * w, y0 = y * w, yp = Math.min(h - 1, y + 1) * w;
-    for (let x = 0; x < w; x++) out[y0 + x] = 0.25 * tmp[ym + x]! + 0.5 * tmp[y0 + x]! + 0.25 * tmp[yp + x]!;
+    const ym = (y > 0 ? y - 1 : 0) * w;
+    const y0 = y * w;
+    const yp = (y + 1 < h ? y + 1 : h - 1) * w;
+    for (let x = 0; x < w; x++) src[y0 + x] = 0.25 * tmp[ym + x]! + 0.5 * tmp[y0 + x]! + 0.25 * tmp[yp + x]!;
   }
-  return out;
 }
