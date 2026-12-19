@@ -23,33 +23,83 @@ export function markerCanvasPoint(centerCm: { x: number; y: number }, out: Pick<
   return { x: (centerCm.x - out.originCm.x) * out.pxPerCm, y: (centerCm.y - out.originCm.y) * out.pxPerCm };
 }
 
-const lumaCache = new Map<string, Promise<LumaImage>>();
+export const MAX_LUMA_CACHE_ENTRIES = 4;
 
-/** Decodes the baseline once per page and converts it to plain luminance for the pure pipeline. */
-function loadLuma(src: string): Promise<LumaImage> {
-  let p = lumaCache.get(src);
-  if (!p) {
-    p = new Promise<LumaImage>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        const ctx = c.getContext("2d", { willReadFrequently: true });
-        if (!ctx) return reject(new Error("no 2d context"));
-        ctx.drawImage(img, 0, 0);
-        const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
-        const data = new Float32Array(c.width * c.height);
-        for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4]!; // greyscale content: R = G = B
-        resolve({ width: c.width, height: c.height, data });
-      };
-      img.onerror = () => reject(new Error(`cannot load ${src}`));
-      img.src = src;
-    });
-    p.catch(() => lumaCache.delete(src));
-    lumaCache.set(src, p);
+const IS_LITTLE_ENDIAN = (() => {
+  const probe = new Uint32Array([0x01020304]);
+  return new Uint8Array(probe.buffer)[0] === 0x04;
+})();
+
+/** Bounded LRU promise cache: refreshes recency on hit, evicts oldest entry past cap, and drops rejected loads. */
+export function createBoundedLumaCache<T>(maxEntries = MAX_LUMA_CACHE_ENTRIES) {
+  const entries = new Map<string, Promise<T>>();
+  return {
+    getOrLoad(key: string, load: () => Promise<T>): Promise<T> {
+      const hit = entries.get(key);
+      if (hit) {
+        entries.delete(key);
+        entries.set(key, hit);
+        return hit;
+      }
+      const promise = load();
+      promise.catch(() => {
+        if (entries.get(key) === promise) entries.delete(key);
+      });
+      entries.set(key, promise);
+      while (entries.size > maxEntries) {
+        const oldest = entries.keys().next().value;
+        if (oldest === undefined) break;
+        entries.delete(oldest);
+      }
+      return promise;
+    },
+    size: () => entries.size,
+    has: (key: string) => entries.has(key),
+  };
+}
+
+/** Fills an RGBA ImageData byte buffer with opaque greyscale `[v, v, v, 255]`. */
+export function fillGrayscaleRgba(luma: Uint8ClampedArray, rgbaData: Uint8ClampedArray): void {
+  const n = luma.length;
+  if (IS_LITTLE_ENDIAN && (rgbaData.byteOffset & 3) === 0 && rgbaData.byteLength === n * 4) {
+    const out32 = new Uint32Array(rgbaData.buffer, rgbaData.byteOffset, n);
+    for (let i = 0; i < n; i++) {
+      const v = luma[i]!;
+      out32[i] = (0xff000000 | (v << 16) | (v << 8) | v) >>> 0;
+    }
+    return;
   }
-  return p;
+  for (let i = 0; i < n; i++) {
+    const v = luma[i]!;
+    const o = i * 4;
+    rgbaData[o] = v;
+    rgbaData[o + 1] = v;
+    rgbaData[o + 2] = v;
+    rgbaData[o + 3] = 255;
+  }
+}
+
+const lumaCache = createBoundedLumaCache<LumaImage>();
+
+/** Decodes the baseline into a bounded LRU cache of 1-byte/pixel luminance for the pure pipeline. */
+function loadLuma(src: string): Promise<LumaImage> {
+  return lumaCache.getOrLoad(src, () => new Promise<LumaImage>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return reject(new Error("no 2d context"));
+      ctx.drawImage(img, 0, 0);
+      const rgba = ctx.getImageData(0, 0, c.width, c.height).data;
+      const data = new Uint8Array(c.width * c.height);
+      for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4]!; // greyscale content: R = G = B
+      resolve({ width: c.width, height: c.height, data });
+    };
+    img.onerror = () => reject(new Error(`cannot load ${src}`));
+    img.src = src;
+  }));
 }
 
 interface Props {
@@ -87,13 +137,7 @@ export function RadiographCanvas({ plan, spec, alt }: Props) {
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("no 2d context");
         const rgba = ctx.createImageData(out.width, out.height);
-        for (let i = 0; i < out.luma.length; i++) {
-          const v = out.luma[i]!;
-          rgba.data[i * 4] = v;
-          rgba.data[i * 4 + 1] = v;
-          rgba.data[i * 4 + 2] = v;
-          rgba.data[i * 4 + 3] = 255;
-        }
+        fillGrayscaleRgba(out.luma, rgba.data);
         ctx.putImageData(rgba, 0, 0);
 
         // Annotation layer: the learner's marker, exactly where it was placed, recorded only inside the field.

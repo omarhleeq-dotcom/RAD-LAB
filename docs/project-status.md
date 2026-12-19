@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 477,
-  "updated_at": "2026-12-19T13:45:00Z",
+  "revision": 479,
+  "updated_at": "2026-12-19T15:13:39Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-116",
+  "next_id": "RAD-117",
   "tasks": [
     {
       "id": "RAD-001",
@@ -844,22 +844,20 @@
     {
       "id": "RAD-093",
       "title": "تنظيف الاختبارات وCI وفق التدقيق RAD-092",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "نُفذت أربع وظائف CI وcheck جامع وتقوية الشواهد وtemplate مقاسة؛ ينتظر CI والمراجعة وقياس PR. تحقق محلي:3295pass،60 محجوبة بصورة Docker؛ docs:test محجوب جزئيًا بالأدوات. docs/TEST_CLEANUP_REPORT_2026-11-02.md",
+      "description": "أُنجز تنظيف الاختبارات وCI في #205 مع حفظ جميع الحراس ونجاح CI وDeploy Pages على main؛ الدليل أدناه.",
       "source_ref": "docs/DECISIONS.md#test-cleanup-owner-2026-11-02؛ docs/TEST_CLEANUP_REPORT_2026-11-02.md",
-      "waiting_on": "reviewer",
-      "done_when": "PR مدمجة وCI خضراء؛ جميع الحراس محفوظة وقياس الوفر والشواهد السلبية موثقة."
+      "completion_evidence": "دُمج #205 (b65a48e، 2026-11-02T12:27:11Z) مع نجاح فحوص PR (6/6)؛ وعلى main نجح CI (41444814707) وDeploy Pages (41444814713)."
     },
     {
       "id": "RAD-094",
       "title": "Code Health قبل الإطلاق",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "استؤنفت #216 بعد دمج main وقراري المالك؛ أدوات مثبتة وبوابات ازدواج/Knip/طبقات/أحجام KiB وشواهد رفض مزروعة، حذف بطاقة غير مركبة وتوحيد QA مطابق وخريطة reuse. ينتظر CI والمراجعة؛ التقرير CODE_HEALTH_REPORT_2026-11-03.md.",
+      "description": "أُنجزت بوابات Code Health الأربع وتنظيف QA في #216 بعد #213 مع نجاح CI وDeploy Pages؛ الدليل أدناه.",
       "source_ref": "docs/DECISIONS.md#code-health-pins-owner-2026-11-03؛ docs/DECISIONS.md#code-health-size-owner-2026-11-03؛ docs/CODE_HEALTH_REPORT_2026-11-03.md",
-      "waiting_on": "reviewer",
-      "done_when": "PR مدمجة بعد #213؛ CI والبوابات الأربع خضراء؛ تنظيف بلا تغير سلوك وخريطة مزايا وReuse check ومقاييس وصور للقياس فقط."
+      "completion_evidence": "دُمج #216 (6532d47، 2026-11-03T08:21:58Z) بعد #213 (5fc5a9d) مع نجاح فحوص PR (6/6)؛ وعلى main نجح CI (41602739407) وDeploy Pages (41602739335)."
     },
     {
       "id": "RAD-095",
@@ -962,12 +960,11 @@
     {
       "id": "RAD-106",
       "title": "تحسين أداء التطبيق بقياسات محددة: الطلبات والتحميل والاستجابة",
-      "status": "review",
-      "waiting_on": "reviewer",
+      "status": "done",
       "priority": "medium",
-      "description": "قُبل P1/P2، ورُفض P3 بسبب تأخير أول فتح لتدريب المالك. استُعيد تحميل التبويبات السابق؛ ينتظر #243 نجاح الفحوص ودمج P1/P2.",
+      "description": "أُنجز P1/P2 واستُعيد تحميل تبويبات المالك (رُفض P3) في #243 مع نجاح CI؛ الدليل في completion_evidence.",
       "source_ref": "docs/DECISIONS.md#performance-rounds-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_AUDIT_2026-11-06.md؛ docs/RAD-106_PERFORMANCE_P1_PROMPT.md؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P1_2026-11-06.md؛ docs/DECISIONS.md#performance-p2-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P2_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-owner-2026-11-06؛ docs/archive/reports/2026-11/RAD-106_PERFORMANCE_P3_2026-11-06.md؛ docs/DECISIONS.md#performance-p3-declined-owner-2026-11-25",
-      "done_when": "دمج P1/P2 في #243 بعد نجاح الفحوص، مع بقاء تحميل تبويبات المالك كما في P2."
+      "completion_evidence": "دُمج #243 (fccc1d2، 2026-12-04T10:46:39Z) مع نجاح CI في PR (5/5) وعلى main (47319096658). فشل Deploy Pages (47319096595) حينها بسبب SCHEMA_OUTCOME: failure قبل #261؛ وهو أخضر حاليًا على main (50497551278)."
     },
     {
       "id": "RAD-107",
@@ -1044,12 +1041,21 @@
     {
       "id": "RAD-115",
       "title": "التنظيف العميق وتسريع الأداء — الدفعة 6 (تسريع اختبارات CI ووظيفة db)",
+      "status": "done",
+      "priority": "medium",
+      "description": "أُنجزت الدفعة 6: توازي وظيفة db وتجزئة db-vitest إلى 3 shards ونقل 29 اختبارًا نقيًا إلى unit؛ الدليل أدناه.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-115_BATCH6_CI_DB_SPEEDUP_2026-12-19.md",
+      "completion_evidence": "دُمج #269 على main (50d3ab8) بعد نجاح CI على PR (50495407109: db 217s وإجمالي 250s مقابل 659–677s و669–685s قبلًا، و50495970652: 252s) وDeploy Pages (50495970659)؛ وعلى main نجح CI (50497551126: db 193s/202s وإجمالي 215s) وDeploy Pages (50497551278) مع حفظ الحراس وcheck وPILOT_SCHEMA_VERIFIED."
+    },
+    {
+      "id": "RAD-116",
+      "title": "الدفعات 7–9 للنظام والسرعة والمرونة وCI (غير بصرية)",
       "status": "review",
       "waiting_on": "owner",
-      "priority": "medium",
-      "description": "نُفّذت الدفعة 6 في Draft PR #269: خُفّض زمن db الجداري في CI من 659–677s إلى 217s (227s بالمجمّع، -65.6%..-67.9%) وإجمالي CI إلى 250s (run 50495407109؛ Deploy Pages 50495407063) مع نجاح 303/303 ملفًا وحفظ جميع الحراس وبوابة check.",
-      "source_ref": "docs/DECISIONS.md#cleanup-perf-batch5-owner-2026-12-19؛ docs/DECISIONS.md#cleanup-perf-batch6-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-115_BATCH6_CI_DB_SPEEDUP_2026-12-19.md",
-      "done_when": "قياس CI الحي قبل/بعد في Draft PR مع حفظ حراس الأمان والمجمّع check، ثم مراجعة المالك ودمجه."
+      "priority": "high",
+      "description": "أُنجزت الدفعات 7–9 في Draft PR #270: تسريع renderRadiograph وحصر lumaCache، تعافي عميل pilot ومهلة 15ث والإلغاء، وكاش AST وتوازن 4 DB shards وتوازي db-prepare؛ مع إغلاق RAD-093/094/106.",
+      "source_ref": "docs/DECISIONS.md#cleanup-perf-batches7-8-9-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-116_BATCHES_7_8_9_SYSTEM_PERF_2026-12-19.md",
+      "done_when": "نجاح CI للدفعة 9 ومراجعة المالك ودمج #270 دون تغيير بصري أو SQL أو بصمة PILOT_SCHEMA_VERIFIED."
     }
   ]
 }

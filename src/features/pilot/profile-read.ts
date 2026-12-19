@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseProfile } from "./account-state";
 import { parseConsentVersion } from "./consent";
+import { withAbortSignal } from "./read-timeout";
 
 export type ProfileReadFailure = "schema" | "network" | "expired" | "denied" | "missing" | "invalid" | "service";
 export class ProfileReadError extends Error {
@@ -12,15 +13,18 @@ export function backendFailure(error: { code?: string; status?: number; name?: s
   if (status === 401) return "expired";
   if (status === 403 || error.code === "42501") return "denied";
   if (["42703", "42P01", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "")) return "schema";
-  if (status === 0 || error.name === "TypeError" || error.name === "FetchError") return "network";
+  if (status === 0 || error.name === "TypeError" || error.name === "FetchError" || error.name === "AbortError") return "network";
   return "service";
 }
 
-export async function readAccountProfile(client: SupabaseClient, userId: string) {
+export async function readAccountProfile(client: SupabaseClient, userId: string, signal?: AbortSignal) {
   try {
-    const { data, error, status } = await client.from("profiles")
-      .select("status, role, participant_code, consent_version, display_name")
-      .eq("user_id", userId).limit(1).maybeSingle();
+    if (signal?.aborted) throw new ProfileReadError("network");
+    const { data, error, status } = await withAbortSignal(
+      client.from("profiles").select("status, role, participant_code, consent_version, display_name").eq("user_id", userId).limit(1).maybeSingle(),
+      signal,
+    );
+    if (signal?.aborted) throw new ProfileReadError("network");
     if (error) throw new ProfileReadError(backendFailure(error, status));
     if (data === null) throw new ProfileReadError("missing");
     const profile = parseProfile(data);

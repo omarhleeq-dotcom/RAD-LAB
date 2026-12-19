@@ -98,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,14 +111,15 @@ jobs:
           pull_pg17_image: 'false'
           setup_embedded_pg: 'true'
           skip_prep_when_docs_only: 'true'
-      - name: Required DB lane including production fixture calibration in embedded and pinned Supabase 17.11 ICU (shard ${{ matrix.shard }}/3; no skip)
+      - name: Required DB lane including production fixture calibration in embedded and pinned Supabase 17.11 ICU (balanced shard ${{ matrix.shard }}/4; no skip)
         if: steps.prepare.outputs.full_db_vitest == 'true'
-        run: npm test -- --shard=${{ matrix.shard }}/3
+        run: npm test
         env:
           CI_TEST_LANE: db
+          CI_DB_SHARD: ${{ matrix.shard }}/4
       - name: Documentation-only PR (DB lane runs in full on main after merge)
         if: steps.prepare.outputs.full_db_vitest != 'true'
-        run: echo "::notice::Docs-only PR proven unread by code; DB lane shard ${{ matrix.shard }}/3 not run here and runs on main."
+        run: echo "::notice::Docs-only PR proven unread by code; DB lane shard ${{ matrix.shard }}/4 not run here and runs on main."
   db:
     name: db
     if: always()
@@ -126,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Require every db job and all three DB lane shards to succeed
+      - name: Require every db job and all four DB lane shards to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
