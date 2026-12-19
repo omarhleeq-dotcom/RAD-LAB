@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { getCase } from "@/data/cases";
 import type { RadCase } from "@/domain/case";
 import type { NumericSettingKey, SettingKey, SimulationMode, SimulationPhase, SimulationSettings } from "@/domain/simulation";
 import { evaluate } from "@/features/evaluation/engine";
@@ -15,7 +14,7 @@ interface SimulationState {
   result: EvaluationResult | null;
   attempt: number;
 
-  loadCase: (caseId: string) => void;
+  loadCase: (input: RadCase | string) => void;
   setSetting: <K extends SettingKey>(key: K, value: SimulationSettings[K]) => void;
   expose: () => void;
   /** Back to setup for another attempt, keeping the student's last settings so they can correct them. */
@@ -23,6 +22,8 @@ interface SimulationState {
   /** Back to setup with the case's initial settings. */
   reset: () => void;
 }
+
+let loadSeq = 0;
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
   activeCase: null,
@@ -33,10 +34,18 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   result: null,
   attempt: 1,
 
-  loadCase: (caseId) => {
-    const c = getCase(caseId);
-    if (!c) return;
-    set({ activeCase: c, settings: { ...c.initialSettings }, phase: "setup", result: null, attempt: 1 });
+  loadCase: (input) => {
+    const seq = ++loadSeq;
+    if (typeof input !== "string") {
+      set({ activeCase: input, settings: { ...input.initialSettings }, phase: "setup", result: null, attempt: 1 });
+      return;
+    }
+    void import("@/data/cases").then(({ getCase }) => {
+      if (seq !== loadSeq) return;
+      const c = getCase(input);
+      if (!c) return;
+      set({ activeCase: c, settings: { ...c.initialSettings }, phase: "setup", result: null, attempt: 1 });
+    });
   },
 
   setSetting: (key, value) => {

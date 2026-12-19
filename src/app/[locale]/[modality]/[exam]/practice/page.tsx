@@ -7,6 +7,8 @@ import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { MODES } from "@/data/modalities";
 import { routing } from "@/i18n/routing";
 import { localize } from "@/lib/localized";
+import { composeCase } from "@/features/exam/compose";
+import { categoryLibraryPath } from "@/features/platform/library";
 import { PracticeEntry } from "@/features/platform/PracticeEntry";
 import { examPath, modalityPath } from "@/features/platform/routes";
 import { allExamRoutes, casesOf, findExam, findModality } from "@/features/platform/resolve";
@@ -33,6 +35,7 @@ export default async function PracticePage({ params }: PageProps<"/[locale]/[mod
   const exam = findExam(modality, examId);
   if (!m || !exam) notFound();
   const t = await getTranslations("common");
+  const examCases = casesOf(exam).map((def) => ({ caseDefId: def.id, radCase: composeCase(exam, def) }));
 
   return (
     <>
@@ -49,11 +52,17 @@ export default async function PracticePage({ params }: PageProps<"/[locale]/[mod
         messages={practiceMessages(
           await getMessages(),
           exam.scene.id,
-          casesOf(exam).map((c) => c.radiograph.projection),
+          examCases.map((entry) => entry.radCase.radiograph.projection),
         )}
       >
         <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-6 text-muted">{t("loading")}</p>}>
-          <PracticeEntry modality={m.id} examId={exam.id} />
+          <PracticeEntry
+            modality={m.id}
+            examId={exam.id}
+            defaultCaseId={exam.defaultCaseId}
+            backHref={categoryLibraryPath(m.id, exam.bodyPart)}
+            cases={examCases}
+          />
         </Suspense>
       </ScopedMessages>
     </>

@@ -7,7 +7,7 @@ const st = () => useSimulationStore.getState();
 const set = <K extends Parameters<ReturnType<typeof st>["setSetting"]>[0]>(k: K, v: Parameters<ReturnType<typeof st>["setSetting"]>[1]) =>
   st().setSetting(k, v as never);
 
-beforeEach(() => st().loadCase("chest-pa-erect"));
+beforeEach(() => st().loadCase(chestPaErect));
 
 describe("technique state", () => {
   it("starts in manual mode with no AEC chamber selected (the case's defined starting state)", () => {
