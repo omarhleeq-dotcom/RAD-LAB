@@ -1,0 +1,7 @@
+{
+  "radios": ["console.projection", "positioning.chinLegend", "positioning.shoulderLegend"],
+  "sliders": {
+    "console.sid": ["min", "max"],
+    "positioning.rotation": ["min", 0, "max"]
+  }
+}

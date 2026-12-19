@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 480,
-  "updated_at": "2026-12-19T20:51:15Z",
+  "revision": 481,
+  "updated_at": "2026-12-19T21:21:24Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-117",
+  "next_id": "RAD-118",
   "tasks": [
     {
       "id": "RAD-001",
@@ -1058,6 +1058,16 @@
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batches7-8-9-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-116_BATCHES_7_8_9_SYSTEM_PERF_2026-12-19.md",
       "done_when": "نجاح CI للدفعة 9 ومراجعة المالك ودمج #270 دون تغيير بصري أو SQL أو بصمة PILOT_SCHEMA_VERIFIED.",
       "completion_evidence": "دمج المالك #270 (23f3f9f) وأمر بالإغلاق. نجح CI للطلب 50503719657 وعلى main ‏50504397618 (11/11) وDeploy Pages ‏50504397514. مقابل 50497551126 بالثواني، CI ‏215→205، db-vitest ‏110/180/145→145/154/177/132، db-prepare المتوازي للشرائح ‏30/35/31→33/39/35/36 وللنسخ/العمال ‏56/39→32/37. تطابقت 18/18 بصمة رسم دون تغيير بصري أو SQL أو PILOT_SCHEMA_VERIFIED."
+    },
+    {
+      "id": "RAD-117",
+      "title": "تدقيق تسميات مشاهد التدريب على الهاتف والحاسوب، الدفعة A",
+      "status": "review",
+      "priority": "medium",
+      "description": "توسّعت تغطية قياس التسميات لتشمل المناظر الظاهرة وإشارات الوضعية والمقابض. ينتظر التقرير وخطة الأولويات مراجعة المالك. إصلاح الواجهة وتغيير البصمات خارج هذه الدفعة.",
+      "source_ref": "docs/DECISIONS.md#label-audit-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ scripts/qa/label-collisions.mjs",
+      "waiting_on": "owner",
+      "done_when": "دمج أدوات التدقيق والتقرير بعد مراجعة المالك لنتائج EN/AR على 390 و1440 وخطة الإصلاح، مع حفظ عتبات القياس والبصمات وإبقاء الإصلاحات مستقلة."
     }
   ]
 }
