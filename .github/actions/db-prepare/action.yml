@@ -1,0 +1,113 @@
+# Shared db-job preparation (RAD-115): identical node/npm setup and PR classification,
+# with per-job tool/image inputs so each parallel db job downloads only what it uses.
+# No secrets, no deployment, no network beyond package and pinned image downloads.
+name: db-prepare
+description: Install Node dependencies, required DB tools/images, and classify PR paths for the db jobs.
+inputs:
+  install_pg16_age:
+    description: "Install age, postgresql-16, and postgresql-client-16 ('true' or 'false')."
+    required: false
+    default: 'false'
+  pull_supabase_image:
+    description: "Pull pinned supabase/postgres:17.11.0.016 image ('true' or 'false')."
+    required: false
+    default: 'false'
+  pull_pg17_image:
+    description: "Pull pinned postgres:17.11-bookworm image ('true' or 'false')."
+    required: false
+    default: 'false'
+  setup_embedded_pg:
+    description: "Run scripts/assess/setup-rad085-postgres.mjs ('true' or 'false')."
+    required: false
+    default: 'false'
+  skip_prep_when_docs_only:
+    description: "Skip Docker pulls and embedded PG setup when full_db_vitest is 'false'."
+    required: false
+    default: 'false'
+outputs:
+  full_rehearsals:
+    description: "'true' unless a PR changes only unread docs or proven non-worker UI paths"
+    value: ${{ steps.rehearsals.outputs.full_rehearsals }}
+  full_db_vitest:
+    description: "'true' unless a PR changes only documentation proven unread by code"
+    value: ${{ steps.rehearsals.outputs.full_db_vitest }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - name: Classify heavy rehearsals (PR only; unknown paths run full)
+      id: rehearsals
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        node --input-type=module <<'NODE'
+        import { execFileSync, spawnSync } from 'node:child_process';
+        import { appendFileSync } from 'node:fs';
+        import { basename } from 'node:path';
+        // Reviewed audit/report paths plus docs/**/*.md whose basename appears in no tracked file outside
+        // Markdown, docs/** and the always-run docs/status tooling (scripts/docs, scripts/status) cannot
+        // affect the gated rehearsals or the DB lane. Non-worker UI paths are proven outside
+        // server-worker*, rad085-worker-fixture, scheduled-worker-image, and backup/worker rehearsals;
+        // they skip only the 3 heavy Docker rehearsals while still running all 3 db-vitest shards.
+        // supabase/**, scripts/**, worker-graph src/**, workflows/actions, lock/config, root Markdown,
+        // phone packets, docs named by code, renamed/deleted sensitive paths, and unknowns run full.
+        // Push to main always runs full.
+        const safeDocs = new Set([
+          'docs/TEST_AUDIT_REPORT_2026-11-02.md',
+          'docs/TEST_AUDIT_INVENTORY_2026-11-02.json',
+          'docs/TEST_CLEANUP_REPORT_2026-11-02.md',
+        ]);
+        const nonWorkerUi = /^(messages\/[^/]+\.json|src\/components\/|src\/features\/(platform|radiograph)\/|src\/i18n\/|src\/styles\/)/;
+        const unreadDoc = path => {
+          if (!/^docs\/[^\0]+\.md$/.test(path) || /PHONE_PACKET/i.test(path)) return false;
+          const grep = spawnSync('git', ['grep', '-l', '-F', '-e', basename(path), '--', '.',
+            ':(exclude)*.md', ':(exclude)docs/**', ':(exclude)scripts/docs/**', ':(exclude)scripts/status/**'], { encoding: 'utf8' });
+          return grep.status === 1 && grep.stdout === '';
+        };
+        let fullDbVitest = true;
+        let fullRehearsals = true;
+        if (process.env.EVENT_NAME === 'pull_request') {
+          try {
+            const base = process.env.BASE_SHA ?? '';
+            const head = process.env.HEAD_SHA ?? '';
+            if (!base || !head) throw new Error('missing PR SHAs');
+            const paths = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z',
+              `${base}...${head}`], { encoding: 'utf8' }).split('\0').filter(Boolean);
+            fullDbVitest = paths.length === 0 || paths.some(path => !safeDocs.has(path) && !unreadDoc(path));
+            fullRehearsals = paths.length === 0 || paths.some(path => !safeDocs.has(path) && !unreadDoc(path) && !nonWorkerUi.test(path));
+          } catch {
+            fullDbVitest = true;
+            fullRehearsals = true;
+          }
+        }
+        console.log(`full_rehearsals=${fullRehearsals}`);
+        console.log(`full_db_vitest=${fullDbVitest}`);
+        appendFileSync(process.env.GITHUB_OUTPUT, `full_rehearsals=${fullRehearsals}\nfull_db_vitest=${fullDbVitest}\n`);
+        NODE
+    - name: Required RAD-086 tools for the laptop backup tests (age, PostgreSQL 16 server and client; no skip)
+      if: inputs.install_pg16_age == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends age postgresql-16 postgresql-client-16
+        age-keygen --version && pg_dump --version
+    - name: Required RAD-086 Supabase vault and ICU restore image (no skip)
+      if: inputs.pull_supabase_image == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
+      shell: bash
+      run: docker pull supabase/postgres:17.11.0.016@sha256:6ce438c186e9f0a0aad707c2151cc0023e26bb7afd57e20080fdcd2bd76ba57d
+    - name: Required P10 PostgreSQL 17.11 locale matrix image (no skip)
+      if: inputs.pull_pg17_image == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
+      shell: bash
+      run: docker pull postgres:17.11-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
+    - name: Prepare pinned isolated PostgreSQL (required, no skip)
+      if: inputs.setup_embedded_pg == 'true' && (inputs.skip_prep_when_docs_only != 'true' || steps.rehearsals.outputs.full_db_vitest == 'true')
+      shell: bash
+      run: node scripts/assess/setup-rad085-postgres.mjs
