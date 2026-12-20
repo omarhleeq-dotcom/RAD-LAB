@@ -17,7 +17,7 @@ import {
 } from "@/features/simulation/coords";
 import { collimatedField } from "@/features/simulation/geometry";
 import { U, type DetectorFigure } from "./detector-figure-shared";
-import { SceneArrow, SceneLabel, UnderStroked } from "./SceneParts";
+import { DetectorLabelContext, OrientationBand, SceneArrow, SceneLabel, UnderStroked } from "./SceneParts";
 import { LABEL_SIZE, SCENE, STROKE, UNDER } from "./scene-style";
 import { MarkerGuideOverlays, MarkerGuideLegend } from "./MarkerGuides";
 import { detectorViewBox, phoneFit } from "./fit-view";
@@ -98,6 +98,7 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
   const [drag, setDrag] = useState<{ target: DragTarget; grab: NormPoint } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   // CSS px per scene unit, measured only in phone mode.
+  const [captionLayer, setCaptionLayer] = useState<SVGGElement | null>(null);
   const [scale, setScale] = useState<number | null>(null);
 
   const { detector, positioning } = radCase;
@@ -236,6 +237,41 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
   // Phone (fitted and whole-detector views, RAD-101 D2 amending RAD-077 A1): the frame labels are small chips in one row above and one row
   // below the drawing, at their physical slots (never mirrored); the midline / target-zone guide labels move to the legend line.
   const frameRows = phone;
+  // Use the painted edges, not invisible touch targets. A label in the field interior
+  // is fine, but its pill must not hide a handle or cross the field boundary.
+  const targetBox: Box = {
+    x: tgtView.x - (tgt.idealTolerance.x * W) / 2,
+    y: tgtView.y - (tgt.idealTolerance.y * H) / 2,
+    width: tgt.idealTolerance.x * W,
+    height: tgt.idealTolerance.y * H,
+  };
+  const crosshair = { x: ray.x - 26, y: ray.y - 26, width: 52, height: 52 };
+  const obstacles: Box[] = [
+    ...edges.map(({ x, y }) => ({ x: x - handle / 2, y: y - handle / 2, width: handle, height: handle })),
+    crosshair,
+    ...[fx, fx + fw].map(x => ({ x: x - 3, y: fy, width: 6, height: fh })),
+    ...[fy, fy + fh].map(y => ({ x: fx, y: y - 3, width: fw, height: 6 })),
+  ];
+  // The chest fault caption is painted before the dashed centering target.
+  // Reserve the target's full stroke so it cannot cover the words.
+  if (showGuides && !figure.marginGuideLabels) {
+    const pad = STROKE.guide + UNDER;
+    obstacles.push({ x: targetBox.x - pad, y: targetBox.y - pad, width: targetBox.width + 2 * pad, height: targetBox.height + 2 * pad });
+  }
+  if (marker) obstacles.push({ x: mBox.x, y: mBox.y, width: mBox.size, height: mBox.size });
+  // Keep desktop captions below even the lowest field handle, inside the existing frame.
+  const footerY = H + handle / 2;
+  const footer = { x: whole.x, y: footerY, width: whole.width, height: whole.y + whole.height - footerY };
+  // Keep the target caption above the lateral arms caption even when
+  // the field splits the available space down the middle.
+  const targetHeight = settings.projection === "lateral-left" ? Math.min(targetBox.y, H / 4) : targetBox.y;
+  const topBand = crosshair.y < -12 ? { x: whole.x, y: -51, width: whole.width, height: 23 } : undefined;
+  // At the bottom edge keep the axis name and the detector name in
+  // separate slots so that dodging the ray cannot push them together.
+  const split = figure.axis ? mid : W / 3;
+  const nearBottom = crosshair.y + crosshair.height > footerY;
+  const axisBand = nearBottom ? { ...footer, width: split - footer.x } : footer;
+  const detectorBand = nearBottom ? { ...footer, x: split, width: whole.x + whole.width - split } : footer;
   return (
     <>
     {frameRows && <PhoneFrameLabels detectorWidth={W} minPx={CHIP_PX}>
@@ -253,6 +289,12 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
       <rect x={-6} y={-6} width={W + 12} height={H + 12} rx={6} fill={SCENE.bezel} />
       <rect x={0} y={0} width={W} height={H} fill={SCENE.detectorFill} stroke={SCENE.detectorEdge} strokeWidth={2} />
 
+      <DetectorLabelContext.Provider value={{
+        captionLayer, obstacles,
+        field: { x: fx, y: fy, width: fw, height: fh },
+        viewport: viewBox,
+        captionBand: phone && !fit ? { ...footer, y: H, height: whole.y + whole.height - H } : undefined,
+      }}>
       {/* Patient. Anatomy is drawn in detector space; it is never mirrored by RTL. The drawing has a text alternative (scene.alt*). */}
       <g role="img" aria-label={figure.alt(ts as unknown as (key: string, values?: Record<string, string>) => string, settings)}>
         <Drawing radCase={radCase} settings={settings} showGuides={showGuides} W={W} H={H} />
@@ -283,10 +325,10 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
           <UnderStroked stroke={SCENE.good} width={2.5} dash="4 4">
             {(p) => (
               <rect
-                x={tgtView.x - (tgt.idealTolerance.x * W) / 2}
-                y={tgtView.y - (tgt.idealTolerance.y * H) / 2}
-                width={tgt.idealTolerance.x * W}
-                height={tgt.idealTolerance.y * H}
+                x={targetBox.x}
+                y={targetBox.y}
+                width={targetBox.width}
+                height={targetBox.height}
                 rx={8}
                 {...p}
                 fill={p.fill ?? SCENE.good}
@@ -309,7 +351,7 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
 
       {/* outside the collimated field the detector receives no beam */}
       <path fillRule="evenodd" fill="#000" opacity={0.5} d={`M0 0H${W}V${H}H0Z M${fx} ${fy}h${fw}v${fh}h${-fw}Z`} style={{ pointerEvents: "none" }} />
-      <g style={{ pointerEvents: "none" }}>
+      <g ref={setCaptionLayer} style={{ pointerEvents: "none" }}>
         <UnderStroked stroke={SCENE.beam} width={3} dash="14 8">
           {(p) => <rect x={fx} y={fy} width={fw} height={fh} {...p} fill="none" />}
         </UnderStroked>
@@ -319,8 +361,8 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
           inside the detector frame: the target-region label just above its region, the midline label on the line near the bottom. */}
       {showGuides && !figure.marginGuideLabels && !frameRows && (
         <g aria-hidden style={{ pointerEvents: "none" }}>
-          <SceneLabel x={tgtView.x} y={Math.max(24, tgtView.y - (tgt.acceptableTolerance.y * H) / 2 - 10)} size={LABEL_SIZE.detector + 4} anchor="middle" fill={SCENE.good}>{t("targetZone")}</SceneLabel>
-          <SceneLabel x={mid} y={H - 24} size={LABEL_SIZE.detector + 4} anchor="middle" fill={SCENE.guide}>{tAny(labels.midlineKey)}</SceneLabel>
+          <SceneLabel avoidControls bounds={{ x: 0, y: 0, width: W, height: targetHeight }} x={tgtView.x} y={Math.max(24, tgtView.y - (tgt.acceptableTolerance.y * H) / 2 - 10)} size={LABEL_SIZE.detector + 4} anchor="middle" fill={SCENE.good}>{t("targetZone")}</SceneLabel>
+          <SceneLabel avoidControls bounds={{ x: 0, y: H - 105, width: W, height: 105 }} x={mid} y={H - 24} size={LABEL_SIZE.detector + 4} anchor="middle" fill={SCENE.guide}>{tAny(labels.midlineKey)}</SceneLabel>
         </g>
       )}
 
@@ -329,8 +371,10 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
         <SceneArrow x1={-20} y1={-48} x2={-20} y2={-80} />
         <SceneLabel x={-6} y={-58} size={LABEL_SIZE.detector}>{labels.axis ? tAny(labels.axis.top) : ts("head")}</SceneLabel>
         <SceneArrow x1={32} y1={H + 4} x2={32} y2={H + 30} />
-        <SceneLabel bounds={phone ? undefined : whole} x={44} y={H + (figure.marginGuideLabels ? 29 : 23)} size={LABEL_SIZE.detector}>{labels.axis ? tAny(labels.axis.bottom) : ts("feet")}</SceneLabel>
-        <Orientation W={W} showGuides={showGuides} projection={settings.projection} />
+        <SceneLabel bounds={axisBand} avoidControls fitSlot x={44} y={H + (figure.marginGuideLabels ? 29 : 23)} size={LABEL_SIZE.detector}>{labels.axis ? tAny(labels.axis.bottom) : ts("feet")}</SceneLabel>
+        <OrientationBand.Provider value={topBand}>
+          <Orientation W={W} showGuides={showGuides} projection={settings.projection} />
+        </OrientationBand.Provider>
       </g>}
 
       {edges.map(({ edge, x, y }) => (
@@ -357,7 +401,8 @@ export function DetectorWorkspace({ radCase, settings, onChange, disabled, showG
         </g>
       </g>
 
-      {!frameRows && <SceneLabel bounds={phone ? undefined : whole} x={figure.axis ? W + 18 : mid} y={H + (figure.marginGuideLabels ? 24 : 23)} size={figure.axis ? LABEL_SIZE.view : LABEL_SIZE.detector + 2} anchor={figure.axis ? "end" : "middle"}>{ts("detector")}</SceneLabel>}
+      {!frameRows && <SceneLabel bounds={detectorBand} avoidControls fitSlot x={figure.axis ? W + 18 : mid} y={H + (figure.marginGuideLabels ? 24 : 23)} size={figure.axis ? LABEL_SIZE.view : LABEL_SIZE.detector + 2} anchor={figure.axis ? "end" : "middle"}>{ts("detector")}</SceneLabel>}
+      </DetectorLabelContext.Provider>
     </svg>
     {frameRows && <PhoneFrameLabels detectorWidth={W} minPx={CHIP_PX}>
       <SceneLabel x={44} y={H + (figure.marginGuideLabels ? 29 : 23)} size={LABEL_SIZE.detector}>{`${labels.axis ? tAny(labels.axis.bottom) : ts("feet")} ↓`}</SceneLabel>

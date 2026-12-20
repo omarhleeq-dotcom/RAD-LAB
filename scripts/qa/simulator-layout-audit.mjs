@@ -323,6 +323,17 @@ for (const exam of EXAMS) for (const loc of ["en", "ar"]) {
         const box = await tab.boundingBox();
         ok(`${tag} tab ${i} 44px`, box.height >= 44, String(box.height));
         await tab.click();
+        const escaped = await tabs.evaluateAll(buttons => buttons.flatMap((button, index) => {
+          const box = button.getBoundingClientRect();
+          const parts = [...button.children].filter(el => !el.classList.contains("sr-only"));
+          const contained = parts.length === 3 && parts.every(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.left >= Math.max(0, box.left) && r.right <= Math.min(innerWidth, box.right)
+              && r.top >= box.top && r.bottom <= box.bottom && el.scrollWidth <= el.clientWidth + 1;
+          });
+          return contained ? [] : [index + 1];
+        }));
+        ok(`${tag} step ${i}: numbers, labels and state indicators inside each tab`, !escaped.length, escaped.join(","));
         ok(`${tag} tab ${i} selected`, (await tab.getAttribute("aria-selected")) === "true");
         const wantDetector = WORKSPACE_TABS[i] === "centring" || (WORKSPACE_TABS[i] !== "technique" && !chestFamily);
         ok(`${tag} tab ${i} view follows the step (${wantDetector ? "detector" : "second view"})`, (await detectorShown()) === wantDetector);

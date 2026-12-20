@@ -116,6 +116,16 @@ input[type="range"] {
 @font-face { font-family: "RAD Arabic"; src: url("/fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "RAD Inter"; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
+/* Measure diagram captions with the same bundled typefaces across devices. The
+   detector's separate phone strips have their own width and minimum-size rules. */
+section[aria-labelledby="pos-heading"] svg:is([role="group"], [role="img"]) text,
+[data-phone-app] [role="tabpanel"] svg[role="img"] text,
+[data-phone-app] [role="tablist"],
+[data-phone-app] .phone-step-label {
+  font-family: "RAD Inter", "RAD Arabic", var(--font-sans);
+}
+
+
 .site-chrome, .platform-page {
   --color-ink: #15283b;
   --color-paper: #f5f8fa;

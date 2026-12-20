@@ -1,5 +1,7 @@
+import { useContext } from "react";
 import { useTranslations } from "next-intl";
-import { SceneLabel } from "./SceneParts";
+import { DetectorLabelContext, SceneLabel } from "./SceneParts";
+import { pairedCaptionSlots } from "./label-placement";
 import { LABEL_SIZE, SCENE } from "./scene-style";
 import { OutlineLayers, r } from "./outline-layers";
 import { WRIST_IMAGE, wristOutlineDrawing } from "./wrist-outline-drawing";
@@ -24,6 +26,11 @@ export function WristDrawing({ radCase, settings, showGuides, W, H }: FigureProp
   const U = 10; // SVG units per detector cm (`detector-figures.tsx` U)
   const k = im.cmPerPx * U; // SVG units per image pixel
   const toSvg = ([px, py]: [number, number]) => `${r(a.xCm * U + px * k)},${r(a.yCm * U + py * k)}`;
+  // Keep the bone captions on opposite sides of the axis. When zoomed out,
+  // the free lower band has room for readable text without covering a bone.
+  const layout = useContext(DetectorLabelContext);
+  const band = layout?.captionBand;
+  const { left, right } = pairedCaptionSlots(W, H, layout?.viewport, band, layout?.field);
   const X = (u: number) => (a.xCm + u * a.widthCm) * U;
   return (
     <>
@@ -38,8 +45,8 @@ export function WristDrawing({ radCase, settings, showGuides, W, H }: FigureProp
       </g>
       {kind === "pa" && showGuides && (
         <g aria-hidden style={{ pointerEvents: "none" }}>
-          <SceneLabel x={X(0.06)} y={H - 92} size={LABEL_SIZE.detector - 5} fill={SCENE.guide}>{ts("ulna")}</SceneLabel>
-          <SceneLabel x={X(0.95)} y={H - 64} size={LABEL_SIZE.detector - 5} anchor="end" fill={SCENE.guide}>{ts("radius")}</SceneLabel>
+          <SceneLabel bounds={left} minPx={12} fitSlot aboveShade avoidControls x={X(0.06)} y={H - 92} size={LABEL_SIZE.detector - 5} fill={SCENE.guide}>{ts("ulna")}</SceneLabel>
+          <SceneLabel bounds={right} minPx={12} fitSlot aboveShade avoidControls x={X(0.95)} y={H - 64} size={LABEL_SIZE.detector - 5} anchor="end" fill={SCENE.guide}>{ts("radius")}</SceneLabel>
         </g>
       )}
     </>

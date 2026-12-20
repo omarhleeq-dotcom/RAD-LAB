@@ -7,7 +7,7 @@
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { driver, startPractice } from "./workspace.mjs";
-import { pageChecks } from "./page-checks.mjs";
+import { pageChecks, readResultScore } from "./page-checks.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const EXAM = process.argv[2] ?? "wrist-pa";
@@ -66,7 +66,7 @@ for (const loc of ["en", "ar"]) for (const [dev, opts] of Object.entries(DEVICES
     ok(`${tag} ${name}: no breathing group, no chin / shoulder cues`, (await page.getByText(m.patient.breathingLegend).count()) === 0 && (await page.getByText(m.positioning.chinLegend).count()) === 0);
     await click(page.getByRole("button", { name: m.console.expose, exact: true }));
     await page.waitForSelector('[data-testid="radiograph"][data-status="ready"]', { timeout: 20000 });
-    const score = Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] div').first().innerText()).trim());
+    const score = await readResultScore(page);
     const critical = await page.locator("[data-critical]").evaluateAll((n) => n.map((x) => x.getAttribute("data-critical")));
     const alt = await page.locator('[data-testid="radiograph"] canvas').getAttribute("aria-label");
     ok(`${tag} ${name}: alt text is the wrist one`, alt.startsWith(m.radiograph[C.projection].alt), alt);

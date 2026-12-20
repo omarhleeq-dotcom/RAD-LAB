@@ -157,12 +157,12 @@ export function LowerLimbSideView({ radCase, settings, showGuides }: Props) {
           <UnderStroked stroke={SCENE.good} width={2.5}>
             {(p) => <path d={`M ${targetX - 7} ${S + 16} L ${targetX} ${S + 8} L ${targetX + 7} ${S + 16}`} {...p} fill="none" />}
           </UnderStroked>
-          <SceneLabel x={slabA} y={S + 66} size={LABEL_SIZE.view - 2} fill={SCENE.good}>{tp("target")}</SceneLabel>
+          <SceneLabel bounds={{ x: 0, y: S + 52, width: 450, height: 26 }} fitSlot x={slabA} y={S + 66} size={LABEL_SIZE.view - 2} fill={SCENE.good}>{tp("target")}</SceneLabel>
         </g>
       )}
-      <SceneLabel x={14} y={S + 46} size={LABEL_SIZE.view}>{ts("head")}</SceneLabel>
-      <SceneLabel x={430} y={S + 46} size={LABEL_SIZE.view} anchor="end">{ts("feet")}</SceneLabel>
-      <SceneLabel x={(slabA + slabB) / 2} y={S + 46} size={LABEL_SIZE.view} anchor="middle">{ts("detector")}</SceneLabel>
+      <SceneLabel bounds={{ x: 0, y: S + 23, width: 450, height: 29 }} fitSlot x={14} y={S + 46} size={LABEL_SIZE.view}>{ts("head")}</SceneLabel>
+      <SceneLabel bounds={{ x: 0, y: S + 23, width: 450, height: 29 }} fitSlot x={430} y={S + 46} size={LABEL_SIZE.view} anchor="end">{ts("feet")}</SceneLabel>
+      <SceneLabel bounds={{ x: 0, y: S + 23, width: 450, height: 29 }} fitSlot x={(slabA + slabB) / 2} y={S + 46} size={LABEL_SIZE.view} anchor="middle">{ts("detector")}</SceneLabel>
       <EndView part={part} kind={kind} rotationDeg={settings.rotationDeg} label={tp} footWidth={footProp?.forefootWidth} />
     </svg>
   );

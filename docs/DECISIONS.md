@@ -18,7 +18,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Marker rules](#marker-policy)
 - [Rotation and image honesty](#rotation-honesty)
 - [Radiograph four-session plan: D-R1–D-R3](#radiograph-plan-owner-2026-11-03); [D-R2 amended](#radiograph-dr2-amended-owner-2026-11-03); [SID geometry explainer](#radiograph-geometry-diagram-owner-2026-11-04); [foot edges and QA tools](#radiograph-foot-edges-owner-2026-11-04); [denseZones for three assets](#radiograph-densezones-owner-2026-11-04); [result references collapsed](#result-references-owner-2026-11-04); [phone simulator RAD-103](#rad101-phone-ui-owner-2026-11-04)
-- [Scene constraints](#scene-rules) · [Practice label audit](#label-audit-owner-2026-12-19)
+- [Scene constraints](#scene-rules) · [Practice label audit](#label-audit-owner-2026-12-19) · [Label repairs and audit score reader](#label-repairs-owner-2026-12-19)
 - [Workflow standards](#workflow-standard), [D1–D4](#workflow-owner-2026-11-01), [K/M/L and budgets](#workflow-hardening-owner-2026-11-01), [PR automation](#pr-automation-owner-2026-10-29)
 - [Pilot policy](#pilot-policy), [credential revocation](#rad086-supavisor-finding-owner-2026-11-01), [next-change triggers](#db-followups-owner-2026-11-01), [launch records D1–D13](#launch-records-owner-2026-11-03), [Practice-only launch and W decisions](#launch-practice-only-owner-2026-11-03), [W4 verifier B](#rad085-w4-verifier-owner-2026-11-03), [Assess enablement window](#assess-window-owner-2026-11-03) ([review](#assess-window-review-owner-2026-11-03)), [owner surveys UX](#owner-surveys-ux-owner-2026-11-04), [owner in-app stop](#owner-inapp-stop-owner-2026-11-04), [image push route](#assess-push-owner-2026-11-04), [Brevo sign-up digest](#brevo-signup-notify-owner-2026-11-04), [window 11-05 amendments](#assess-window-2026-11-05-owner), [self-service OD1–OD9](#assess-self-service-owner-2026-11-05), [review-ready proposal](#rad085-review-ready-proposal-2026-11-05), [self-service delivery P0–P6](#assess-self-service-delivery-owner-2026-11-05), [self-service deviations](#assess-self-service-deviations-2026-11-05), [owner review of #241](#assess-self-service-review-owner-2026-11-05)
 
@@ -1897,3 +1897,12 @@ Boundaries: **0 UI/drawing/visual changes**, **0 SQL**, **`PILOT_SCHEMA_VERIFIED
 تقتصر التغييرات على أداة قياس التداخل وملفّي حالات الصدر PA والجانبي والتوثيق. تُعرض النتائج وخطة الإصلاح مرتبة على المالك قبل التنفيذ.
 تبقى قواعد [المشهد](#scene-rules) و[الهاتف](#rad101-phone-ui-owner-2026-11-04) والعتبات والبصمات سارية. لا إذن بتغيير المنتج أو تقديم التلميع العام أو استئناف Assess.
 [تقرير التدقيق](archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md)
+
+<a id="label-repairs-owner-2026-12-19"></a>
+### إصلاحات تسميات التدريب وقراءة الدرجة (RAD-118)، 2026-12-19 UTC
+طلب المالك إتمام حلول [تقرير الدفعة A](archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md) في جلسة واحدة بدءًا بتشخيص B0، بعد عرض النتائج والخطة.
+ينحصر العمل في تدقيق الدرجة والبيئة وعرض خطوات الهاتف ومواضع تسميات الرسومات القائمة. لا تغيير لنموذج المريض أو التقييم أو البصمات أو عتبات المقارنة.
+اعتمد المالك صراحةً استثناءً واحدًا من [S-STD-1 §5](archive/decisions/DECISIONS-until-2026-10-16.md#decision-s-std-1) لاختبار إعادة التوسيع في `scripts/code-health/gates.test.mjs`.
+يقتصر الاستثناء على استبدال سطر قراءة الدرجة وتفسيره في المقارنة التاريخية. تبقى بقية البايتات وترتيب الفحوص والأحكام كما هي، ويُختبر قارئ الدرجة بمدخلات صحيحة ومرفوضة.
+يبقى [D5](#rad101-phone-ui-owner-2026-11-04) محصورًا في قراره السابق. لا إذن عام بتغيير التوقعات أو تقديم التلميع العام أو استئناف Assess.
+[التحقق والحدود](archive/reports/2026-12/RAD-118_LABEL_REPAIRS_2026-12-19.md)

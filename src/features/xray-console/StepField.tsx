@@ -163,9 +163,9 @@ export function StepField({ label, hint, unit, value, spec, onChange, disabled, 
   if (compact) {
     return (
       <div className="space-y-0.5" role="group" aria-labelledby={`${id}-label`}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-1">
           <div className="min-w-0">
-            <span id={`${id}-label`} className="block text-sm font-semibold text-white">
+            <span id={`${id}-label`} className="phone-step-label block text-[13px] leading-4 font-semibold text-white">
               {label}
             </span>
             {hint && <span className="block truncate text-xs text-console-text/70">{hint}</span>}

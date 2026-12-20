@@ -176,8 +176,8 @@ export function ApSupineView({ radCase, settings, showGuides }: Props) {
       <SceneLabel x={L.head.x} y={L.head.y - 42} size={LABEL_SIZE.view} anchor="middle">{ts("head")}</SceneLabel>
       <SceneLabel x={ankle - 4} y={S + 32} size={LABEL_SIZE.view} anchor="middle">{ts("feet")}</SceneLabel>
       <SceneLabel x={L.detectorLabel.x} y={L.detectorLabel.y} size={LABEL_SIZE.view} anchor="middle">{ts("detector")}</SceneLabel>
-      <SceneLabel x={440} y={S + 74} size={LABEL_SIZE.view} anchor="end" fill={SCENE.beam}>{ts("tubeAngle", { angle })}</SceneLabel>
-      <SceneLabel x={440} y={S + 99} size={LABEL_SIZE.view - 2} anchor="end" fill={SCENE.beam}>{ts("tubeAngleRef")}</SceneLabel>
+      <SceneLabel bounds={{ x: 116, y: S + 49, width: 334, height: 30 }} fitSlot x={440} y={S + 74} size={LABEL_SIZE.view} anchor="end" fill={SCENE.beam}>{ts("tubeAngle", { angle })}</SceneLabel>
+      <SceneLabel bounds={{ x: 0, y: S + 79, width: 450, height: 27 }} fitSlot x={440} y={S + 99} size={LABEL_SIZE.view - 2} anchor="end" fill={SCENE.beam}>{ts("tubeAngleRef")}</SceneLabel>
     </svg>
   );
 }

@@ -47,7 +47,7 @@ function StepMark({ state, label }: { state: "done" | "note" | "todo"; label: st
       <span
         aria-hidden
         className={clsx(
-          "grid size-3.5 shrink-0 place-items-center rounded-full text-[10px] leading-none",
+          "col-start-2 row-start-1 grid size-3.5 justify-self-start place-items-center rounded-full text-[10px] leading-none",
           state === "done" && "bg-ok text-paper",
           state === "note" && "bg-warn",
           state === "todo" && "border-2 border-line",
@@ -217,12 +217,12 @@ export function PhoneWorkspace({ radCase, settings, mode, onChange, onExpose, lo
                   onClick={() => select(id)}
                   onKeyDown={(e) => onTabKey(e, id)}
                   className={clsx(
-                    "relative flex min-h-11 items-center justify-center gap-1 border-b-2 px-1 text-sm leading-tight font-semibold",
+                    "relative grid min-h-11 min-w-0 grid-cols-2 content-center items-center gap-x-1 gap-y-0.5 border-b-2 px-1 py-1 text-[13px] leading-tight font-semibold",
                     tab === id ? "border-brand text-brand-strong" : "border-transparent text-muted hover:text-ink",
                   )}
                 >
-                  <span aria-hidden className="shrink-0 tabular-nums">{n + 1}</span>
-                  {t(`tabs.${id}`)}
+                  <span aria-hidden className="col-start-1 row-start-1 justify-self-end tabular-nums">{n + 1}</span>
+                  <span className="col-span-2 row-start-2 min-w-0 [overflow-wrap:anywhere]">{t(`tabs.${id}`)}</span>
                   <StepMark state={stepState(id, attention, visited)} label={STEP_TEXT[stepState(id, attention, visited)]} />
                 </button>
               ))}

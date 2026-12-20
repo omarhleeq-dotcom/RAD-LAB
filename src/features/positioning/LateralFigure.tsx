@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ChinPositionId } from "@/domain/simulation";
-import { SceneLabel } from "./SceneParts";
+import { DetectorLabelContext, SceneLabel } from "./SceneParts";
 import { BODY, LABEL_SIZE, SCENE, STROKE } from "./scene-style";
 import { chinOverlapsApices } from "./visual-model";
 
@@ -88,8 +88,17 @@ export function GuideStroke({ stroke, width, dash, children }: { stroke: string;
  */
 export function LateralFigure({ W, H, region, rotationDeg, chin, armsRaised, showGuides }: Props) {
   const t = useTranslations("scene");
-  void W;
   const { x, y, w, h } = region;
+  // A ray drag may crop away either end of the original caption area.
+  // Keep the upper and lower captions in order inside the visible plate.
+  const view = useContext(DetectorLabelContext)?.viewport ?? { x: 0, y: 0, width: W, height: H };
+  const left = Math.max(0, view.x);
+  const width = Math.min(W, view.x + view.width) - left;
+  const top = Math.max(0, view.y);
+  const bottom = Math.min(H, view.y + view.height);
+  const span = Math.min(h * 0.55, bottom - top);
+  const start = Math.max(top, Math.min(y + h * 0.3, bottom - span));
+  const split = start + span * (0.28 / 0.55);
   const right = x + w;
   const sep = rotationDeg * SEPARATION_PER_DEG;
   // Chest wall around the EXISTING fitted lung box: thorax depth from BODY, the extra soft tissue mostly posterior (back muscles).
@@ -202,11 +211,11 @@ export function LateralFigure({ W, H, region, rotationDeg, chin, armsRaised, sho
           </GuideStroke>
         </g>
       )}
-      <SceneLabel x={x + w * 0.29} y={y + h * 0.66} size={LABEL_SIZE.detector + 2} anchor="middle">
+      <SceneLabel bounds={{ x: left, y: split, width, height: start + span - split }} fitSlot aboveShade avoidControls x={x + w * 0.29} y={y + h * 0.66} size={LABEL_SIZE.detector + 2} anchor="middle">
         {t("heart")}
       </SceneLabel>
       {!armsRaised && showGuides && (
-        <SceneLabel x={x + w * 0.36} y={y + h * 0.47} size={LABEL_SIZE.detector + 2} anchor="middle" fill={SCENE.guide}>
+        <SceneLabel bounds={{ x: left, y: start, width, height: split - start }} wrap={width < 200} fitSlot aboveShade avoidControls x={x + w * 0.36} y={y + h * 0.47} size={LABEL_SIZE.detector + 2} anchor="middle" fill={SCENE.guide}>
           {t("armsOverLungs")}
         </SceneLabel>
       )}
