@@ -6,8 +6,7 @@
 // and screenshots in OUT (default /tmp/rad-lab-qa-${EXAM}). Exit code 1 on any failure.
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
-import { driver, startPractice } from "./workspace.mjs";
-import { checkPracticeSetup, pageChecks } from "./page-checks.mjs";
+import { checkPracticeSetup, lowerLimbAttempt, pageChecks } from "./page-checks.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const EXAM = process.argv[2] ?? "ankle-ap";
@@ -38,37 +37,7 @@ for (const loc of ["en", "ar"]) for (const [dev, opts] of Object.entries(DEVICES
   // Drive the UI like a learner (same helpers as run-matrix.mjs). Texts come from the messages / exam data.
   const m = msgs;
   const forCase = (x) => x.replace(/^\{sex, select, female \{.*?\} other \{(.*)\}\}$/s, "$1"); // the ankle case patient is male
-  const dr = driver(page, msgs, { touch: opts.hasTouch }); // opens the phone tab / panel that holds a control before using it
-  const setRange = dr.slider;
-  const radio = (text) => page.locator("label", { hasText: text }).filter({ has: page.locator('input[type="radio"]') }).first();
-  const click = dr.click;
-
-  async function attempt(name, u) {
-    await page.goto(`${BASE}/${loc}/xray/${EXAM}/practice`, { waitUntil: "networkidle" });
-    await startPractice(page, msgs);
-    await click(radio(m.console.projections[C.projection]));
-    await setRange(m[C.ns][C.rotKey], u.rotation);
-    await setRange(m.console.tubeAngulation, u.tube ?? C.tube);
-    await click(page.locator('label:has(input[name="side-marker"])').nth(u.marker === "L" ? 1 : u.marker === "R" ? 2 : 0));
-    await setRange(m.positioning.centerX, C.cx);
-    await setRange(m.positioning.centerY, C.cy);
-    await setRange(m.positioning.collWidth, C.w);
-    await setRange(m.positioning.collHeight, C.h);
-    await setRange(m.console.sid, 105);
-    await setRange(m.console.kvp, C.kvp);
-    await setRange(m.console.mas, 7); // station index 7 = 2.5 mAs
-    await click(radio(forCase(m.patient.motionOptions["remain-still"])));
-    ok(`${tag} ${name}: nothing of the result is shown before Expose`, (await page.locator('[data-testid="radiograph"]').count()) === 0);
-    ok(`${tag} ${name}: no breathing group, no chin / shoulder cues`, (await page.getByText(m.patient.breathingLegend).count()) === 0 && (await page.getByText(m.positioning.chinLegend).count()) === 0);
-    await click(page.getByRole("button", { name: m.console.expose, exact: true }));
-    await page.waitForSelector('[data-testid="radiograph"][data-status="ready"]', { timeout: 20000 });
-    const score = Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] div').first().innerText()).trim());
-    const critical = await page.locator("[data-critical]").evaluateAll((n) => n.map((x) => x.getAttribute("data-critical")));
-    const alt = await page.locator('[data-testid="radiograph"] canvas').getAttribute("aria-label");
-    ok(`${tag} ${name}: alt text is the exam one`, alt.startsWith(m.radiograph[C.projection].alt), alt);
-    await page.screenshot({ path: `${OUT}/${tag.replace("/", "-")}-${name}.png`, fullPage: true });
-    return { score, critical };
-  }
+  const attempt = lowerLimbAttempt(page, { base: BASE, exam: EXAM, config: C, out: OUT, loc, tag, msgs: m, opts, ok, forCase });
 
   const good = await attempt("correct", { rotation: C.rot, marker: "L" });
   ok(`${tag} correct attempt scores 100`, good.score === 100, String(good.score));

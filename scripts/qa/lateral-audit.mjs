@@ -4,6 +4,7 @@
 // EN/AR x desktop 1440 / mobile 390: the exam hub, the set-up screen (axe), a fully correct attempt driven through the REAL UI
 // (score 100 expected), a deliberately wrong attempt (critical findings expected), the result (axe), no horizontal overflow,
 // and screenshots in OUT (default /tmp/rad-lab-qa-lateral). Exit code 1 on any failure.
+import { readResultScore } from "./page-checks.mjs";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { driver, startPractice } from "./workspace.mjs";
@@ -69,7 +70,7 @@ for (const loc of ["en", "ar"]) for (const [dev, opts] of Object.entries(DEVICES
     ok(`${tag} ${name}: nothing of the result is shown before Expose`, (await page.locator('[data-testid="radiograph"]').count()) === 0);
     await click(page.getByRole("button", { name: m.console.expose, exact: true }));
     await page.waitForSelector('[data-testid="radiograph"][data-status="ready"]', { timeout: 20000 });
-    const score = Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] div').first().innerText()).trim());
+    const score = await readResultScore(page);
     const critical = await page.locator("[data-critical]").evaluateAll((n) => n.map((x) => x.getAttribute("data-critical")));
     const alt = await page.locator('[data-testid="radiograph"] canvas').getAttribute("aria-label");
     ok(`${tag} ${name}: alt text is the lateral one`, alt.startsWith(m.radiograph.lateral.alt), alt);

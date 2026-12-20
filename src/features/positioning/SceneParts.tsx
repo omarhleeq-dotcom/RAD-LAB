@@ -1,7 +1,10 @@
 "use client";
 
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { ChinPositionId } from "@/domain/simulation";
+import type { Box } from "@/features/simulation/coords";
+import { placePill, touches } from "./label-placement";
 import { SCENE, STROKE, UNDER } from "./scene-style";
 import { PhoneFrameLabelContext, frameLabelKey } from "./PhoneFrameLabels";
 
@@ -12,16 +15,30 @@ interface LabelProps {
   anchor?: "start" | "middle" | "end";
   fill?: string;
   children: string;
-  /** Desktop frame labels only: minimally translate a measured pill inside the unchanged SVG bounds. */
+  /** Optional drawing-space slot for the measured pill. */
   bounds?: Box;
+  /** Fit a reserved slot, e.g. between a field handle and the edge of the drawing. */
+  fitSlot?: boolean;
+  /** Preferred on-screen minimum for magnified or whole-detector bone captions. */
+  minPx?: number;
+  avoidControls?: boolean;
+  aboveShade?: boolean;
+  /** Wrap a long, centred caption in a narrow detector crop. */
+  wrap?: boolean;
 }
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+// Orientation components are shared by all families, including the phone
+// strips. Only the desktop row needs a tighter slot near the top edge.
+export const OrientationBand = createContext<Box | undefined>(undefined);
+
+export const DetectorLabelContext = createContext<{
+  captionLayer: SVGGElement | null;
+  obstacles: readonly Box[];
+  field: Box;
+  viewport: Box;
+  /** Space below the plate is available when the phone shows the entire detector. */
+  captionBand?: Box;
+} | null>(null);
 
 /**
  * A scene label: fixed-direction (the SVG is `direction: ltr`) on a semi-opaque dark pill measured from the rendered text, so it
@@ -29,53 +46,101 @@ interface Box {
  * render) the text is drawn without the pill. Decorative to assistive tech: the drawing's text alternative carries the meaning
  * (callers wrap labels in an `aria-hidden` group where the label is not itself the accessible name).
  */
-export function SceneLabel({ x, y, size, anchor = "start", fill = SCENE.label, children, bounds }: LabelProps) {
+export function SceneLabel({ x, y, size, anchor = "start", fill = SCENE.label, children, bounds, fitSlot, minPx, avoidControls, wrap, aboveShade }: LabelProps) {
+  const detector = useContext(DetectorLabelContext);
+  const layer = aboveShade ? detector?.captionLayer : null;
+  const band = useContext(OrientationBand);
+  bounds ??= band;
   const rows = useContext(PhoneFrameLabelContext);
   const key = frameLabelKey(x, y, size, children);
   const position = rows?.positions[key];
+  const words = wrap ? children.split(" ") : [];
+  const split = Math.ceil(words.length / 2);
   const labelX = rows ? position?.x ?? 0 : x;
   const labelY = rows ? position?.y ?? 0 : y;
   const labelAnchor = rows ? "start" : anchor;
   const ref = useRef<SVGTextElement>(null);
-  const [box, setBox] = useState<Box | null>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [layout, setLayout] = useState<{ box: Box; dx: number; dy: number; font: number } | null>(null);
   const boundsX = bounds?.x, boundsY = bounds?.y, boundsWidth = bounds?.width, boundsHeight = bounds?.height;
+  const avoid = avoidControls ? detector?.obstacles : undefined;
   useLayoutEffect(() => {
     let active = true;
+    const text = ref.current;
+    if (!text) return;
     const measure = () => {
       if (!active) return;
-      const text = ref.current;
-      if (!text) return;
-      // Measure at the authored position, then restore it immediately. This avoids a feedback loop from rounded SVG bounds.
-      const oldX = text.getAttribute("x"), oldY = text.getAttribute("y");
-      if (boundsX !== undefined) { text.setAttribute("x", String(labelX)); text.setAttribute("y", String(labelY)); }
-      const b = text.getBBox();
-      if (oldX !== null) text.setAttribute("x", oldX);
-      if (oldY !== null) text.setAttribute("y", oldY);
-      if (b.width > 0) {
-        let dx = 0, dy = 0;
-        if (boundsX !== undefined && boundsY !== undefined && boundsWidth !== undefined && boundsHeight !== undefined) {
-          // Pill padding is 5/1; one extra drawing unit keeps font rounding inside the unchanged frame.
-          dx = Math.max(boundsX + 6 - b.x, Math.min(0, boundsX + boundsWidth - 6 - b.x - b.width));
-          dy = Math.max(boundsY + 2 - b.y, Math.min(0, boundsY + boundsHeight - 2 - b.y - b.height));
+      const region = boundsX !== undefined && boundsY !== undefined && boundsWidth !== undefined && boundsHeight !== undefined
+        ? { x: boundsX, y: boundsY, width: boundsWidth, height: boundsHeight } : undefined;
+      // Always measure at the authored position. Keep the measured shift out of the next measurement.
+      const originalX = text.getAttribute("x")!, originalY = text.getAttribute("y")!, originalSize = text.getAttribute("font-size")!;
+      let font = size;
+      if (region) {
+        text.setAttribute("x", String(labelX));
+        text.setAttribute("y", String(labelY));
+        if (minPx) {
+          const scale = text.getScreenCTM?.()?.a;
+          if (scale && scale > 0) font = Math.max(size, minPx / scale);
         }
-        const next = { x: b.x + dx, y: b.y + dy, width: b.width, height: b.height };
-        setBox(o => o && o.x === next.x && o.y === next.y && o.width === next.width && o.height === next.height ? o : next);
-        setOffset(o => o.x === dx && o.y === dy ? o : { x: dx, y: dy });
+        text.setAttribute("font-size", String(font));
       }
+      let b = text.getBBox();
+      if (region && (fitSlot || band) && b.width && b.height) {
+        // Allow for pill padding (5/1) and a further one-unit inset on each side.
+        const ratio = Math.min((region.width - 12) / b.width, (region.height - 4) / b.height);
+        if (ratio > 0 && ratio < 1) {
+          font *= ratio;
+          text.setAttribute("font-size", String(font));
+          b = text.getBBox();
+        }
+      }
+      const place = () => {
+        const pill = { x: b.x - 5, y: b.y - 1, width: b.width + 10, height: b.height + 2 };
+        return region ? placePill(pill, region, avoid) : pill;
+      };
+      let box = place();
+      // At a corner the field edge may divide the entire slot in two.
+      // Only retry when translation alone cannot clear the obstruction.
+      if (avoid && region && b.width) {
+        const initial = font;
+        for (const factor of [0.85, 0.7, 0.55]) {
+          if (!avoid.some(obstacle => touches(box, obstacle))) break;
+          if (minPx && initial * factor * (text.getScreenCTM()?.a ?? 0) < minPx) break;
+          font = initial * factor;
+          text.setAttribute("font-size", String(font));
+          b = text.getBBox();
+          box = place();
+        }
+      }
+      if (region) {
+        text.setAttribute("x", originalX);
+        text.setAttribute("y", originalY);
+        text.setAttribute("font-size", originalSize);
+      }
+      if (!b.width) return;
+      const dx = box.x - (b.x - 5), dy = box.y - (b.y - 1);
+      setLayout(old => old && old.dx === dx && old.dy === dy && old.font === font && old.box.x === box.x &&
+        old.box.y === box.y && old.box.width === box.width && old.box.height === box.height ? old : { box, dx, dy, font });
     };
     measure();
     void document.fonts?.ready.then(measure);
-    return () => { active = false; };
-  }, [labelX, labelY, size, labelAnchor, children, boundsX, boundsY, boundsWidth, boundsHeight]);
-  return (
-    <g style={{ pointerEvents: "none" }}>
-      {box && <rect x={box.x - 5} y={box.y - 1} width={box.width + 10} height={box.height + 2} rx={5} fill={SCENE.underStroke} opacity={0.82} />}
-      <text ref={ref} data-phone-frame-label={rows ? key : undefined} x={labelX + offset.x} y={labelY + offset.y} fontSize={size} textAnchor={labelAnchor} fill={fill}>
-        {children}
+    const observer = minPx && text.ownerSVGElement && typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (observer && text.ownerSVGElement) observer.observe(text.ownerSVGElement);
+    return () => { active = false; observer?.disconnect(); };
+  }, [labelX, labelY, size, labelAnchor, children, boundsX, boundsY, boundsWidth, boundsHeight, fitSlot, minPx, avoid, band, wrap, layer]);
+  const box = layout?.box;
+  const caption = (
+    <g aria-hidden={layer ? true : undefined} style={{ pointerEvents: "none" }}>
+      {box && <rect x={box.x} y={box.y} width={box.width} height={box.height} rx={5} fill={SCENE.underStroke} opacity={0.82} />}
+      <text ref={ref} data-phone-frame-label={rows ? key : undefined} x={labelX + (wrap ? 0 : layout?.dx ?? 0)} y={labelY + (layout?.dy ?? 0)}
+        transform={wrap && layout ? `translate(${layout.dx} 0)` : undefined}
+        fontSize={layout?.font ?? size} textAnchor={labelAnchor} fill={fill}>
+        {wrap ? <><tspan x={labelX}>{words.slice(0, split).join(" ")} </tspan><tspan x={labelX} dy="1.15em">{words.slice(split).join(" ")}</tspan></> : children}
       </text>
     </g>
   );
+  // Keep the original drawing and its accessible alternative together.
+  // Paint the caption above the field shade but below the drag controls.
+  return layer ? createPortal(caption, layer) : caption;
 }
 
 interface ArrowProps {

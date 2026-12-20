@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { checkDuplication, checkKnip, checkPages, checkImages, cloneKey } from './check.mjs';
 import { layerViolations } from './layers.mjs';
-import { pageChecks } from '../qa/page-checks.mjs';
+import { pageChecks, readResultScore } from '../qa/page-checks.mjs';
 
 const json = p => JSON.parse(readFileSync(p, 'utf8'));
 const baseline = json('docs/CODE_HEALTH_BASELINE_2026-11-03.json');
@@ -167,12 +167,34 @@ test('production sizes CLI exits 1 for a seeded page payload and newly added ove
   assert.ok(errors.some(e => e.startsWith('new image public/new.png:')));
 }));
 
-test('QA audit scripts re-expand byte-identically to their originals; browser call trace and failure output are unchanged', async () => {
+test('the result total is a bounded number, never the translated verdict or an empty string', async () => {
+  function sample(text) {
+    return { locator(selector) {
+      assert.equal(selector, '[aria-labelledby="result-heading"] [role="status"] span[dir="ltr"]');
+      return { first: () => ({ innerText: async () => text }) };
+    } };
+  }
+  for (const [text, expected] of [['0 / 100', 0], [' 20.1 / 100 ', 20.1], ['100 / 100', 100]]) {
+    assert.equal(await readResultScore(sample(text)), expected);
+  }
+  for (const text of ['', 'NaN', '20.1', 'Passed\n100 / 100', 'ناجح 100 / 100', '25 / 50', '-1 / 100', '101 / 100', '1.2.3 / 100']) {
+    await assert.rejects(readResultScore(sample(text)), /Unexpected result score/);
+  }
+});
+
+test('QA scripts re-expand byte-for-byte except the score reader; axe, overflow and failures keep the original trace', async () => {
   const shared = readFileSync('scripts/qa/page-checks.mjs', 'utf8');
   const body = shared.slice(shared.indexOf('  const axe ='), shared.indexOf('\n  return { axe, noOverflow };'));
-  const setupBody = shared.slice(shared.indexOf('  await page.goto'), shared.lastIndexOf('\n}'))
+  const setupBody = shared.slice(shared.indexOf('  await page.goto', shared.indexOf('export async function checkPracticeSetup')), shared.lastIndexOf('\n}'))
     .replaceAll('${base}', '${BASE}').replaceAll('${locale}', '${loc}')
     .replaceAll('${exam}', '${EXAM}').replaceAll('${out}', '${OUT}');
+  const attemptBody = shared.slice(shared.indexOf('  const dr = driver(page, msgs,'), shared.indexOf('\n}', shared.indexOf('  return async function attempt(')))
+    .replace('  return async function attempt(', '  async function attempt(').replace(/;$/, '');
+  // Only these exact historical reads can be replaced. Everything else, including
+  // the correct side, thresholds, translated labels and call order, stays pinned.
+  const oldScore = `    const score = Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] div').first().innerText()).trim());`;
+  const previousLowerScore = `    // Current result panel (as run-matrix.mjs): the total is the LTR number beside the verdict heading ("92.9 / 100").
+    const score = Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] span[dir="ltr"]').first().innerText()).split("/")[0].trim());`;
   const priorReuseRef = '5fc5a9d4bf39ff1520b531396fa285de1a74294a';
   const currentBaseRef = '50b6e803a8c972d279a3bcc2807d181d1b22b389';
   const originals = [['hand', priorReuseRef], ['wrist', priorReuseRef], ['elbow', priorReuseRef],
@@ -181,10 +203,15 @@ test('QA audit scripts re-expand byte-identically to their originals; browser ca
     const path = `scripts/qa/${name}-audit.mjs`;
     const old = execFileSync('git', ['show', `${ref}:${path}`], { encoding: 'utf8' });
     const expanded = readFileSync(path, 'utf8')
-      .replace(/^import \{ (?:checkPracticeSetup, )?pageChecks \} from "\.\/page-checks\.mjs";\n/m, '')
+      .replace('import { checkPracticeSetup, lowerLimbAttempt, pageChecks } from "./page-checks.mjs";',
+        'import { driver, startPractice } from "./workspace.mjs";')
+      .replace('import { pageChecks, readResultScore } from "./page-checks.mjs";\n', '')
       .replace('  const { axe, noOverflow } = pageChecks(page, axeSrc, ok, tag);', body)
-      .replace('  await checkPracticeSetup(page, { base: BASE, locale: loc, exam: EXAM, out: OUT, tag, msgs, axe, noOverflow });', setupBody);
-    assert.equal(expanded, old, path);
+      .replace('  await checkPracticeSetup(page, { base: BASE, locale: loc, exam: EXAM, out: OUT, tag, msgs, axe, noOverflow });', setupBody)
+      .replace('  const attempt = lowerLimbAttempt(page, { base: BASE, exam: EXAM, config: C, out: OUT, loc, tag, msgs: m, opts, ok, forCase });', attemptBody);
+    const scoreLine = name === 'lower-limb' ? previousLowerScore : oldScore;
+    assert.equal(old.split(scoreLine).length, 2, path);
+    assert.equal(expanded, old.replace(scoreLine, '    const score = await readResultScore(page);'), path);
     const originalBody = old.slice(old.indexOf('  const axe ='), old.indexOf('\n\n  await page.goto', old.indexOf('  const axe =')));
     const original = new Function('page', 'axeSrc', 'ok', 'tag', originalBody + '\nreturn { axe, noOverflow };');
     for (const failure of [false, true]) {

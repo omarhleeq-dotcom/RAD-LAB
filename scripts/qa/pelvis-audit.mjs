@@ -1,5 +1,6 @@
 // Pelvis AP UI/renderer integration audit. No changes to prior exams or hashes.
 // BASE=http://127.0.0.1:3100 CHROMIUM=/usr/bin/chromium node scripts/qa/pelvis-audit.mjs
+import { readResultScore } from "./page-checks.mjs";
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 import { driver, startPractice } from "./workspace.mjs";
@@ -39,7 +40,7 @@ for(const locale of ["en","ar"])for(const width of [1440,390]){
   }
   await d.click(page.getByRole("button",{name:m.console.expose,exact:true}));
   await page.waitForSelector('[data-testid="radiograph"][data-status="ready"]',{timeout:30000});
-  const score=Number((await page.locator('[aria-labelledby="result-heading"] [role="status"] div').first().innerText()).trim());
+  const score = await readResultScore(page);
   const critical=await page.locator('[data-critical]').evaluateAll(ns=>ns.map(n=>n.getAttribute('data-critical')));
   const alt=await page.locator('[data-testid="radiograph"] canvas').getAttribute('aria-label');
   ok(`${tag} ${name}: pelvis image alternative`,alt.startsWith(m.radiograph['pelvis-ap'].alt),alt);

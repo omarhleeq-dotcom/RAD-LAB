@@ -13,10 +13,10 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 479,
-  "updated_at": "2026-12-19T15:13:39Z",
+  "revision": 483,
+  "updated_at": "2026-12-20T05:05:59Z",
   "timezone": "Asia/Amman",
-  "next_id": "RAD-117",
+  "next_id": "RAD-119",
   "tasks": [
     {
       "id": "RAD-001",
@@ -558,7 +558,7 @@
       "title": "زر إغلاق إسناد Assess ضمن جلسة إصلاحات الواجهة",
       "status": "review",
       "priority": "medium",
-      "description": "دُمجت المرحلة1 للمالك في #157 وقبلها المالك2026-11-03 (D8) بعد فحص هاتفه EN/AR. باقٍ: الإغلاق الحي والتنافس وفقد ACK عند أول إسناد مفتوح؛ إصلاح الوقت المحلي وحصر لوحتي المشاركين ضمن مسودة المتابعة.",
+      "description": "دُمج #157 (4af06c7) ثم #158 (568c6d6) للوقت المحلي وحصر لوحتي المشاركين. نجح CI وDeploy Pages على main (40950562038/40950562087، 40958648446/40958648493). قَبِل المالك المرحلة الأولى على الهاتف EN/AR (D8). يلزم إثبات الإغلاق الحي والتنافس وفقد الإقرار عند أول إسناد مفتوح مأذون.",
       "source_ref": "docs/RAD-061_BATCH4_REPORT_2026-10-22.md#rad-060-decision؛ docs/DECISIONS.md#assess-trial-closeout-owner-2026-10-22؛ scripts/pilot/assess-close-assignment.js؛ docs/archive/reports/2026-10/RAD-085_SQL_REPORT_2026-10-26.md؛ docs/archive/reports/2026-10/RAD-085_SQL_CONTRACTS_2026-10-26.md؛ docs/archive/reports/2026-10/RAD-060_RAD-062_RECONCILIATION_2026-10-29.md؛ أمر المالك استئناف التخطيط فقط2026-10-29؛ docs/DECISIONS.md#assess-phase1-owner-2026-10-29؛ docs/archive/reports/2026-10/RAD-060_PHASE1_REPORT_2026-10-29.md؛ docs/archive/reports/2026-10/RAD-060_PHASE1_FOLLOWUP_2026-10-29.md#owner-phone-check؛ docs/DECISIONS.md#launch-records-owner-2026-11-03",
       "waiting_on": "owner",
       "done_when": "نتيجة الإغلاق الحي والتنافس وفقد ACK ضمن النطاق المأذون؛ المرحلة1 مقبولة (D8)."
@@ -864,10 +864,11 @@
       "title": "إيقاف الطوارئ للمالك داخل التطبيق",
       "status": "review",
       "priority": "medium",
-      "description": "في Draft بقرار المالك 2026-11-04: تبويب السلامة يعرض للمالك تدفق إيقاف البديل نفسه (التأكيد والمراحل الست والإيصال)، وزر «إيقاف طارئ» يفتح التأكيد؛ صفحة البديل بلا تغيير ودليل الهاتف احتياط. لا SQL أو RPC جديد؛ تغيّرت بصمتا OwnerPanel وEmergencySession فقط. الدمج بعد إطلاق الخميس.",
-      "source_ref": "docs/DECISIONS.md#owner-inapp-stop-owner-2026-11-04؛ src/features/emergency/EmergencySession.tsx؛ src/features/pilot/OwnerPanel.tsx",
+      "description": "دُمج #233 (215c81b) لإيقاف الطوارئ من تبويب السلامة. نجح على main ‏CI ‏41832387561 وDeploy Pages ‏41832387560. ينتظر حسم توقيت الدمج ومراجعة المالك وفحص فتح التأكيد وإلغائه على الهاتف دون تشغيل الإيقاف.",
+      "source_ref": "docs/DECISIONS.md#owner-inapp-stop-owner-2026-11-04؛ src/features/emergency/EmergencySession.tsx؛ src/features/pilot/OwnerPanel.tsx؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03",
       "waiting_on": "owner",
-      "done_when": "Draft مدمج بعد الإطلاق ومراجعة المالك، مع CI أخضر وفحص المالك للهاتف دون تشغيل إيقاف حقيقي."
+      "done_when": "Draft مدمج بعد الإطلاق ومراجعة المالك، مع CI أخضر وفحص المالك للهاتف دون تشغيل إيقاف حقيقي.",
+      "conflict": "دُمج #233 في 2026-11-04 قبل موعد إطلاق Practice المحدد في 2026-11-05. أبقى المالك شرط الدمج بعد الإطلاق قيد المراجعة."
     },
     {
       "id": "RAD-096",
@@ -921,22 +922,23 @@
     {
       "id": "RAD-102",
       "title": "رسم إعداد القدم: شق النسيج الرخو بين الإصبعين 1 و2",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "في Draft (الخيار 1): أُزيلت رؤوس الشق 21–29 من تتبع AP عبر سكربت التتبع، وصار خط النسيج الرخو المتحرك بلا تقاطع ذاتي عند كل محطة؛ تغيّرت مفاتيح scene| للقدم وأيقونة foot-ap في المكتبة بموافقة المالك فقط. بقيت ثلمات صغيرة بلا تقاطع عند شبكتي الإصبعين 3/4 و4/5 (حد معلن). ينتظر مراجعة المالك لصورة المراجعة وفحص الهاتف.",
+      "description": "أُزيل شق الإصبعين 1 و2 والتقاطع الذاتي من رسم إعداد القدم في [#236](https://github.com/omarhleeq-dotcom/RAD-LAB/pull/236).",
       "source_ref": "docs/DECISIONS.md#radiograph-foot-edges-owner-2026-11-04؛ docs/archive/reports/2026-11/RAD-102_FOOT_SOFT_TISSUE_2026-11-04.md",
-      "waiting_on": "owner",
-      "done_when": "Draft مدمج بعد مراجعة المالك لصورة المراجعة: لا شق بين الإصبعين 1 و2 ولا تقاطع ذاتي عند كل محطة، مع تغيّر مفاتيح scene| للقدم فقط، وفحص المالك للهاتف."
+      "done_when": "Draft مدمج بعد مراجعة المالك لصورة المراجعة: لا شق بين الإصبعين 1 و2 ولا تقاطع ذاتي عند كل محطة، مع تغيّر مفاتيح scene| للقدم فقط، وفحص المالك للهاتف.",
+      "completion_evidence": "دُمج #236 (65004f7) بعد مراجعة المالك لصورة المقارنة والأيقونة، وأكّد قبول المظهر والهاتف في 2026-12-19. نجح على main ‏CI ‏41888286805 وDeploy Pages ‏41888286693. أثبت اختبار الرسم زوال الشق في AP الأساسي وعدم التقاطع بكل محطة. تغيّرت بصمات scene| للقدم فقط (AP ‏96، المائل 100) وأيقونة foot-ap المأذونة. ثلمتا 3/4 و4/5 بلا تقاطع حدّ مستقل (§4)."
     },
     {
       "id": "RAD-103",
       "title": "تبسيط محاكي الهاتف: مرحلتان (تخطيط ثم تنفيذ واحد) (خُطِّطت باسم RAD-101)",
       "status": "review",
       "priority": "medium",
-      "description": "دُمجت المرحلة A (#234). المرحلة B منفذة في Draft ‏#237: رقائق الحواف، تدقيق التسميات بالنص، 4 خطوات بشريط «التالي» + «تعريض»، قسما الكاشف، صفوف ±، «لوح الكتف» (40 بصمة صدر AR). QA في التقرير. وافق المالك على النصوص والبنود؛ المتبقي: سقف تسمية «لوح الكتف» (§7) وفحص الهاتف والدمج بعد الإطلاق.",
-      "source_ref": "docs/archive/reports/2026-11/RAD-103_STAGE_B_PHONE_SIMULATOR_2026-11-04.md؛ docs/DECISIONS.md#rad101-phone-ui-owner-2026-11-04؛ docs/archive/reports/2026-11/RAD-101_PHONE_UI_AUDIT_2026-11-04.md؛ docs/review/rad-101/؛ docs/DECISIONS.md#rad077-owner-2026-10-24",
+      "description": "دُمج #234 (dd51e6a) ثم #237 (6acaa9c). نجح CI وDeploy Pages على main (41874929808/41874929663، 41899134269/41899134250). قَبِل المالك النصوص والمظهر والهاتف. التقييم ثابت وتغيّرت 40 بصمة صدر عربية فقط (D5). بقي حسم التوقيت. تلامس رقاقة «لوح الكتف» الظهر (§7).",
+      "source_ref": "docs/archive/reports/2026-11/RAD-103_STAGE_B_PHONE_SIMULATOR_2026-11-04.md؛ docs/DECISIONS.md#rad101-phone-ui-owner-2026-11-04؛ docs/archive/reports/2026-11/RAD-101_PHONE_UI_AUDIT_2026-11-04.md؛ docs/review/rad-101/؛ docs/DECISIONS.md#rad077-owner-2026-10-24؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03",
       "waiting_on": "owner",
-      "done_when": "يُدمج Draft المرحلة B بعد الإطلاق بأمر المالك وفق D1–D7، والتقييم والبصمات خارج مفاتيح الصدر AR في D5 ثابتة، ويؤكد المالك الهاتف."
+      "done_when": "يُدمج Draft المرحلة B بعد الإطلاق بأمر المالك وفق D1–D7، والتقييم والبصمات خارج مفاتيح الصدر AR في D5 ثابتة، ويؤكد المالك الهاتف.",
+      "conflict": "يشترط D7 الدمج بعد إطلاق الخميس 2026-11-05. دُمج #237 في 2026-11-04 وأبقى المالك التوقيت قيد المراجعة."
     },
     {
       "id": "RAD-104",
@@ -1050,12 +1052,32 @@
     {
       "id": "RAD-116",
       "title": "الدفعات 7–9 للنظام والسرعة والمرونة وCI (غير بصرية)",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "أُنجزت الدفعات 7–9 في Draft PR #270: تسريع renderRadiograph وحصر lumaCache، تعافي عميل pilot ومهلة 15ث والإلغاء، وكاش AST وتوازن 4 DB shards وتوازي db-prepare؛ مع إغلاق RAD-093/094/106.",
+      "description": "تسريع الرسم، وضبط مهلة القراءة وتوازي إعداد القاعدة في [#270](https://github.com/omarhleeq-dotcom/RAD-LAB/pull/270).",
       "source_ref": "docs/DECISIONS.md#cleanup-perf-batches7-8-9-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-116_BATCHES_7_8_9_SYSTEM_PERF_2026-12-19.md",
-      "done_when": "نجاح CI للدفعة 9 ومراجعة المالك ودمج #270 دون تغيير بصري أو SQL أو بصمة PILOT_SCHEMA_VERIFIED."
+      "done_when": "نجاح CI للدفعة 9 ومراجعة المالك ودمج #270 دون تغيير بصري أو SQL أو بصمة PILOT_SCHEMA_VERIFIED.",
+      "completion_evidence": "دمج المالك #270 (23f3f9f) وأمر بالإغلاق. نجح CI للطلب 50503719657 وعلى main ‏50504397618 (11/11) وDeploy Pages ‏50504397514. مقابل 50497551126 بالثواني، CI ‏215→205، db-vitest ‏110/180/145→145/154/177/132، db-prepare المتوازي للشرائح ‏30/35/31→33/39/35/36 وللنسخ/العمال ‏56/39→32/37. تطابقت 18/18 بصمة رسم دون تغيير بصري أو SQL أو PILOT_SCHEMA_VERIFIED."
+    },
+    {
+      "id": "RAD-117",
+      "title": "تدقيق تسميات مشاهد التدريب على الهاتف والحاسوب، الدفعة A",
+      "status": "review",
+      "priority": "medium",
+      "description": "توسّعت تغطية قياس التسميات لتشمل المناظر الظاهرة وإشارات الوضعية والمقابض. أذن المالك بتنفيذ خطة الإصلاح في RAD-118. يبقى التدقيق مستقلًا وفي المراجعة حتى الدمج.",
+      "source_ref": "docs/DECISIONS.md#label-audit-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ scripts/qa/label-collisions.mjs",
+      "waiting_on": "owner",
+      "done_when": "دمج أدوات التدقيق والتقرير بعد مراجعة المالك لنتائج EN/AR على 390 و1440 وخطة الإصلاح، مع حفظ عتبات القياس والبصمات وإبقاء الإصلاحات مستقلة."
+    },
+    {
+      "id": "RAD-118",
+      "title": "إصلاح تسميات المشاهد وشريط خطوات الهاتف وقراءة الدرجة في أدوات التدقيق",
+      "status": "review",
+      "priority": "high",
+      "description": "أُصلحت قراءة الدرجة في أدوات التدقيق واحتواء الخطوات وصفوف الضبط ومواضع التسميات عند السحب والقص. شمل التحقق الفحوص الـ17، وأعيدت ملفات القاعدة المتأثرة محليًا بالصورة المثبتة. بانتظار مراجعة المالك لهذه التغييرات ونجاح CI والدمج.",
+      "source_ref": "docs/DECISIONS.md#label-repairs-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-118_LABEL_REPAIRS_2026-12-19.md؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md",
+      "waiting_on": "owner",
+      "done_when": "دمج الإصلاحات بعد نجاح CI وثبات البصمات وفحوص التسميات والدرجة، وتأكيد المالك وضوح الخطوات والتسميات على هاتفه باللغتين عند السحب والتبديل بين العرضين."
     }
   ]
 }

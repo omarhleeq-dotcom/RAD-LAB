@@ -1,0 +1,12 @@
+{
+  "radios": [
+    "console.projection",
+    { "en": "Side against the detector", "ar": "الجانب الملاصق للكاشف" },
+    { "en": "Arms", "ar": "الذراعان" },
+    "positioning.chinLegend"
+  ],
+  "sliders": {
+    "console.sid": ["min", "max"],
+    "positioning.rotation": ["min", 0, "max"]
+  }
+}
