@@ -19,7 +19,7 @@ Use this file for the applicable rule, [project-status](project-status.md) for t
 - [Rotation and image honesty](#rotation-honesty)
 - [Radiograph four-session plan: D-R1–D-R3](#radiograph-plan-owner-2026-11-03); [D-R2 amended](#radiograph-dr2-amended-owner-2026-11-03); [SID geometry explainer](#radiograph-geometry-diagram-owner-2026-11-04); [foot edges and QA tools](#radiograph-foot-edges-owner-2026-11-04); [denseZones for three assets](#radiograph-densezones-owner-2026-11-04); [result references collapsed](#result-references-owner-2026-11-04); [phone simulator RAD-103](#rad101-phone-ui-owner-2026-11-04)
 - [Scene constraints](#scene-rules) · [Practice label audit](#label-audit-owner-2026-12-19) · [Label repairs and audit score reader](#label-repairs-owner-2026-12-19)
-- [Workflow standards](#workflow-standard), [D1–D4](#workflow-owner-2026-11-01), [K/M/L and budgets](#workflow-hardening-owner-2026-11-01), [PR automation](#pr-automation-owner-2026-10-29)
+- [Workflow standards](#workflow-standard), [D1–D4](#workflow-owner-2026-11-01), [K/M/L and budgets](#workflow-hardening-owner-2026-11-01), [PR automation](#pr-automation-owner-2026-10-29) · [Owner closures 2026-12-25](#owner-closures-2026-12-25)
 - [Pilot policy](#pilot-policy), [credential revocation](#rad086-supavisor-finding-owner-2026-11-01), [next-change triggers](#db-followups-owner-2026-11-01), [launch records D1–D13](#launch-records-owner-2026-11-03), [Practice-only launch and W decisions](#launch-practice-only-owner-2026-11-03), [W4 verifier B](#rad085-w4-verifier-owner-2026-11-03), [Assess enablement window](#assess-window-owner-2026-11-03) ([review](#assess-window-review-owner-2026-11-03)), [owner surveys UX](#owner-surveys-ux-owner-2026-11-04), [owner in-app stop](#owner-inapp-stop-owner-2026-11-04), [image push route](#assess-push-owner-2026-11-04), [Brevo sign-up digest](#brevo-signup-notify-owner-2026-11-04), [window 11-05 amendments](#assess-window-2026-11-05-owner), [self-service OD1–OD9](#assess-self-service-owner-2026-11-05), [review-ready proposal](#rad085-review-ready-proposal-2026-11-05), [self-service delivery P0–P6](#assess-self-service-delivery-owner-2026-11-05), [self-service deviations](#assess-self-service-deviations-2026-11-05), [owner review of #241](#assess-self-service-review-owner-2026-11-05)
 
 ## Active Binding Decisions
@@ -382,7 +382,7 @@ These are **residual scope descriptions**, not a second task-status register. Ow
 | <a id="decision-o88"></a> `O88` | أرقام/هندسة الكتف محددة S-SHOULDER-3-3/4؛ المتبقي مراجعة سريرية/معايرة محلية، لا نقص تنفيذ. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o88) |
 | <a id="decision-o89"></a> `O89` | detector24×30/landscape وfixed R/manual/rubric منفذة S-SHOULDER-3؛ افتراض قبول بقية الشرح محفوظ كما سجل، والمراجعة الطبية باقية. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o89) |
 | <a id="decision-o90"></a> `O90` | numeric margins/gain/cap للكتف حُددت S-SHOULDER-3-3؛ يبقى صدق/ملاءمة التقريب للمراجعة، دون gate جديدة. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o90) |
-| <a id="decision-o91"></a> `O91` | ملاءمة سياق/تغطية/ميل baseline Grashey للمراجعة؛ هوية/رخصة/master حُسمت في O87/RAD-032. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o91) |
+| <a id="decision-o91"></a> `O91` | هوية/رخصة A-037/A-038 حُسمت في O87، وأُغلقت RAD-032 بـ[قرار المالك 2026-12-25](#owner-closures-2026-12-25) للاستخدام التعليمي الحالي دون مراجعة خارجية أو مصادقة سريرية؛ تبقى ملاحظات السياق والتغطية والميل وحدود educational-simplification معلنة. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o91) |
 | <a id="decision-o92-2"></a> <a id="o92-current"></a> `O92` | Y original مفحوص/hash-matched؛ المتبقي اختيار المالك لصورة مقبولة ومراجعة الملاءمة؛ الفحص مجمد. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o92-2) |
 | <a id="decision-o93"></a> `O93` | نطاق/معايرة/قواعد Y مؤجلة؛ لا نقل defaults من Grashey أو الحوض. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o93) |
 | <a id="decision-o94-2"></a> <a id="o94-current"></a> `O94` | بوابة نموذج Y لم تمر؛ absolute-angle convention غير محسومة، ولا تنفيذ دون استئناف صريح. | [السجل](archive/decisions/DECISIONS-until-2026-10-16.md#decision-o94-2) |
@@ -1906,3 +1906,13 @@ Boundaries: **0 UI/drawing/visual changes**, **0 SQL**, **`PILOT_SCHEMA_VERIFIED
 يقتصر الاستثناء على استبدال سطر قراءة الدرجة وتفسيره في المقارنة التاريخية. تبقى بقية البايتات وترتيب الفحوص والأحكام كما هي، ويُختبر قارئ الدرجة بمدخلات صحيحة ومرفوضة.
 يبقى [D5](#rad101-phone-ui-owner-2026-11-04) محصورًا في قراره السابق. لا إذن عام بتغيير التوقعات أو تقديم التلميع العام أو استئناف Assess.
 [التحقق والحدود](archive/reports/2026-12/RAD-118_LABEL_REPAIRS_2026-12-19.md)
+
+<a id="owner-closures-2026-12-25"></a>
+### إغلاقات المالك — 2026-12-25 UTC
+السلطة: توجيه المالك وإجاباته الصريحة بتاريخ 2026-12-25 على قائمة الإغلاقات المعلقة.
+- أُغلقت `RAD-117` و`RAD-118` (مدموجتان في #272، `32e352d`؛ نجاح CI وDeploy Pages على `main` مع تأكيد المالك فحص `RAD-118` على الهاتف).
+- أُغلقت `RAD-041` بقبول المالك لشواهد عزل الإنتاج 9/9 PASS ([تقرير 2026-11-03](LAUNCH_RECORDS_REPORT_2026-11-03.md)).
+- أُغلقت `RAD-103` (#234/#237) و`RAD-095` (#233): حسم المالك تعارض توقيت دمجهما في 2026-11-04 مقابل [إطلاق 2026-11-05](#launch-practice-only-owner-2026-11-03)، وأكّد فحص `RAD-095` على الهاتف دون تشغيل إيقاف حقيقي.
+- أُغلقت `RAD-032` (صورة الكتف A-038؛ رخصة CC0 1.0 وهوية A-037 موثّقتان) بقرار المالك للاستخدام التعليمي الحالي دون مراجعة أشعة خارجية أو مصادقة سريرية؛ تبقى حدود [O91](#decision-o91) و`educational-simplification` معلنة.
+- تبقى `RAD-038` و`RAD-018` مفتوحتين حتى توثيق شروط NIH الرسمية لـ A-008 بدليل (رابط/لقطة)، وتبقى `RAD-063` معلّقة؛ لا تعديل لـ `credits.ts` أو التجميد أو Assess.
+- استثناء لمرة واحدة من [D2](#workflow-owner-2026-11-01): أذن المالك بفتح Draft PR توثيق مستقل لهذه الإغلاقات دون دمج تلقائي؛ تبقى قاعدة D2 سارية لما بعدها.
