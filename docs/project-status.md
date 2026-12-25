@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 483,
-  "updated_at": "2026-12-20T05:05:59Z",
+  "revision": 484,
+  "updated_at": "2026-12-25T22:21:12.336Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -301,11 +301,11 @@
     {
       "id": "RAD-032",
       "title": "مطابقة صورة الكتف وترخيصها وملاءمتها",
-      "status": "review",
+      "status": "done",
       "priority": "high",
-      "description": "الترخيص والهوية مطابقان؛ قبول المالك الحالي لصورة A-038 ثابت. ينتظر مراجع أشعة خارجيًا لملاءمة الصورة وملحوظتي القوس شبه الدائري وخط السطوع المستقيم (O91/O5)، لا إعادة قرار الرخصة.",
-      "source_ref": "DECISIONS.md S-SHOULDER-2-1/2-2، S-SHOULDER-3-4؛ O87/O91؛ ASSET_PROVENANCE A-037/A-038؛ مرجع Shoulder Grashey §8.8 و§12.1–12.2؛ docs/archive/sessions/session-shoulder-grashey-settlement-2026-10-15.md",
-      "waiting_on": "reviewer"
+      "description": "حُسمت رخصة وهوية A-038 وأُغلقت للاستخدام التعليمي بقرار المالك؛ [القرار](DECISIONS.md#owner-closures-2026-12-25).",
+      "source_ref": "DECISIONS.md S-SHOULDER-2-1/2-2، S-SHOULDER-3-4؛ O87/O91؛ ASSET_PROVENANCE A-037/A-038؛ مرجع Shoulder Grashey §8.8 و§12.1–12.2؛ docs/archive/sessions/session-shoulder-grashey-settlement-2026-10-15.md؛ docs/DECISIONS.md#owner-closures-2026-12-25",
+      "completion_evidence": "رخصة CC0 1.0 وهوية A-037/A-038 موثّقتان بـSHA-1 في 2026-10-15 (S-SHOULDER-2-1). أغلق المالك المهمة في 2026-12-25 (docs/DECISIONS.md#owner-closures-2026-12-25) للاستخدام التعليمي الحالي دون مراجعة أشعة خارجية أو مصادقة سريرية؛ تبقى حدود O91 وeducational-simplification معلنة."
     },
     {
       "id": "RAD-033",
@@ -382,12 +382,12 @@
     {
       "id": "RAD-041",
       "title": "الحسابات والدعوات والدخول مع RLS واختبارات العزل",
-      "status": "review",
+      "status": "done",
       "priority": "high",
-      "description": "جدول عزل الإنتاج setup§9 نُفذ2026-11-03 بحسابين اصطناعيين (D5): 9/9 PASS والحساب A موقوف؛ [الشواهد](LAUNCH_RECORDS_REPORT_2026-11-03.md). إغلاق معلق بقبول المالك في أول commit من الدفعة التالية.",
-      "source_ref": "docs/archive/sessions/session-rad-041b-account-ui-2026-10-15.md؛ docs/PILOT_SUPABASE_SETUP.md §8/§9؛ DECISIONS.md S-PILOT-6/38؛ PR #85؛ docs/archive/reports/2026-10/RAD-085_SECURITY_REVIEW_2026-10-27.md؛ docs/archive/reports/2026-10/RAD-085_SEC_FIXES_REPORT_2026-10-27.md؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/LAUNCH_RECORDS_REPORT_2026-11-03.md",
-      "waiting_on": "owner",
-      "done_when": "إتمام جدول عزل الإنتاج في setup§9 أو توثيق استثناءاته؛ تحقق الاستعادة لا يعادله."
+      "description": "اكتمل عزل الإنتاج 9/9 PASS وقَبِل المالك الإغلاق؛ [الشواهد](LAUNCH_RECORDS_REPORT_2026-11-03.md).",
+      "source_ref": "docs/archive/sessions/session-rad-041b-account-ui-2026-10-15.md؛ docs/PILOT_SUPABASE_SETUP.md §8/§9؛ DECISIONS.md S-PILOT-6/38؛ PR #85؛ docs/archive/reports/2026-10/RAD-085_SECURITY_REVIEW_2026-10-27.md؛ docs/archive/reports/2026-10/RAD-085_SEC_FIXES_REPORT_2026-10-27.md؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/LAUNCH_RECORDS_REPORT_2026-11-03.md؛ docs/DECISIONS.md#owner-closures-2026-12-25",
+      "done_when": "إتمام جدول عزل الإنتاج في setup§9 أو توثيق استثناءاته؛ تحقق الاستعادة لا يعادله.",
+      "completion_evidence": "دُمج #85 (003b3b9) ونُفذ جدول عزل الإنتاج setup§9 في 2026-11-03 بحسابين اصطناعيين (D5): pending 2/2 وapproved 4/4 وsuspended 3/3 (9/9 PASS، الحساب A موقوف) في docs/LAUNCH_RECORDS_REPORT_2026-11-03.md. قَبِل المالك الإغلاق في 2026-12-25 (docs/DECISIONS.md#owner-closures-2026-12-25)."
     },
     {
       "id": "RAD-042",
@@ -862,13 +862,12 @@
     {
       "id": "RAD-095",
       "title": "إيقاف الطوارئ للمالك داخل التطبيق",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "دُمج #233 (215c81b) لإيقاف الطوارئ من تبويب السلامة. نجح على main ‏CI ‏41832387561 وDeploy Pages ‏41832387560. ينتظر حسم توقيت الدمج ومراجعة المالك وفحص فتح التأكيد وإلغائه على الهاتف دون تشغيل الإيقاف.",
-      "source_ref": "docs/DECISIONS.md#owner-inapp-stop-owner-2026-11-04؛ src/features/emergency/EmergencySession.tsx؛ src/features/pilot/OwnerPanel.tsx؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03",
-      "waiting_on": "owner",
+      "description": "أُنجز إيقاف الطوارئ للمالك داخل تبويب السلامة في [#233](https://github.com/omarhleeq-dotcom/RAD-LAB/pull/233).",
+      "source_ref": "docs/DECISIONS.md#owner-inapp-stop-owner-2026-11-04؛ src/features/emergency/EmergencySession.tsx؛ src/features/pilot/OwnerPanel.tsx؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03؛ docs/DECISIONS.md#owner-closures-2026-12-25",
       "done_when": "Draft مدمج بعد الإطلاق ومراجعة المالك، مع CI أخضر وفحص المالك للهاتف دون تشغيل إيقاف حقيقي.",
-      "conflict": "دُمج #233 في 2026-11-04 قبل موعد إطلاق Practice المحدد في 2026-11-05. أبقى المالك شرط الدمج بعد الإطلاق قيد المراجعة."
+      "completion_evidence": "دُمج #233 (215c81b) ونجح على main CI 41832387561 وDeploy Pages 41832387560. في 2026-12-25 حسم المالك تعارض توقيت الدمج (2026-11-04 مقابل إطلاق 2026-11-05) وأكّد نجاح فحص فتح نافذة التأكيد وإلغائها على هاتفه دون تشغيل إيقاف حقيقي (docs/DECISIONS.md#owner-closures-2026-12-25)."
     },
     {
       "id": "RAD-096",
@@ -932,13 +931,12 @@
     {
       "id": "RAD-103",
       "title": "تبسيط محاكي الهاتف: مرحلتان (تخطيط ثم تنفيذ واحد) (خُطِّطت باسم RAD-101)",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "دُمج #234 (dd51e6a) ثم #237 (6acaa9c). نجح CI وDeploy Pages على main (41874929808/41874929663، 41899134269/41899134250). قَبِل المالك النصوص والمظهر والهاتف. التقييم ثابت وتغيّرت 40 بصمة صدر عربية فقط (D5). بقي حسم التوقيت. تلامس رقاقة «لوح الكتف» الظهر (§7).",
-      "source_ref": "docs/archive/reports/2026-11/RAD-103_STAGE_B_PHONE_SIMULATOR_2026-11-04.md؛ docs/DECISIONS.md#rad101-phone-ui-owner-2026-11-04؛ docs/archive/reports/2026-11/RAD-101_PHONE_UI_AUDIT_2026-11-04.md؛ docs/review/rad-101/؛ docs/DECISIONS.md#rad077-owner-2026-10-24؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03",
-      "waiting_on": "owner",
+      "description": "أُنجز تبسيط محاكي الهاتف (#234/#237)؛ [القرار](DECISIONS.md#owner-closures-2026-12-25).",
+      "source_ref": "docs/archive/reports/2026-11/RAD-103_STAGE_B_PHONE_SIMULATOR_2026-11-04.md؛ docs/DECISIONS.md#rad101-phone-ui-owner-2026-11-04؛ docs/archive/reports/2026-11/RAD-101_PHONE_UI_AUDIT_2026-11-04.md؛ docs/review/rad-101/؛ docs/DECISIONS.md#rad077-owner-2026-10-24؛ docs/DECISIONS.md#launch-practice-only-owner-2026-11-03؛ docs/DECISIONS.md#owner-closures-2026-12-25",
       "done_when": "يُدمج Draft المرحلة B بعد الإطلاق بأمر المالك وفق D1–D7، والتقييم والبصمات خارج مفاتيح الصدر AR في D5 ثابتة، ويؤكد المالك الهاتف.",
-      "conflict": "يشترط D7 الدمج بعد إطلاق الخميس 2026-11-05. دُمج #237 في 2026-11-04 وأبقى المالك التوقيت قيد المراجعة."
+      "completion_evidence": "دُمج #234 (dd51e6a) و#237 (6acaa9c) ونجح CI وDeploy Pages على main (41874929808/41874929663 و41899134269/41899134250). قَبِل المالك النصوص والمظهر والهاتف؛ التقييم ثابت وتغيّرت 40 بصمة صدر AR فقط (D5)، وعولجت رقاقة «لوح الكتف» في RAD-118. حسم المالك تعارض توقيت D7 وأمر بالإغلاق في 2026-12-25 (docs/DECISIONS.md#owner-closures-2026-12-25)."
     },
     {
       "id": "RAD-104",
@@ -1062,22 +1060,22 @@
     {
       "id": "RAD-117",
       "title": "تدقيق تسميات مشاهد التدريب على الهاتف والحاسوب، الدفعة A",
-      "status": "review",
+      "status": "done",
       "priority": "medium",
-      "description": "توسّعت تغطية قياس التسميات لتشمل المناظر الظاهرة وإشارات الوضعية والمقابض. أذن المالك بتنفيذ خطة الإصلاح في RAD-118. يبقى التدقيق مستقلًا وفي المراجعة حتى الدمج.",
-      "source_ref": "docs/DECISIONS.md#label-audit-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ scripts/qa/label-collisions.mjs",
-      "waiting_on": "owner",
-      "done_when": "دمج أدوات التدقيق والتقرير بعد مراجعة المالك لنتائج EN/AR على 390 و1440 وخطة الإصلاح، مع حفظ عتبات القياس والبصمات وإبقاء الإصلاحات مستقلة."
+      "description": "أُنجز تدقيق تسميات مشاهد التدريب (الدفعة A) في [#272](https://github.com/omarhleeq-dotcom/RAD-LAB/pull/272).",
+      "source_ref": "docs/DECISIONS.md#label-audit-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ scripts/qa/label-collisions.mjs؛ docs/DECISIONS.md#owner-closures-2026-12-25",
+      "done_when": "دمج أدوات التدقيق والتقرير بعد مراجعة المالك لنتائج EN/AR على 390 و1440 وخطة الإصلاح، مع حفظ عتبات القياس والبصمات وإبقاء الإصلاحات مستقلة.",
+      "completion_evidence": "دُمج الالتزام 0029e1d ضمن #272 (32e352d) في 2026-12-20 ونجح CI (50623216997 على PR و50625085172 على main) وDeploy Pages (50623217076 و50625085219). راجع المالك النتائج وأذن بخطة الإصلاح المستقلة في RAD-118، وأمر بالإغلاق في 2026-12-25 (docs/DECISIONS.md#owner-closures-2026-12-25)."
     },
     {
       "id": "RAD-118",
       "title": "إصلاح تسميات المشاهد وشريط خطوات الهاتف وقراءة الدرجة في أدوات التدقيق",
-      "status": "review",
+      "status": "done",
       "priority": "high",
-      "description": "أُصلحت قراءة الدرجة في أدوات التدقيق واحتواء الخطوات وصفوف الضبط ومواضع التسميات عند السحب والقص. شمل التحقق الفحوص الـ17، وأعيدت ملفات القاعدة المتأثرة محليًا بالصورة المثبتة. بانتظار مراجعة المالك لهذه التغييرات ونجاح CI والدمج.",
-      "source_ref": "docs/DECISIONS.md#label-repairs-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-118_LABEL_REPAIRS_2026-12-19.md؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md",
-      "waiting_on": "owner",
-      "done_when": "دمج الإصلاحات بعد نجاح CI وثبات البصمات وفحوص التسميات والدرجة، وتأكيد المالك وضوح الخطوات والتسميات على هاتفه باللغتين عند السحب والتبديل بين العرضين."
+      "description": "أُصلحت تسميات المشاهد وخطوات الهاتف وقراءة الدرجة في [#272](https://github.com/omarhleeq-dotcom/RAD-LAB/pull/272).",
+      "source_ref": "docs/DECISIONS.md#label-repairs-owner-2026-12-19؛ docs/archive/reports/2026-12/RAD-118_LABEL_REPAIRS_2026-12-19.md؛ docs/archive/reports/2026-12/RAD-117_LABEL_AUDIT_2026-12-19.md؛ docs/DECISIONS.md#owner-closures-2026-12-25",
+      "done_when": "دمج الإصلاحات بعد نجاح CI وثبات البصمات وفحوص التسميات والدرجة، وتأكيد المالك وضوح الخطوات والتسميات على هاتفه باللغتين عند السحب والتبديل بين العرضين.",
+      "completion_evidence": "دُمج الالتزام 20808b1 ضمن #272 (32e352d) في 2026-12-20 مع نجاح CI (50623216997 و50625085172) وDeploy Pages (50623217076 و50625085219) وحفظ البصمات والتقييم (تقرير RAD-118). أكّد المالك فحص الهاتف وسلامة الخطوات والتسميات وأمر بالإغلاق في 2026-12-25 (docs/DECISIONS.md#owner-closures-2026-12-25)."
     }
   ]
 }
