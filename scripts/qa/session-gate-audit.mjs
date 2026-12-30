@@ -1,11 +1,11 @@
 // Local artifacts only, synthetic Supabase; never opens a hosted preview or live account.
 import assert from "node:assert/strict";
-import { readFileSync, mkdirSync } from "node:fs";
-import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { CORS_HEADERS, fulfillShellRpc, launchBrowser, qaOutDir, readConsentVersion } from "./browser-env.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 const messages = Object.fromEntries(["en", "ar"].map((l) => [l, JSON.parse(readFileSync(`messages/${l}.json`, "utf8"))]));
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const consent = readFileSync("src/features/pilot/consent.ts", "utf8").match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const disabled = process.env.GATE_DISABLED === "1";
 const hosted = disabled ? null : await startServer("out", 0);
 const base = disabled ? "http://127.0.0.1:3100" : `http://127.0.0.1:${hosted.port}`;
@@ -13,10 +13,10 @@ const supa = "https://abcdefghijklmnop.supabase.co";
 const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-10-15T00:00:00Z" };
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
 const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, role: "authenticated", aud: "authenticated", exp: 4102444800 })}.sig`, refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user };
-const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
+const browser = await launchBrowser();
 let checks = 0, audits = 0;
 const ok = (value, label) => { assert.ok(value, label); checks++; };
-mkdirSync("/tmp/rad-052", { recursive: true });
+const outDir = qaOutDir("rad-052");
 async function audit(page, label) {
   await page.evaluate(axe);
   const result = await page.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
@@ -39,14 +39,13 @@ async function setup(locale, width, status) {
     if (url.origin === base) return route.continue();
     ok(url.origin === supa, `unexpected external origin ${url.origin}`);
     calls.push({ path: url.pathname, method: req.method(), body: req.method() === "POST" ? req.postDataJSON() : null });
-    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-    const json = (body) => route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify(body) });
-    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    const json = (body) => route.fulfill({ status: 200, headers: CORS_HEADERS, contentType: "application/json", body: JSON.stringify(body) });
     if (url.pathname === "/auth/v1/token") return json(session);
     if (url.pathname === "/auth/v1/user") return json(user);
-    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers });
-    if (url.pathname === "/rest/v1/profiles") return json({ status: status === "visitor" ? "approved" : status, role: "participant", participant_code: "P-test", consent_version: consent });
-    if (url.pathname === "/rest/v1/events" || url.pathname === "/rest/v1/rpc/touch_last_seen") return route.fulfill({ status: 201, headers });
+    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    if (url.pathname === "/rest/v1/profiles") return json({ status: status === "visitor" ? "approved" : status, role: "participant", participant_code: "P-test", consent_version: consent, display_name: "Synthetic Test Learner" });
+    const handled = fulfillShellRpc(route, req, url);
+    if (handled) return handled;
     assert.fail(`unexpected request ${req.method()} ${url.pathname}`);
   });
   const page = await ctx.newPage();
@@ -91,8 +90,8 @@ try {
       if (status !== "visitor") {
         const reads = () => calls.filter((c) => c.path === "/rest/v1/profiles" && c.method === "GET").length;
         const writes = () => calls.filter((c) => c.body?.type === "heartbeat" || c.path === "/rest/v1/rpc/touch_last_seen" && c.method === "POST").length;
-        // Practice has its existing independent attempt-recorder consent read, besides the shared shell read.
-        const initialReads = status === "approved" ? 2 : 1;
+        // RAD-112 (Batch 3): AttemptRecorder reuses SessionProvider's profile state, so Practice makes one shared shell read.
+        const initialReads = 1;
         ok(reads() === initialReads, `${tag}: no duplicate shell profile read (actual=${reads()}, expected=${initialReads})`);
         ok(writes() === 1, `${tag}: one initial activity write`);
         // Move the browser clock through a heartbeat interval without waiting five real minutes.
@@ -103,7 +102,7 @@ try {
         await page.clock.resume();
       }
       await audit(page, tag);
-      await page.screenshot({ path: `/tmp/rad-052/${tag}.png`, fullPage: true });
+      await page.screenshot({ path: `${outDir}/${tag}.png`, fullPage: true });
       for (const route of ["", "/xray", "/xray/chest-pa-erect", "/credits", "/owner"]) {
         await page.goto(`${base}/${locale}${route}`, { waitUntil: "networkidle" });
         ok(new URL(page.url()).pathname === (status === "approved" ? `/${locale}${route}` : `/${locale}/account`), `${tag}: route ${route}`);

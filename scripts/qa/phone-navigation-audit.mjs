@@ -1,18 +1,18 @@
 // RAD-054 phone feedback: local static export and synthetic auth only.
 import assert from "node:assert/strict";
-import { readFileSync, mkdirSync } from "node:fs";
-import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { CORS_HEADERS, fulfillShellRpc, launchBrowser, qaOutDir, readConsentVersion } from "./browser-env.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 const hosted = await startServer("out", 0);
 const base = `http://127.0.0.1:${hosted.port}`;
 const messages = Object.fromEntries(["en", "ar"].map((locale) => [locale, JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"))]));
-const consent = readFileSync("src/features/pilot/consent.ts", "utf8").match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-10-15T00:00:00Z" };
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, role: "authenticated", aud: "authenticated", exp: 4102444800 })}.sig`, refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user };
-const browser = await chromium.launch({ args: ["--no-sandbox"] });
-mkdirSync("/tmp/rad054-phone", { recursive: true });
+const browser = await launchBrowser();
+const outDir = qaOutDir("rad054-phone");
 let checks = 0, audits = 0;
 const ok = (value, label) => { assert.ok(value, label); checks++; };
 async function setup(locale, width, status = "approved", seeded = false) {
@@ -25,15 +25,13 @@ async function setup(locale, width, status = "approved", seeded = false) {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === base) return route.continue();
     assert.equal(url.origin, "https://abcdefghijklmnop.supabase.co", "no real service or external assets");
-    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-    const json = (data) => route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify(data) });
-    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    const json = (data) => route.fulfill({ status: 200, headers: CORS_HEADERS, contentType: "application/json", body: JSON.stringify(data) });
     if (url.pathname === "/auth/v1/token") return json(session);
     if (url.pathname === "/auth/v1/user") return json(user);
-    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers });
+    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS_HEADERS });
     if (url.pathname === "/rest/v1/profiles") return json({ status, role: "participant", participant_code: "P-test", consent_version: consent, display_name: null });
-    if (url.pathname === "/rest/v1/events" || url.pathname === "/rest/v1/rpc/touch_last_seen") return route.fulfill({ status: 201, headers });
-    if (url.pathname.startsWith("/rest/v1/rpc/")) return route.fulfill({ status: 201, headers, contentType: "application/json", body: "{}" }); // home reads the training summary; same stub as ui1-pages-audit
+    const handled = fulfillShellRpc(route, req, url);
+    if (handled) return handled;
     assert.fail(`unexpected request ${req.method()} ${url.pathname}`);
   });
   const page = await ctx.newPage();
@@ -71,7 +69,7 @@ try {
     ok(await page.locator('.exam-card').count() === 0, `${tag}: category first`);
     ok(await page.locator('[data-region="upper-limb"] [data-graphic="upper-limb"]').count() === 1, `${tag}: full arm category`);
     ok(await page.locator('[data-region="lower-limb"] [data-graphic="lower-limb"]').count() === 1, `${tag}: full leg category`);
-    await page.screenshot({ path: `/tmp/rad054-phone/${tag}-categories.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/${tag}-categories.png`, fullPage: true });
     for (const category of ["body", "upper-limb", "lower-limb"]) {
       await page.locator(`[data-region="${category}"]`).click();
       const list = page.getByTestId(`library-region-${category}`);
@@ -104,10 +102,10 @@ try {
       await returnCrumb.click();
       await list.waitFor();
       await audit(page, `${tag}/${category}`);
-      await page.screenshot({ path: `/tmp/rad054-phone/${tag}-${category}.png`, fullPage: true });
+      await page.screenshot({ path: `${outDir}/${tag}-${category}.png`, fullPage: true });
       if (category === "lower-limb" && width === 390) {
         for (const kind of ["foot-ap", "foot-oblique", "knee-ap", "knee-lateral", "ankle-ap", "ankle-lateral"]) {
-          await page.locator(`.exam-card:has([data-graphic="${kind}"])`).screenshot({ path: `/tmp/rad054-phone/${locale}-${kind}.png` });
+          await page.locator(`.exam-card:has([data-graphic="${kind}"])`).screenshot({ path: `${outDir}/${locale}-${kind}.png` });
         }
         await page.evaluate(() => document.documentElement.style.fontSize = "200%");
         await audit(page, `${tag}/zoom`);
@@ -142,7 +140,7 @@ try {
     ok(true, `${tag}: unsafe return cannot redirect externally`);
     await s.ctx.close();
   }
-  console.log(`PASS ${checks} checks / ${audits} axe audits; screenshots /tmp/rad054-phone/`);
+  console.log(`PASS ${checks} checks / ${audits} axe audits; screenshots ${outDir}/`);
 } finally {
   await browser.close();
   await new Promise((resolve) => hosted.server.close(resolve));

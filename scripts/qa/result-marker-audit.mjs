@@ -12,17 +12,17 @@
 // On the phone each placement runs in the default fitted view and, where the exam offers it, in the "Whole detector" view (RAD-068: at that
 // small scale the enlarged hit areas overlap; one placement sits next to the crosshair to exercise it).
 // Prints a table exam x placement: expected vs observed (normalised detector coordinates -1..1). Exit code 1 on any failure.
-import { chromium } from "playwright";
-import { mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { launchBrowser, qaOutDir } from "./browser-env.mjs";
+import { openTab, reveal, startPractice } from "./workspace.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const ALL = ["chest-pa-erect", "chest-lateral-erect", "chest-ap-supine", "wrist-pa", "wrist-lateral", "hand-pa", "hand-lateral", "elbow-ap", "elbow-lateral",
   "knee-ap", "knee-lateral", "foot-ap", "foot-oblique", "ankle-ap", "ankle-lateral", "pelvis-ap-supine", "shoulder-grashey-erect"];
 const EXAMS = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
-const OUT = process.env.OUT ?? "/tmp/rad-lab-qa-marker";
+const OUT = qaOutDir("rad-lab-qa-marker");
 const LOCALES = (process.env.LOCALES ?? "en,ar").split(",");
 const DEVICES = (process.env.DEVICES ?? "desktop,phone").split(",");
-mkdirSync(OUT, { recursive: true });
 const MSGS = { en: JSON.parse(readFileSync("messages/en.json", "utf8")), ar: JSON.parse(readFileSync("messages/ar.json", "utf8")) };
 const DEV = { desktop: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } };
 // Placements in detector-normalised coordinates: the four quadrants, each letter.
@@ -34,15 +34,15 @@ const PLACES = [
 const TOL_CM = 1.0;
 let failed = 0, checks = 0;
 const rows = [];
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
+const browser = await launchBrowser();
 
-async function setRange(page, label, pick) {
-  const input = page.getByLabel(label, { exact: true });
-  await input.evaluate((el, pick) => {
-    const v = pick === "max" ? el.max : pick === "min" ? el.min : String((Number(el.min) + Number(el.max)) / 2);
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-    setter.call(el, v);
+async function setRange(page, msgs, label, pick) {
+  const input = await reveal(page, msgs, page.getByRole("slider", { name: label, exact: true }));
+  await input.evaluate((el, mode) => {
+    const v = mode === "max" ? el.max : mode === "min" ? el.min : String((Number(el.min) + Number(el.max)) / 2);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v);
     el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
   }, pick);
 }
 
@@ -83,10 +83,10 @@ for (const device of DEVICES) for (const loc of LOCALES) for (const exam of EXAM
   for (const place of PLACES) {
     const tag = `${device} ${zoom} ${loc} ${exam} ${place.side}(${place.x},${place.y})`;
     await page.goto(`${BASE}/${loc}/xray/${exam}/practice`, { waitUntil: "networkidle" });
+    await startPractice(page, m);
     if (device === "phone") {
-      await page.keyboard.press("Escape");
       // RAD-101 D3/D4: the detector, its fine adjustment and the marker are all in step 2 "Detector" (marker in its "Marker" section).
-      await page.getByRole("tab", { name: new RegExp(`^${m.workspace.tabs.centring}`) }).click();
+      await openTab(page, m, "centring");
       if (zoom === "whole") {
         const whole = page.getByRole("button", { name: m.workspace.wholeDetector, exact: true });
         if (!(await whole.count())) break; // no toggle: the fitted view already shows the whole detector
@@ -94,10 +94,10 @@ for (const device of DEVICES) for (const loc of LOCALES) for (const exam of EXAM
         await page.waitForTimeout(150);
       }
     }
-    await setRange(page, m.positioning.centerX, "mid");
-    await setRange(page, m.positioning.centerY, "mid");
-    await setRange(page, m.positioning.collWidth, "max");
-    await setRange(page, m.positioning.collHeight, "max");
+    await setRange(page, m, m.positioning.centerX, "mid");
+    await setRange(page, m, m.positioning.centerY, "mid");
+    await setRange(page, m, m.positioning.collWidth, "max");
+    await setRange(page, m, m.positioning.collHeight, "max");
     if (device === "phone") await page.getByRole("button", { name: m.workspace.sectionMarker, exact: true }).click();
     await page.getByRole("radio", { name: place.side, exact: true }).check({ force: true });
     const g = await sceneGeo(page);
