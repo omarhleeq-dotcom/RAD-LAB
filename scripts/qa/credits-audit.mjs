@@ -1,19 +1,19 @@
 // RAD-045: local static export only; abort external requests and never follow source links.
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { launchBrowser, qaOutDir } from "./browser-env.mjs";
+import { startPractice } from "./workspace.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 
 const messages = Object.fromEntries(["en", "ar"].map((loc) => [loc, JSON.parse(readFileSync(`messages/${loc}.json`, "utf8"))]));
 const axeSrc = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const output = process.env.OUT ?? "/tmp/rad-045-browser";
-mkdirSync(output, { recursive: true });
+const output = qaOutDir("rad-045-browser");
 let checks = 0, axeRuns = 0;
 const ok = (label, value) => { assert.ok(value, label); checks++; };
 const { server, port } = await startServer("out", 0);
 const base = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium", args: ["--no-sandbox"] });
+const browser = await launchBrowser();
 function htmlPaths(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? htmlPaths(join(dir, entry.name)) : entry.name.endsWith(".html") ? [join(dir, entry.name)] : []);
 }
@@ -82,8 +82,8 @@ try {
     ok(`${tag}: keyboard reaches footer`, await footer.evaluate((el) => el === document.activeElement));
     ok(`${tag}: focus visible`, await footer.evaluate((el) => { const s = getComputedStyle(el); return el.matches(":focus-visible") && s.outlineStyle !== "none" && s.outlineWidth !== "0px"; }));
     const other = loc === "en" ? "ar" : "en";
-    // The language switch lives in the side menu (phone drawer) and the desktop sidebar, not in the top bar.
-    ok(`${tag}: no language switch in the top bar`, (await page.locator(".site-topbar .language-switcher").count()) === 0);
+    // RAD-069B1: top bar keeps the language switch on desktop (>=1024px); phone uses the drawer menu.
+    ok(`${tag}: top bar language switch visibility matches viewport`, (await page.locator(".site-topbar .language-switcher").first().isVisible()) === (width >= 1024));
     if (await page.getByTestId("menu-toggle").isVisible()) await page.getByTestId("menu-toggle").click();
     await page.locator(`.language-switcher a[lang="${other}"]:visible`).click();
     await page.getByRole("heading", { level: 1, name: messages[other].credits.title }).waitFor();
@@ -103,13 +103,12 @@ try {
     for (const file of practicePaths) {
       const path = file.slice(3, -5);
       await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
-      // Phone: the case-details sheet opens once on load; close it with "Start" before using the controls.
-      const caseSheet = page.getByRole("dialog", { name: m.workspace.caseDetails });
-      if (await caseSheet.isVisible()) await caseSheet.getByRole("button", { name: m.workspace.startCase, exact: true }).click();
+      await startPractice(page, m);
       await page.getByRole("button", { name: m.console.expose, exact: true }).click();
       await page.locator("#result-heading").waitFor();
-      const credit = page.locator('section[aria-labelledby="result-heading"] figure figcaption');
+      const credit = page.locator('section[aria-labelledby="result-heading"] figure:has([data-testid="radiograph"]) > figcaption');
       ok(`${tag}/${path}: credit displayed`, await credit.isVisible());
+      await credit.getByRole("button", { name: m.result.aboutImage, exact: true }).click();
       ok(`${tag}/${path}: existing credit and footer`, (await credit.innerText()).length > 50 && await page.locator(`footer a[href="/${loc}/credits"]`).count() === 1);
       await audit(page, `${tag}${path}/result`);
       if (path.includes("chest-ap")) ok(`${tag}: original NIH citation retained`, (await credit.innerText()).includes("3462-3471"));

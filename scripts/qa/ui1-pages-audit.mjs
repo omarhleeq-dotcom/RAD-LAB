@@ -1,21 +1,21 @@
 // UI-1 pages audit (RAD-066 + language switch placement): login, library, terms, credits, account and the side menu, EN/AR x 390/1440.
 // Local static export only, synthetic mocked account, no hosted preview. Needs a pilot-enabled export with a synthetic Supabase origin:
 //   NEXT_PUBLIC_SUPABASE_URL=https://abcdefghijklmnop.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_synthetic_public_key npm run build:pages
-//   node scripts/qa/ui1-pages-audit.mjs   (CHROMIUM=/path/to/chromium if /usr/bin/chromium is missing)
+//   node scripts/qa/ui1-pages-audit.mjs   (CHROMIUM=/path/to/chromium to override Playwright's Chromium)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chromium } from "playwright";
+import { CORS_HEADERS, fulfillShellRpc, launchBrowser, readConsentVersion } from "./browser-env.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 const messages = Object.fromEntries(["en", "ar"].map((l) => [l, JSON.parse(readFileSync(`messages/${l}.json`, "utf8"))]));
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const consent = readFileSync("src/features/pilot/consent.ts", "utf8").match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const supa = "https://abcdefghijklmnop.supabase.co";
 const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-10-15T00:00:00Z" };
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
 const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, role: "authenticated", aud: "authenticated", exp: 4102444800 })}.sig`, refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user };
 const { server, port } = await startServer("out", 0);
 const base = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium", args: ["--no-sandbox"] });
+const browser = await launchBrowser();
 let checks = 0, audits = 0;
 const ok = (v, label) => { assert.ok(v, label); checks++; };
 async function setup(signedIn, status, consentVersion, name, width) {
@@ -27,11 +27,11 @@ async function setup(signedIn, status, consentVersion, name, width) {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === base) return route.continue();
     assert.equal(url.origin, supa);
-    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify({ status, role: "participant", participant_code: "P-test", consent_version: consentVersion, display_name: name }) });
-    if (url.pathname === "/rest/v1/events" || url.pathname.startsWith("/rest/v1/rpc/")) return route.fulfill({ status: 201, headers, contentType: "application/json", body: "{}" });
-    return route.fulfill({ status: 200, headers, contentType: "application/json", body: "[]" });
+    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ status: 200, headers: CORS_HEADERS, contentType: "application/json", body: JSON.stringify({ status, role: "participant", participant_code: "P-test", consent_version: consentVersion, display_name: name }) });
+    const handled = fulfillShellRpc(route, req, url);
+    if (handled) return handled;
+    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    return route.fulfill({ status: 200, headers: CORS_HEADERS, contentType: "application/json", body: "[]" });
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
