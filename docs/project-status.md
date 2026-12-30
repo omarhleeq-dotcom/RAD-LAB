@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 485,
-  "updated_at": "2026-12-26T17:49:54.533Z",
+  "revision": 486,
+  "updated_at": "2026-12-30T19:42:28.855Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -221,8 +221,8 @@
       "title": "تحضير الإصدار: لافتة المعاينة، تدقيق الرخص التجاري، صفحة الاعتمادات، قراءة المصادر المتبقية",
       "status": "planned",
       "priority": "low",
-      "description": "تحضير الإصدار بعد X-ray v1: لافتة المعاينة تبقى حتى الإصدار (قرار 2026-10-24)، تدقيق الرخص، قراءة O4/O26، ومراجعة Cloudflare Access قبل أي إصدار تجاري. الاعتمادات في RAD-045؛ NIH في RAD-038. لا يبدأ تلقائيًا.",
-      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03",
+      "description": "أُنجز منها: الاعتمادات (RAD-045)، وقراءة NIH وتحديث نص /credits (RAD-038)، وCode Health (RAD-094/096/113). المتبقي قبل أي إصدار عام/تجاري: قرار لافتة المعاينة، تدقيق الرخص التجاري (شاملًا NIH غير الرسمية وO100)، قراءة O4/O26، ومراجعة Cloudflare Access.",
+      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/DECISIONS.md#credits-nih-rad023-2026-12-30",
       "waiting_on": "owner",
       "done_when": "صفوف الفئة (ب) في تدقيق2026-11-02 (D7): اللافتة بقرار، NIH، O4، O26، Cloudflare Access، الرخص التجارية، Code Health."
     },
