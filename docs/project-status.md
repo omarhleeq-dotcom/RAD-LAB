@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 486,
-  "updated_at": "2026-12-30T19:42:28.855Z",
+  "revision": 487,
+  "updated_at": "2026-12-30T20:26:08.308Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -528,11 +528,12 @@
     {
       "id": "RAD-057",
       "title": "تحسين الواجهة بصريًا: الرسوم والألوان والخطوط",
-      "status": "deferred",
+      "status": "in_progress",
       "priority": "low",
-      "description": "التلميع مؤجل بعد RAD-062؛ يشمل بقايا RAD-074 §7 وRAD-077 والملاحظات البصرية لـRAD-069. قائمة UI/QA المفصلة وحالة phone-navigation في تقرير قبول2026-10-30 §3؛ CLN-028 قبل إعادة رسم مشهد. لا استثناء بصمات أو تغيير اختبارات مأذون بهذا النقل.",
-      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog",
-      "defer_reason": "قرار المالك: التلميع المتبقي بعد RAD-062 وقبل RAD-063 (البند 8 معدّلًا بقرار جرد الواجهة F9)."
+      "description": "أُنجز جرد الخطوة 2 لـQA في RAD-057_QA_INVENTORY_2026-12-30.md: فُصل ما أُصلح عن 6 بقايا أدوات تحتاج إصلاحًا (CONSENT_VERSION في 17 سكربتًا، smoke، credits-audit، result-marker، ومشغّل Chromium/RPC). ينتظر اعتماد المالك لنطاق 2b قبل التلميع البصري، دون مساس بالبصمات.",
+      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ docs/DECISIONS.md#rad057-qa-inventory-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_INVENTORY_2026-12-30.md",
+      "waiting_on": "owner",
+      "done_when": "إتمام إصلاحات QA المعتمدة والتلميع البصري لـPractice بتحقق EN/AR 390/1440 وقبول المالك، دون كسر البصمات أو التجميد."
     },
     {
       "id": "RAD-058",
