@@ -141,9 +141,9 @@ section[aria-labelledby="pos-heading"] svg:is([role="group"], [role="img"]) text
   font-family: "RAD Inter", "RAD Arabic", "Segoe UI", sans-serif;
   line-height: 1.6;
 }
-.site-chrome:lang(ar), .platform-page:lang(ar) { font-family: "RAD Arabic", "RAD Inter", Tahoma, sans-serif; }
+.site-chrome:lang(ar), .platform-page:lang(ar), .site-chrome [lang="ar"], .platform-page [lang="ar"] { font-family: "RAD Arabic", "RAD Inter", Tahoma, sans-serif; }
 .site-chrome :focus-visible, .platform-page :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
-.site-layout { background: var(--color-paper); min-height: 100dvh; }
+.site-layout { display: flex; flex-direction: column; background: var(--color-paper); min-height: 100dvh; }
 .site-header { padding-block-start: var(--site-bar-height, 4.75rem); position: relative; z-index: 20; background: var(--color-panel); border-bottom: 1px solid var(--color-line); }
 .site-topbar { position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 30; background: var(--color-panel); border-bottom: 1px solid var(--color-line); flex-wrap: wrap; min-height: 4.75rem; padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .site-brand-group, .site-top-actions { display: flex; align-items: center; gap: .75rem; }
@@ -161,16 +161,17 @@ section[aria-labelledby="pos-heading"] svg:is([role="group"], [role="img"]) text
 .site-nav > a:hover { background: var(--color-paper); }
 .site-nav > a[aria-current] { background: var(--platform-soft); color: var(--color-brand-strong); font-weight: 600; box-shadow: inset 3px 0 var(--color-brand); }
 [dir="rtl"] .site-nav > a[aria-current] { box-shadow: inset -3px 0 var(--color-brand); }
-.nav-planned { color: var(--color-muted); }
+.nav-planned { color: var(--color-muted); flex-wrap: wrap; gap: .35rem .5rem; padding: .65rem .7rem; }
+.nav-planned > span { min-width: 0; }
 .sidebar-language { margin-block-start: 1.25rem; padding-inline: .8rem; }
 .nav-signout { margin-block-start: 1rem; min-height: 50px; padding: .7rem .8rem; border: 0; border-block-start: 1px solid var(--color-line); border-radius: .75rem; background: transparent; display: flex; align-items: center; gap: .65rem; font: inherit; font-size: .9375rem; color: var(--color-ink); cursor: pointer; text-align: start; }
 .nav-signout:hover { background: var(--color-paper); }
 .site-layout[data-standalone] .site-main, .site-layout[data-standalone] .site-footer { margin-inline-start: 0; }
 /* Keyboard-only hints mean nothing on touch screens. */
 @media (hover: none) and (pointer: coarse) { .keyboard-hint { display: none; } }
-.nav-planned small { margin-inline-start: auto; border: 1px solid var(--color-line); padding: .1rem .35rem; border-radius: 1rem; font-size: .875rem; white-space: nowrap; }
+.nav-planned small { margin-inline-start: auto; flex-shrink: 0; border: 1px solid var(--color-line); padding: .15rem .45rem; border-radius: 1rem; font-size: .75rem; line-height: 1.25; white-space: nowrap; }
 .site-main, .site-footer { margin-inline-start: 15.5rem; }
-.site-main { min-width: 0; }
+.site-main { flex: 1 0 auto; min-width: 0; }
 .site-footer { border-top: 1px solid var(--color-line); background: var(--color-panel); padding: 1rem 1.5rem; font-size: .875rem; }
 .site-footer p { max-width: 80rem; margin-inline: auto; }
 .site-footer a { color: var(--color-brand); text-decoration: underline; display: inline-flex; min-height: 44px; align-items: center; margin-inline-start: .6rem; }
@@ -350,3 +351,20 @@ html { scroll-padding-block-start: calc(var(--site-bar-height, 4.75rem) + .75rem
 :root[data-theme="dark"] .bg-brand.text-white, :root[data-theme="dark"] .bg-brand .text-white, :root[data-theme="dark"] .focus\:bg-brand:focus { color: var(--color-on-brand); }
 :root[data-theme="dark"] .bg-signal.text-ink { color: var(--color-on-signal); }
 :root[data-theme="dark"] .ring-white { --tw-ring-color: var(--color-panel); }
+
+/* RAD-057 Step 3: Practice visual polish (CSS-only; preserves all scene-dom hashes, result text, radiograph, and dark console colours). */
+[data-phone-app] input[type="range"] { height: 1.5rem; min-height: 24px; }
+.site-layout:not([data-workspace]) .site-main { font-family: "RAD Inter", "RAD Arabic", "Segoe UI", sans-serif; line-height: 1.6; }
+.site-layout:not([data-workspace]) .site-main:lang(ar) { font-family: "RAD Arabic", "RAD Inter", Tahoma, sans-serif; }
+.category-soon { font-size: .75rem; line-height: 1.25; padding: .2rem .55rem; white-space: nowrap; }
+.exam-card, .home-action, .category-choice, .saved-exam-card, .overall-card, .platform-case { transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+.exam-card:hover, .home-action:hover { border-color: var(--color-brand); }
+.home-action:hover { background: var(--hover-tint); }
+.platform-page .platform-case a { display: inline-flex; min-height: 44px; align-items: center; }
+.saved-exam-card { background: var(--color-panel); }
+.training-intro { align-items: center; }
+.training-intro > div > button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+[data-testid="credit-entry"] { background: var(--color-panel); border-radius: .85rem; padding: 1.15rem; }
+[data-testid="credit-entry"] dt { color: var(--color-muted); font-size: .75rem; letter-spacing: .02em; }
+[data-testid="credits-notice"], [data-testid="terms-draft"] { background: var(--notice-bg); border-color: var(--notice-line); color: var(--notice-fg); border-radius: .75rem; padding: .75rem 1rem; }
+.site-layout:not([data-workspace]) .site-main p.border-line.bg-paper:not([data-testid="credits-notice"]) { background: var(--color-panel); border-radius: .75rem; padding: .85rem 1rem; }
