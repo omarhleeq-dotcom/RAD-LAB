@@ -1,16 +1,16 @@
-# التسليم الحالي — بعد الجزء A والخطوة 3 البصرية لـ RAD-057
+# التسليم الحالي — إغلاق RAD-057 وتدقيق جاهزية Assess
 اقرأ [تعليمات العمل](../AGENTS.md)، ثم `npm run docs:context` و`npm run status:summary`. [الحالة](project-status.md) مصدر المهام الوحيد.
 
 ## ملخص الحالة
-- **الاتجاه الحالي:** Practice حيّ ومستقر؛ أُنجز A وB في [التقرير](archive/reports/2026-12/RAD-057_VISUAL_POLISH_2026-12-31.md) دون مساس بالطب.
-- **ينتظر المالك:** فحص الهاتف لإغلاق `RAD-057` (مع إيقاف تغميق المتصفح التلقائي)، أو قرارات `RAD-023`؛ Assess مؤجل.
-- **ينتظر مراجِعًا:** المراجعات المستقلة لنموذج Assess في RAD-056 (عبر RAD-063).
+- **الاتجاه الحالي:** Practice مستقر بعد `RAD-057`؛ `Assess` للتخطيط فقط ([التدقيق](archive/reports/2027-01/ASSESS_READINESS_AUDIT_2027-01-01.md)).
+- **ينتظر المالك:** قرارات [التدقيق](archive/reports/2027-01/ASSESS_READINESS_AUDIT_2027-01-01.md#owner-decisions) لتحديث `P7`، أو `RAD-023`.
+- **ينتظر مراجِعًا:** المراجعات المستقلة (`O108`) لنموذج Assess في `RAD-056` (عبر `RAD-063`).
 - **مرجع Git:** `npm run docs:context`. حالة المهام وأدلتها في [السجل](project-status.md).
-- **مخاطر معلنة:** شروط NIH (FAQ Q04) لـ A-008 ليست SPDX/CC رسمية وتبقى لـ RAD-023؛ حدود O91 لـ A-038 معلنة دون مصادقة سريرية.
+- **مخاطر معلنة:** `launch_gate` بعد `Test 3` غير متحققة قبل `P7`؛ NIH لـ`A-008` غير SPDX/CC (`RAD-023`)؛ حدود `O91` لـ`A-038`.
 
 ## المتابعة
-سُلّمت الصور الـ3 والتلميع البصري وفق [القرار](DECISIONS.md#rad057-step3-owner-2026-12-31)؛ بعد فحص المالك تُغلق `RAD-057` إلى `done`.
-تبقى RAD-063 و[تجميد الصور والفحوص](DECISIONS.md#exam-freeze-current) وتأجيل Assess وقاعدة [D2](DECISIONS.md#workflow-owner-2026-11-01) وتأجيل 047b.4 سارية.
+أُغلقت `RAD-057` ([القرار](DECISIONS.md#rad057-closed-assess-prep-owner-2027-01-01))؛ التالي تحديث دليل `P7` (توثيق فقط) بعد القرارات.
+تبقى `P7` و`RAD-063` و[التجميد](DECISIONS.md#exam-freeze-current) و[D2](DECISIONS.md#workflow-owner-2026-11-01) وتأجيل `047b.4` سارية.
 
 ## الإغلاقات المعلقة
 
