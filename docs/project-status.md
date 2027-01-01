@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 492,
-  "updated_at": "2027-01-01T15:40:00.000Z",
+  "revision": 493,
+  "updated_at": "2027-01-01T15:52:00.000Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -951,12 +951,12 @@
     {
       "id": "RAD-105",
       "title": "برنامج امتحانات Assess الذاتية: نوافذ المشرف والعامل الآلي والتحقق التلقائي",
-      "status": "review",
-      "waiting_on": "owner",
+      "status": "done",
       "priority": "high",
-      "description": "تفعيل جزئي حي 2027-01-01: r3 وenforcing/advance وجدولة 5د وتصحيح Test 3 تلقائيًا (graded=1، علامة محجوبة؛ [التقرير](archive/reports/2027-01/ASSESS_P7_LIVE_PARTIAL_2027-01-01.md)). المتبقي: علامة ظاهرة، بقية المسارات، إيقاف/استئناف، تنبيهات/إشعارات، وإيصال النسخة.",
-      "source_ref": "docs/DECISIONS.md#assess-self-service-backup-deferred-owner-2026-11-06؛ docs/archive/reports/2026-11/ASSESS_SELF_SERVICE_S4_AMENDMENT_2026-11-06.md؛ docs/DECISIONS.md#assess-p7-readiness-owner-2027-01-01؛ docs/archive/reports/2027-01/ASSESS_P7_RUNBOOK_SYNC_2027-01-01.md؛ docs/DECISIONS.md#assess-p7-live-partial-owner-2027-01-01؛ docs/archive/reports/2027-01/ASSESS_P7_LIVE_PARTIAL_2027-01-01.md",
-      "done_when": "ترقية مراجعة ومدمجة، ثم دليل P7 للجدولة والتصحيح الآلي للمسارات الثلاثة، والإيقاف والاستئناف والتنبيهات والنسخ الاحتياطي."
+      "description": "أُغلقت بقرار المالك 2027-01-01 بعد تشغيل r3 والتصحيح الآلي وظهور العلامة؛ الدليل في completion_evidence.",
+      "source_ref": "docs/DECISIONS.md#assess-self-service-backup-deferred-owner-2026-11-06؛ docs/archive/reports/2026-11/ASSESS_SELF_SERVICE_S4_AMENDMENT_2026-11-06.md؛ docs/DECISIONS.md#assess-p7-readiness-owner-2027-01-01؛ docs/archive/reports/2027-01/ASSESS_P7_RUNBOOK_SYNC_2027-01-01.md؛ docs/DECISIONS.md#assess-p7-live-partial-owner-2027-01-01؛ docs/archive/reports/2027-01/ASSESS_P7_LIVE_PARTIAL_2027-01-01.md؛ docs/DECISIONS.md#rad105-owner-closure-2027-01-01؛ docs/archive/reports/2027-01/RAD-105_OWNER_CLOSURE_2027-01-01.md",
+      "done_when": "ترقية مراجعة ومدمجة، ثم دليل P7 للجدولة والتصحيح الآلي للمسارات الثلاثة، والإيقاف والاستئناف والتنبيهات والنسخ الاحتياطي.",
+      "completion_evidence": "دُمجت #242 و#260/#261؛ شُغّل r3 حيًا 2027-01-01 (enforcing/advance، seq 5→7→51، جدولة 5د، graded=1) وأكّد المالك ظهور العلامة وأمر بالإغلاق مع تسجيل الفجوات المقبولة وبقاء النسخة/O108 في RAD-063 (docs/DECISIONS.md#rad105-owner-closure-2027-01-01، docs/archive/reports/2027-01/RAD-105_OWNER_CLOSURE_2027-01-01.md)."
     },
     {
       "id": "RAD-106",
