@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 493,
-  "updated_at": "2027-01-01T15:52:00.000Z",
+  "revision": 494,
+  "updated_at": "2027-01-01T16:04:00.000Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -222,7 +222,7 @@
       "status": "planned",
       "priority": "low",
       "description": "أُنجز منها: الاعتمادات (RAD-045)، وقراءة NIH وتحديث نص /credits (RAD-038)، وCode Health (RAD-094/096/113). المتبقي قبل أي إصدار عام/تجاري: قرار لافتة المعاينة، تدقيق الرخص التجاري (شاملًا NIH غير الرسمية وO100)، قراءة O4/O26، ومراجعة Cloudflare Access.",
-      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/DECISIONS.md#credits-nih-rad023-2026-12-30",
+      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/DECISIONS.md#credits-nih-rad023-2026-12-30؛ docs/archive/reports/2027-01/ACTIVE_TASKS_READINESS_2027-01-01.md",
       "waiting_on": "owner",
       "done_when": "صفوف الفئة (ب) في تدقيق2026-11-02 (D7): اللافتة بقرار، NIH، O4، O26، Cloudflare Access، الرخص التجارية، Code Health."
     },
@@ -589,7 +589,7 @@
       "status": "planned",
       "priority": "high",
       "description": "آخر خطوة بعد دمج #96 واكتمال المراحل: نسخة احتياطية شاملة واستعادة مجربة، ومراجعات O108 والمصادر والتراخيص والطبي وMarker. بقرار المالك 2026-10-22.",
-      "source_ref": "docs/DECISIONS.md#assess-authoring-owner-2026-10-22؛ docs/DECISIONS.md#assess-retention-original-no-backup-2026-10-20",
+      "source_ref": "docs/DECISIONS.md#assess-authoring-owner-2026-10-22؛ docs/DECISIONS.md#assess-retention-original-no-backup-2026-10-20؛ docs/O108_REVIEW_PACKET.md؛ docs/archive/reports/2027-01/ACTIVE_TASKS_READINESS_2027-01-01.md",
       "waiting_on": "owner",
       "done_when": "نسخة احتياطية شاملة واستعادة مجربة، ومراجعات O108 والمصادر والتراخيص والطبي وMarker بعد اكتمال المراحل."
     },
