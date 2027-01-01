@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 489,
-  "updated_at": "2026-12-31T07:38:18.372Z",
+  "revision": 490,
+  "updated_at": "2027-01-01T01:41:58.852Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -528,12 +528,12 @@
     {
       "id": "RAD-057",
       "title": "تحسين الواجهة بصريًا: الرسوم والألوان والخطوط",
-      "status": "review",
+      "status": "done",
       "priority": "low",
-      "description": "أُنجز الجزء A (إعادة التقاط 3 صور ذهبية، smoke.mjs 198/198) والجزء B (تلميع globals.css و404 الثنائية اللغة، منزلقات 24px بصفر تحذيرات a11y، وتطابق بكسلات 100% بين الثيمين)؛ بانتظار فحص المالك على الهاتف لإغلاق RAD-057.",
-      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ docs/DECISIONS.md#rad057-qa-inventory-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_INVENTORY_2026-12-30.md؛ docs/DECISIONS.md#rad057-qa-repair-2b-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_REPAIR_2B_2026-12-30.md؛ docs/DECISIONS.md#rad057-step3-owner-2026-12-31؛ docs/archive/reports/2026-12/RAD-057_VISUAL_POLISH_2026-12-31.md",
-      "waiting_on": "owner",
-      "done_when": "إتمام إصلاحات QA المعتمدة والتلميع البصري لـPractice بتحقق EN/AR 390/1440 وقبول المالك، دون كسر البصمات أو التجميد."
+      "description": "أُنجز التلميع البصري لـPractice والصور الـ3 (#280/#281) بقبول فحص الهاتف؛ الدليل في completion_evidence.",
+      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ docs/DECISIONS.md#rad057-qa-inventory-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_INVENTORY_2026-12-30.md؛ docs/DECISIONS.md#rad057-qa-repair-2b-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_REPAIR_2B_2026-12-30.md؛ docs/DECISIONS.md#rad057-step3-owner-2026-12-31؛ docs/archive/reports/2026-12/RAD-057_VISUAL_POLISH_2026-12-31.md؛ docs/DECISIONS.md#rad057-closed-assess-prep-owner-2027-01-01",
+      "done_when": "إتمام إصلاحات QA المعتمدة والتلميع البصري لـPractice بتحقق EN/AR 390/1440 وقبول المالك، دون كسر البصمات أو التجميد.",
+      "completion_evidence": "دُمج #280 (22c1b4b) و#281 (f3b4811) على main؛ نجح CI (53068103465) وDeploy Pages (53068103522). إفادة المالك الصريحة: owner phone check on deployed main, 2027-01-01 (EN/AR × داكن/فاتح، بعد إيقاف تغميق المتصفح التلقائي)؛ الوكيل لم يفحص الهاتف. التقرير docs/archive/reports/2026-12/RAD-057_VISUAL_POLISH_2026-12-31.md وقرار الإغلاق docs/DECISIONS.md#rad057-closed-assess-prep-owner-2027-01-01."
     },
     {
       "id": "RAD-058",
