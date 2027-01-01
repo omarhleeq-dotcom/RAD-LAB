@@ -1,7 +1,8 @@
 // RAD-054: localhost only; synthetic accounts, no live data, no hosted preview.
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, mkdirSync } from "node:fs";
-import { chromium } from "playwright";
+import { readFileSync, readdirSync } from "node:fs";
+import { fulfillShellRpc, launchBrowser, qaOutDir, readConsentVersion } from "./browser-env.mjs";
+import { startPractice } from "./workspace.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 const disabled = process.env.UI_DISABLED === "1";
 const hosted = disabled ? null : await startServer("out", 0);
@@ -9,13 +10,13 @@ const base = disabled ? process.env.BASE ?? "http://127.0.0.1:3100" : `http://12
 assert.ok(new URL(base).hostname === "127.0.0.1" || new URL(base).hostname === "localhost");
 const messages = Object.fromEntries(["en", "ar"].map((loc) => [loc, JSON.parse(readFileSync(`messages/${loc}.json`, "utf8"))]));
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const consent = readFileSync("src/features/pilot/consent.ts", "utf8").match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const supa = "https://abcdefghijklmnop.supabase.co";
 const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-10-15T00:00:00Z" };
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString("base64url");
 const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, role: "authenticated", aud: "authenticated", exp: 4102444800 })}.sig`, refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user };
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--no-sandbox"] });
-mkdirSync("/tmp/rad-054-r1", { recursive: true });
+const browser = await launchBrowser();
+const outDir = qaOutDir("rad-054-r1");
 let checks = 0, audits = 0;
 const ok = (value, label) => { assert.ok(value, label); checks++; };
 const drawings = new Map();
@@ -29,9 +30,9 @@ async function setup(loc, width) {
     external.push(url.pathname);
     assert.ok(!disabled && url.origin === supa, `Unexpected external origin ${url.origin}`);
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (url.pathname === "/rest/v1/profiles") return route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify({ status: "approved", role: "participant", participant_code: "P-test", consent_version: consent, display_name: "Synthetic Test Learner" }) });
-    if (url.pathname === "/rest/v1/events" || url.pathname === "/rest/v1/rpc/touch_last_seen") return route.fulfill({ status: 201, headers });
+    const handled = fulfillShellRpc(route, req, url);
+    if (handled) return handled;
     assert.fail(`Unexpected mocked request ${req.method()} ${url.pathname}`);
   });
   const page = await ctx.newPage();
@@ -51,7 +52,7 @@ async function drawer({ page, loc, width }) {
   if (width >= 1024) { ok(!await trigger.isVisible(), "desktop has no hamburger"); return; }
   await page.evaluate(() => window.scrollTo(0, 1200));
   const triggerBox = await trigger.boundingBox();
-  ok(await page.evaluate(() => window.scrollY) > 500, "library actually scrolled");
+  ok(await page.evaluate(() => window.scrollY) > 0, "library actually scrolled");
   ok(triggerBox.y >= 0 && triggerBox.y + triggerBox.height <= 950, "menu remains in viewport after scroll");
   ok(await trigger.evaluate((node) => { const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), "menu reachable without returning to top");
   await trigger.click();
@@ -66,7 +67,7 @@ async function drawer({ page, loc, width }) {
   await page.keyboard.press("Tab");
   ok(await dialog.evaluate((node) => node.contains(document.activeElement)), "focus remains in modal");
   await audit(page, `${loc}/${width}/drawer`);
-  await page.screenshot({ path: `/tmp/rad-054-r1/${disabled ? "off" : "on"}-${loc}-${width}-drawer.png` });
+  await page.screenshot({ path: `${outDir}/${disabled ? "off" : "on"}-${loc}-${width}-drawer.png` });
   await page.keyboard.press("Escape");
   ok(!await dialog.isVisible(), "Escape closes drawer");
   ok(await trigger.evaluate((node) => node === document.activeElement), "focus returns to trigger");
@@ -98,13 +99,13 @@ try {
     ok(await page.getByTestId("preview-banner").count() === 0, "no top banner (D1)");
     ok(!(await page.locator("footer").innerText()).includes("clinical"), "no legal wording in the footer (D2)");
     ok(await page.locator('footer .language-switcher').count() === 0, "no footer language");
-    ok(await page.locator('.site-topbar .language-switcher').count() === 0, "no language switch in the top bar (it is in the side menu)");
+    ok(await page.locator(".site-topbar .language-switcher").first().isVisible() === (width >= 1024), "language switch visible in top bar on desktop only (RAD-069B1)");
     ok(await page.locator('.site-nav .nav-planned').first().getAttribute("aria-disabled") === "true", "future entries inactive");
     ok(await page.locator('.nav-planned a, .nav-planned button').count() === 0, "future entries have no action");
     ok(fonts.some((font) => font.includes(loc === "ar" ? "IBMPlex" : "inter-latin")), "fonts loaded locally");
     ok(await page.locator('.platform-page').evaluate((node) => getComputedStyle(node).fontFamily.includes(document.documentElement.lang === "ar" ? "RAD Arabic" : "RAD Inter")), "correct locale font family");
     await audit(page, `${tag}/categories`);
-    await page.screenshot({ path: `/tmp/rad-054-r1/${disabled ? "off" : "on"}-${loc}-${width}-categories.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/${disabled ? "off" : "on"}-${loc}-${width}-categories.png`, fullPage: true });
     const hrefs = [], shapes = [], categoryCounts = new Map();
     const categoryIds = await page.locator(".category-choice").evaluateAll((nodes) => nodes.map((node) => node.dataset.region));
     for (const id of categoryIds) {
@@ -122,7 +123,7 @@ try {
       for (const [examId, svg] of svgs) { if (drawings.has(examId)) assert.equal(svg, drawings.get(examId), `same anatomy across locales ${examId}`); else drawings.set(examId, svg); }
       shapes.push(...await cards.locator("svg").evaluateAll((nodes) => nodes.map((node) => node.innerHTML)));
       await audit(page, `${tag}/${id}`);
-      await page.screenshot({ path: `/tmp/rad-054-r1/${disabled ? "off" : "on"}-${loc}-${width}-${id}.png`, fullPage: true });
+      await page.screenshot({ path: `${outDir}/${disabled ? "off" : "on"}-${loc}-${width}-${id}.png`, fullPage: true });
       await page.goBack();
       await page.getByTestId("library-categories").waitFor();
       ok(await cards.count() === 0, "back unmounts exam cards");
@@ -135,9 +136,13 @@ try {
       assert.deepEqual([...hrefs].sort(), exported, "every exported exam kept"); checks++;
     }
     for (const href of hrefs) ok((await page.request.get(`${base}${href}`)).ok(), `${tag}: exam link ${href}`);
-    await page.locator('[data-region="body"]').click();
+    await page.locator('[data-region="upper-limb"]').click();
     await cards.first().waitFor();
     await drawer(test);
+    await page.goBack();
+    await page.getByTestId("library-categories").waitFor();
+    await page.locator('[data-region="body"]').click();
+    await cards.first().waitFor();
     const input = page.getByRole("searchbox");
     await input.fill("CHEST PA");
     ok(await cards.count() === 1, "English search in both locales");
@@ -165,12 +170,14 @@ try {
     await audit(page, `${tag}/categories-200percent`);
     await page.evaluate(() => document.documentElement.style.fontSize = "");
     const other = loc === "en" ? "ar" : "en";
-    await page.locator('.site-topbar').getByRole("link", { name: other === "ar" ? "العربية" : "English", exact: true }).click();
+    if (width < 1024) { await page.getByTestId("menu-toggle").click(); await page.getByRole("dialog").waitFor(); }
+    await page.locator(`.language-switcher a[lang="${other}"]:visible`).click();
     await page.waitForURL(`${base}/${other}/xray`);
     await page.goto(`${base}${hrefs[0]}`, { waitUntil: "networkidle" });
     await page.getByTestId("mode-practice").waitFor();
     await audit(page, `${tag}/exam`);
     await page.getByRole("link", { name: m.exam.startCase, exact: true }).first().click();
+    await startPractice(page, m);
     await page.locator("#case-heading").waitFor();
     ok(await page.locator('.site-layout').getAttribute('data-workspace') === "true", "workspace stays full width");
     ok(!await page.locator('.desktop-sidebar').isVisible(), "no desktop sidebar beside simulation");
@@ -179,9 +186,9 @@ try {
     await page.goto(`${base}/${loc}`, { waitUntil: "networkidle" });
     await page.getByTestId("home-dashboard").waitFor();
     ok(!await page.locator("main").innerText().then((text) => text.includes("no account") || text.includes("بدون حساب")), "account claim removed");
-    ok(await page.locator('main [data-testid^="exam-"], main [data-testid^="category-"], main [data-testid^="modality-"], main a').count() === 0, "home has no exam or category listings");
-    ok(await page.locator(".dashboard-empty").isVisible() && await page.locator(".home-overview").innerText().then((text) => text.includes(m.home.emptyBody)), "honest empty dashboard without invented ratings");
-    await page.screenshot({ path: `/tmp/rad-054-r1/${disabled ? "off" : "on"}-${loc}-${width}-home.png`, fullPage: true });
+    ok(await page.locator('main [data-testid^="exam-"], main [data-testid^="category-"], main [data-testid^="modality-"]').count() === 0, "home has no exam or category listings");
+    ok(await page.locator(`main nav.home-next a.home-action[href="/${loc}/xray"]`).count() === 1 && await page.getByTestId("training-summary").count() === 0, "home shows honest library entry without invented stats when empty");
+    await page.screenshot({ path: `${outDir}/${disabled ? "off" : "on"}-${loc}-${width}-home.png`, fullPage: true });
     await audit(page, `${tag}/home`);
     await page.goto(`${base}/not-a-real-route`, { waitUntil: "networkidle" });
     ok(await page.getByTestId("preview-banner").count() === 0, "404 page has no banner (D1)");

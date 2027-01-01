@@ -8,7 +8,8 @@
 // network request is same-origin and nothing logs a console / CSP error; then the real-UI scenario runner
 // (scripts/qa/run-matrix.mjs, incl. golden-image comparison) for one fully correct exam and one exam with critical
 // findings on a mobile viewport in both languages.
-import { chromium } from "playwright";
+import { launchBrowser, qaOutDir, resolveChromiumPath } from "../qa/browser-env.mjs";
+import { startPractice } from "../qa/workspace.mjs";
 import { spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -45,7 +46,7 @@ for (const loc of ["en", "ar"]) {
 }
 
 // 2. Pages in a mobile browser, both languages.
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ["--no-sandbox"] } : {});
+const browser = await launchBrowser();
 for (const loc of ["en", "ar"]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: loc === "ar" ? "ar" : "en-US" });
   const page = await ctx.newPage();
@@ -61,26 +62,37 @@ for (const loc of ["en", "ar"]) {
     ok(`${loc} ${path}: html lang/dir`, (await page.getAttribute("html", "lang")) === loc && (await page.getAttribute("html", "dir")) === (loc === "ar" ? "rtl" : "ltr"));
     ok(`${loc} ${path}: no horizontal overflow at 390 px`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
-  // Navigation: home → modality → exam → Practice, breadcrumb back, refresh on a deep link.
+  // Navigation: home → X-ray library categories → exam → Practice, phone back link, refresh on a deep link.
   const m = msgs[loc];
   await page.goto(`${BASE}/${loc}`, { waitUntil: "networkidle" });
-  ok(`${loc}: home lists X-ray as a link and CT / MRI / Ultrasound as coming soon (no links)`,
-    (await page.locator('[data-testid="modality-xray"] a').count()) === 1 &&
-    (await Promise.all(["ct", "mri", "us"].map(async (id) => (await page.locator(`[data-testid="modality-${id}"] a`).count()) === 0 && (await page.locator(`[data-testid="modality-${id}"]`).innerText()).includes(m.common.comingSoon))).then((a) => a.every(Boolean))));
-  await page.locator('[data-testid="modality-xray"] a').tap();
+  ok(`${loc}: home renders dashboard with X-ray library link`,
+    (await page.getByTestId("home-dashboard").isVisible()) &&
+    (await page.locator(`main a[href="/${loc}/xray"]`).count()) === 1);
+  await page.locator(`main a[href="/${loc}/xray"]`).tap();
   await page.waitForURL(`**/${loc}/xray`);
   ok(`${loc}: focus moved to <main> after the route change`, await page.evaluate(() => document.activeElement?.id === "main-content"));
+  await page.getByTestId("library-categories").waitFor();
+  ok(`${loc}: library shows planned categories (head, spine) as coming soon without links`,
+    (await Promise.all(["head", "spine"].map(async (id) => {
+      const planned = page.getByTestId(`planned-category-${id}`);
+      return (await planned.locator("a, button").count()) === 0 && (await planned.innerText()).includes(m.common.comingSoon);
+    }))).every(Boolean));
+  await page.locator('[data-region="body"]').tap();
+  await page.getByTestId("library-region-body").waitFor();
   await page.locator('[data-testid="exam-chest-pa-erect"] a').tap();
   await page.waitForURL(`**/${loc}/xray/chest-pa-erect`);
   await page.locator('[data-testid="mode-practice"] a').tap();
   await page.waitForURL(`**/${loc}/xray/chest-pa-erect/practice`);
+  await startPractice(page, m);
   await page.locator("h1").first().waitFor({ state: "visible" });
   ok(`${loc}: Practice workspace loaded (heading + expose button)`, await page.getByRole("button", { name: m.console.expose, exact: true }).count() > 0);
-  await page.locator('nav[aria-label] ol a').nth(1).tap(); // breadcrumb: X-ray
-  await page.waitForURL(`**/${loc}/xray`);
+  await page.getByRole("link", { name: m.workspace.backToLibrary, exact: true }).tap();
+  await page.waitForURL(`**/${loc}/xray#category=body`);
+  await page.getByTestId("library-region-body").waitFor();
   await page.goBack();
   await page.waitForURL(`**/${loc}/xray/chest-pa-erect/practice`);
   await page.reload({ waitUntil: "networkidle" });
+  await startPractice(page, m);
   await page.getByRole("button", { name: m.console.expose, exact: true }).waitFor({ state: "visible" });
   ok(`${loc}: back button + refresh on the Practice deep link keep the workspace`, true);
   // Unknown ?case → in-page not-found; the language switch keeps the query.
@@ -128,7 +140,7 @@ await browser.close();
 // (async spawn: the static server above lives in this process and must keep answering.)
 const status = await new Promise((done) =>
   spawn("node", ["scripts/qa/run-matrix.mjs", "--devices=mobile", "--only=correct,marker-L-wrong-side,motion-none,combo-all-wrong"], {
-    env: { ...process.env, BASE, OUT: process.env.OUT ?? "/tmp/rad-lab-preview-smoke" }, stdio: "inherit",
+    env: { ...process.env, BASE, CHROMIUM: resolveChromiumPath(), OUT: qaOutDir("rad-lab-preview-smoke") }, stdio: "inherit",
   }).on("close", done),
 );
 ok("scenario runner (correct + critical-finding scenarios, mobile, EN + AR)", status === 0, `exit ${status}`);

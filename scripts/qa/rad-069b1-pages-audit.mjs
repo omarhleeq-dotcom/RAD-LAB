@@ -1,14 +1,14 @@
 // Local fixture-only before/after evidence. All external requests are intercepted.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { CORS_HEADERS, fulfillShellRpc, launchBrowser, projectAttemptRow, qaOutDir, readConsentVersion } from './browser-env.mjs';
 import { startServer } from '../preview/serve-out.mjs';
 const stage = process.argv.includes('--before') ? 'before' : 'after';
-const root = process.env.REVIEW_DIR ?? 'docs/review'; mkdirSync(root, {recursive:true});
+const root = qaOutDir('rad-069b1-review', 'REVIEW_DIR');
 const metricsPath = `${root}/rad-069b1-metrics.json`;
 const metrics = existsSync(metricsPath) ? JSON.parse(readFileSync(metricsPath)) : {};
 const messages = Object.fromEntries(['en','ar'].map(l=>[l,JSON.parse(readFileSync(`messages/${l}.json`))]));
-const consent = readFileSync('src/features/pilot/consent.ts','utf8').match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const user = {id:'00000000-0000-0000-0000-000000000001',aud:'authenticated',role:'authenticated',email:'fixture@example.test',app_metadata:{},user_metadata:{},created_at:'2026-10-15T00:00:00Z'};
 const b64 = x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const session = {access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:user.id,role:'authenticated',aud:'authenticated',exp:4102444800})}.sig`,refresh_token:'synthetic',token_type:'bearer',expires_in:3600,expires_at:4102444800,user};
@@ -18,7 +18,7 @@ const rows = totals.map((total,i)=>({id:`00000000-0000-0000-0000-${String(i+10).
 const history = row=>({id:row.id,exam:row.exam_id,case:row.case_id,definition:row.definition_version,comparison:row.comparison_version,engine:row.engine_version,producer:row.producer_version,format:1,time:row.finished_at,result:row.result});
 const summary = {attempts:rows.length,exams:ids.length,latest:rows[0].finished_at,trainees:null};
 const hosted=await startServer('out',0); const base=`http://127.0.0.1:${hosted.port}`;
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/usr/bin/chromium',args:['--no-sandbox']});
+const browser=await launchBrowser();
 const axe=readFileSync('node_modules/axe-core/axe.min.js','utf8');
 let audits=0,checks=0;
 async function audit(page,label){
@@ -36,16 +36,14 @@ try{
  await ctx.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());if(url.origin===base)return route.continue();
   assert.equal(url.origin,'https://abcdefghijklmnop.supabase.co','external service forbidden');
-  const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
-  const json=data=>route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(data)});
-  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  const json=data=>route.fulfill({status:200,headers:CORS_HEADERS,contentType:'application/json',body:JSON.stringify(data)});
+  const handled=fulfillShellRpc(route,req,url,{allowTraining:false,allowAttempts:false});if(handled)return handled;
   if(url.pathname==='/rest/v1/profiles')return json({status:'approved',role:'participant',participant_code:'P-fixture',consent_version:consent,display_name:'Fixture Student Name'});
   if(url.pathname==='/auth/v1/user')return json(user);
-  if(url.pathname==='/rest/v1/attempts'){reads++;assert.equal(url.searchParams.get('user_id'),`eq.${user.id}`);assert.ok(Number(url.searchParams.get('limit'))<=101);if(fixtureMode==='error')return route.fulfill({status:403,headers,contentType:'application/json',body:JSON.stringify({code:'42501'})});return json(fixtureMode==='empty'?[]:rows);}
+  if(url.pathname==='/rest/v1/attempts'){reads++;assert.equal(url.searchParams.get('user_id'),`eq.${user.id}`);assert.ok(Number(url.searchParams.get('limit'))<=101);if(fixtureMode==='error')return route.fulfill({status:403,headers:CORS_HEADERS,contentType:'application/json',body:JSON.stringify({code:'42501'})});const select=url.searchParams.get('select');return json(fixtureMode==='empty'?[]:rows.map(r=>projectAttemptRow(r,select)));}
   if(url.pathname==='/rest/v1/rpc/training_page_v1_with_comparison'){
    const p=req.postDataJSON();return json({version:1,boundary:'2026-10-24T12:00:00Z',summary:p.p_view==='summary'?(fixtureMode==='empty'?{attempts:0,exams:0,latest:null,trainees:null}:summary):null,rows:p.p_view==='summary'?[]:p.p_view==='exams'?ids.map(exam=>({exam,attempts:2,latest:rows.find(r=>r.exam_id===exam).finished_at})):rows.filter(r=>r.exam_id===p.p_exam).map(history),next:null});
   }
-  if(url.pathname==='/rest/v1/events'||url.pathname==='/rest/v1/rpc/touch_last_seen')return json(null);
   throw Error(`Unexpected fixture request ${url.pathname}`);
  });
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -68,8 +66,16 @@ try{
  if(stage==='after'){const acts=await page.locator('.home-action').evaluateAll(n=>n.slice(0,2).map(x=>x.textContent));assert.equal(new Set(acts).size,acts.length,'Continue and Review must name different exams');checks++;}
  await page.goto(`${base}/${locale}/xray`,{waitUntil:'networkidle'});await page.getByTestId('library-categories').waitFor();await capture('library');
  const beforeReads=reads;
- for(const region of ['body','upper-limb','lower-limb']){await page.goto(`${base}/${locale}/xray#category=${region}`,{waitUntil:'networkidle'});await page.getByTestId(`library-region-${region}`).waitFor();await capture(region);}
- if(stage==='after'){assert.equal(reads,beforeReads,'category changes must not fetch once per card');checks++;}
+ let afterFirst=reads;
+ for(const region of ['body','upper-limb','lower-limb']){
+  await page.goto(`${base}/${locale}/xray#category=${region}`,{waitUntil:'networkidle'});
+  await page.getByTestId(`library-region-${region}`).waitFor();
+  if(region==='body'){
+   if(stage==='after'){await page.locator('.saved-verdict').first().waitFor();afterFirst=reads;assert.ok(afterFirst<=beforeReads+1,'first category fetches at most once');checks++;}
+   else afterFirst=reads;
+  } else if(stage==='after'){assert.equal(reads,afterFirst,'category changes must reuse cache without refetching');checks++;}
+  await capture(region);
+ }
  await page.goto(`${base}/${locale}/training`,{waitUntil:'networkidle'});await capture('training-collapsed');
  if(stage==='after'){assert.equal(await page.getByTestId('training-summary').count(),0,'practice page must not repeat the stats row');checks++;}
  if(stage==='after'){

@@ -1,18 +1,18 @@
 // Owner clarification: browser Back, not a custom return link, restores categories.
 // Local static export, synthetic approved session, no real account or hosted preview.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
-import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { CORS_HEADERS, fulfillShellRpc, launchBrowser, qaOutDir, readConsentVersion } from "./browser-env.mjs";
 import { startServer } from "../preview/serve-out.mjs";
 const hosted = await startServer("out", 0);
 const base = `http://127.0.0.1:${hosted.port}`;
-const consent = readFileSync("src/features/pilot/consent.ts", "utf8").match(/CONSENT_VERSION = "([^"]+)"/)[1];
+const consent = readConsentVersion();
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-10-15T00:00:00Z" };
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, role: "authenticated", aud: "authenticated", exp: 4102444800 })}.sig`, refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user };
-const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
-mkdirSync("/tmp/rad054-history", { recursive: true });
+const browser = await launchBrowser();
+const outDir = qaOutDir("rad054-history");
 let checks = 0, audits = 0;
 const ok = (value, label) => { assert.ok(value, label); checks++; };
 async function audit(page, label) {
@@ -32,11 +32,10 @@ try {
       const req = route.request(), url = new URL(req.url());
       if (url.origin === base) return route.continue();
       assert.equal(url.origin, "https://abcdefghijklmnop.supabase.co", "synthetic service only");
-      const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-      const json = (body) => route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify(body) });
-      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-      if (url.pathname === "/rest/v1/profiles") return json({ status: "approved", role: "participant", participant_code: "P-test", consent_version: consent });
-      if (url.pathname === "/rest/v1/events" || url.pathname === "/rest/v1/rpc/touch_last_seen") return route.fulfill({ status: 201, headers });
+      const json = (body) => route.fulfill({ status: 200, headers: CORS_HEADERS, contentType: "application/json", body: JSON.stringify(body) });
+      if (url.pathname === "/rest/v1/profiles") return json({ status: "approved", role: "participant", participant_code: "P-test", consent_version: consent, display_name: "Synthetic Test Learner" });
+      const handled = fulfillShellRpc(route, req, url);
+      if (handled) return handled;
       assert.fail(`unexpected request ${req.method()} ${url.pathname}`);
     });
     const page = await ctx.newPage();
@@ -102,11 +101,11 @@ try {
     await page.getByTestId("library-region-lower-limb").waitFor();
     ok(await page.locator('.exam-card').count() > 0, `${tag}: different category has no stale search`);
     await audit(page, `${tag}/selected`);
-    await page.screenshot({ path: `/tmp/rad054-history/${tag}-selected.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/${tag}-selected.png`, fullPage: true });
     // Device/browser Back twice: selected -> categories -> Home.
     await page.goBack();
     await page.getByTestId("library-categories").waitFor();
-    await page.screenshot({ path: `/tmp/rad054-history/${tag}-back-categories.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/${tag}-back-categories.png`, fullPage: true });
     await page.goBack();
     await page.getByTestId("home-dashboard").waitFor();
     ok(new URL(page.url()).pathname === `/${locale}`, `${tag}: second Back reaches Home without a loop`);
