@@ -21,21 +21,31 @@ export default function GlobalNotFound() {
         <meta name="color-scheme" content="dark" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="antialiased">
+      <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
         <header className="site-chrome border-b border-line bg-panel">
-          <div className="mx-auto max-w-7xl px-4 py-3">
-            <span dir="ltr" className="text-xl font-bold tracking-wide text-brand-strong">
-              RAD<span className="text-signal">·</span>LAB
+          <div className="mx-auto flex min-h-[4.75rem] max-w-7xl items-center px-4 py-3 sm:px-6">
+            <span dir="ltr" className="site-logo">
+              RAD<span>·</span>LAB
             </span>
           </div>
         </header>
-        <main id="main-content" className="platform-page mx-auto max-w-3xl space-y-10 px-4 py-16">
+        <main id="main-content" className="platform-page mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-4 py-10 sm:py-16">
           {langs.map(({ code, dir, m }) => (
-            <section key={code} lang={code} dir={dir} data-testid={`not-found-${code}`}>
-              <h1 className="text-2xl font-bold">{m.notFound.title}</h1>
-              <p className="mt-3 text-lg text-muted">{m.notFound.body}</p>
-              <p className="mt-4">
-                <a href={`/${code}`} className="inline-flex min-h-6 items-center rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-strong">
+            <section
+              key={code}
+              lang={code}
+              dir={dir}
+              data-testid={`not-found-${code}`}
+              className="not-found-card rounded-2xl border border-line bg-panel p-6 sm:p-8"
+            >
+              <p aria-hidden="true" className="not-found-code">404</p>
+              <h1 className="mt-2 text-2xl font-bold">{m.notFound.title}</h1>
+              <p className="mt-2 text-base text-muted">{m.notFound.body}</p>
+              <p className="mt-5">
+                <a
+                  href={`/${code}`}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-strong"
+                >
                   {m.common.backHome}
                 </a>
               </p>
@@ -43,11 +53,15 @@ export default function GlobalNotFound() {
           ))}
         </main>
         <footer className="site-chrome border-t border-line bg-panel">
-          {langs.map(({ code, dir, m }) => (
-            <p key={code} role="note" lang={code} dir={dir} className="mx-auto max-w-7xl px-4 py-3 text-sm text-muted">
-              <a href={`/${code}/credits`} className="inline-block min-h-6 text-brand underline">{m.common.creditsLink}</a>
-            </p>
-          ))}
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6">
+            {langs.map(({ code, dir, m }) => (
+              <p key={code} role="note" lang={code} dir={dir} className="text-sm text-muted">
+                <a href={`/${code}/credits`} className="inline-flex min-h-11 items-center text-brand underline hover:text-brand-strong">
+                  {m.common.creditsLink}
+                </a>
+              </p>
+            ))}
+          </div>
         </footer>
       </body>
     </html>
