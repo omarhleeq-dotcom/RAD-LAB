@@ -25,7 +25,7 @@ export default function GlobalNotFound() {
         <header className="site-chrome border-b border-line bg-panel">
           <div className="mx-auto flex min-h-[4.75rem] max-w-7xl items-center px-4 py-3 sm:px-6">
             <span dir="ltr" className="site-logo">
-              RAD<span>·</span>LAB
+              <span>RAD<span>·</span>LAB</span>
             </span>
           </div>
         </header>
@@ -44,7 +44,7 @@ export default function GlobalNotFound() {
               <p className="mt-5">
                 <a
                   href={`/${code}`}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-strong"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-on-brand transition-colors hover:bg-brand-strong"
                 >
                   {m.common.backHome}
                 </a>
