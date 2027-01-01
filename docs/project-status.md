@@ -14,7 +14,7 @@
   "project": "RAD-LAB",
   "format_version": "1.2",
   "revision": 489,
-  "updated_at": "2027-01-01T01:00:11.229Z",
+  "updated_at": "2026-12-31T07:38:18.372Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -530,8 +530,8 @@
       "title": "تحسين الواجهة بصريًا: الرسوم والألوان والخطوط",
       "status": "review",
       "priority": "low",
-      "description": "أُنجز الجزء A (إعادة التقاط الصور الذهبية الـ3 المتقادمة ونجاح smoke.mjs كاملًا) والجزء B (تلميع CSS وصفحة 404 الثنائية اللغة ورفع هدف لمس منزلقات الهاتف دون مساس بالطب أو البصمات أو الرسوم المقبولة)؛ بانتظار فحص المالك على الهاتف قبل الإغلاق.",
-      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ docs/DECISIONS.md#rad057-qa-inventory-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_INVENTORY_2026-12-30.md؛ docs/DECISIONS.md#rad057-qa-repair-2b-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_REPAIR_2B_2026-12-30.md؛ docs/DECISIONS.md#rad057-step3-visual-polish-owner-2026-12-31؛ docs/archive/reports/2026-12/RAD-057_GOLDENS_AND_VISUAL_POLISH_2026-12-31.md",
+      "description": "أُنجز الجزء A (إعادة التقاط 3 صور ذهبية، smoke.mjs 198/198) والجزء B (تلميع globals.css و404 الثنائية اللغة، منزلقات 24px بصفر تحذيرات a11y، وتطابق بكسلات 100% بين الثيمين)؛ بانتظار فحص المالك على الهاتف لإغلاق RAD-057.",
+      "source_ref": "محادثة المالك 2026-10-17؛ DECISIONS S-UI-054-1…13؛ docs/DECISIONS.md#cleanup-sequencing-owner-2026-10-22؛ docs/DECISIONS.md#ui-inventory-owner-2026-10-22؛ docs/OWNER_SIGNOFF_REPORT_2026-10-30.md#residual-backlog؛ docs/DECISIONS.md#rad057-qa-inventory-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_INVENTORY_2026-12-30.md؛ docs/DECISIONS.md#rad057-qa-repair-2b-owner-2026-12-30؛ docs/archive/reports/2026-12/RAD-057_QA_REPAIR_2B_2026-12-30.md؛ docs/DECISIONS.md#rad057-step3-owner-2026-12-31؛ docs/archive/reports/2026-12/RAD-057_VISUAL_POLISH_2026-12-31.md",
       "waiting_on": "owner",
       "done_when": "إتمام إصلاحات QA المعتمدة والتلميع البصري لـPractice بتحقق EN/AR 390/1440 وقبول المالك، دون كسر البصمات أو التجميد."
     },
