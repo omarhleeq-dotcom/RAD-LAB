@@ -13,8 +13,8 @@
 {
   "project": "RAD-LAB",
   "format_version": "1.2",
-  "revision": 493,
-  "updated_at": "2027-01-01T15:52:00.000Z",
+  "revision": 495,
+  "updated_at": "2027-01-02T03:58:00.000Z",
   "timezone": "Asia/Amman",
   "next_id": "RAD-119",
   "tasks": [
@@ -219,12 +219,12 @@
     {
       "id": "RAD-023",
       "title": "تحضير الإصدار: لافتة المعاينة، تدقيق الرخص التجاري، صفحة الاعتمادات، قراءة المصادر المتبقية",
-      "status": "planned",
+      "status": "done",
       "priority": "low",
-      "description": "أُنجز منها: الاعتمادات (RAD-045)، وقراءة NIH وتحديث نص /credits (RAD-038)، وCode Health (RAD-094/096/113). المتبقي قبل أي إصدار عام/تجاري: قرار لافتة المعاينة، تدقيق الرخص التجاري (شاملًا NIH غير الرسمية وO100)، قراءة O4/O26، ومراجعة Cloudflare Access.",
-      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/DECISIONS.md#credits-nih-rad023-2026-12-30",
-      "waiting_on": "owner",
-      "done_when": "صفوف الفئة (ب) في تدقيق2026-11-02 (D7): اللافتة بقرار، NIH، O4، O26، Cloudflare Access، الرخص التجارية، Code Health."
+      "description": "أُغلقت بقرار المالك 2027-01-02 مع إبقاء حدود noindex/Access/A-008/O100/O4/O26 معلنة؛ الدليل في completion_evidence.",
+      "source_ref": "DECISIONS.md S12-12، O4، O10، O26، S10b-20؛ docs/ENGINE_GUIDE.md (Pilot, hosting and runtime — لا تُزل اللافتة دون قرار المالك)؛ DECISIONS.md#rad072-3-owner-2026-10-24؛ docs/DECISIONS.md#launch-records-owner-2026-11-03؛ docs/DECISIONS.md#credits-nih-rad023-2026-12-30؛ docs/archive/reports/2027-01/ACTIVE_TASKS_READINESS_2027-01-01.md؛ docs/DECISIONS.md#rad023-close-rad073-defer-owner-2027-01-02؛ docs/archive/reports/2027-01/RAD-023_RAD-073_OWNER_DECISIONS_2027-01-02.md",
+      "done_when": "صفوف الفئة (ب) في تدقيق2026-11-02 (D7): اللافتة بقرار، NIH، O4، O26، Cloudflare Access، الرخص التجارية، Code Health.",
+      "completion_evidence": "أُنجزت RAD-045 وRAD-038 (#274/#277) وCode Health (RAD-094/096/113)؛ وفي 2027-01-02 اعتمد المالك إزالة اللافتة (D1/D2) وتنظيف بقايا نصها، وإبقاء noindex وCloudflare Access معطّلًا مع إعلان O104 وA-008 (NIH Q04) وO100 وO4/O26 حتى الإطلاق العام (docs/DECISIONS.md#rad023-close-rad073-defer-owner-2027-01-02)."
     },
     {
       "id": "RAD-024",
@@ -589,7 +589,7 @@
       "status": "planned",
       "priority": "high",
       "description": "آخر خطوة بعد دمج #96 واكتمال المراحل: نسخة احتياطية شاملة واستعادة مجربة، ومراجعات O108 والمصادر والتراخيص والطبي وMarker. بقرار المالك 2026-10-22.",
-      "source_ref": "docs/DECISIONS.md#assess-authoring-owner-2026-10-22؛ docs/DECISIONS.md#assess-retention-original-no-backup-2026-10-20",
+      "source_ref": "docs/DECISIONS.md#assess-authoring-owner-2026-10-22؛ docs/DECISIONS.md#assess-retention-original-no-backup-2026-10-20؛ docs/O108_REVIEW_PACKET.md؛ docs/archive/reports/2027-01/ACTIVE_TASKS_READINESS_2027-01-01.md",
       "waiting_on": "owner",
       "done_when": "نسخة احتياطية شاملة واستعادة مجربة، ومراجعات O108 والمصادر والتراخيص والطبي وMarker بعد اكتمال المراحل."
     },
@@ -668,12 +668,11 @@
     {
       "id": "RAD-073",
       "title": "منع العلامة من مخططات العظام المتتبَّعة",
-      "status": "planned",
+      "status": "deferred",
       "priority": "low",
       "description": "فكرة لاحقة (الجزء 3 §7e): مخططات العظام المتتبَّعة مناطقَ منع للعلامة بدل مستطيل التشريح، كالحوض اليدوي. لم تبدأ. مخاطر: إسقاط المخططات على الكاشف مع الدوران وحدّ هامشي؛ تغيير تقييم العلامة فيرفع إصدار التقييم؛ علامة فوق عظم غير متتبَّع (سمسماني)؛ اختبار لكل فحص.",
-      "source_ref": "docs/archive/reports/2026-10/RAD-072_PART3_PHASE_A_REPORT_2026-10-24.md#7-بنود-مفتوحة-وقرارات-المالك؛ docs/DECISIONS.md#rad072-3b-owner-2026-10-24",
-      "waiting_on": "owner",
-      "done_when": "owner to define"
+      "source_ref": "docs/archive/reports/2026-10/RAD-072_PART3_PHASE_A_REPORT_2026-10-24.md#7-بنود-مفتوحة-وقرارات-المالك؛ docs/DECISIONS.md#rad072-3b-owner-2026-10-24؛ docs/DECISIONS.md#rad023-close-rad073-defer-owner-2027-01-02؛ docs/archive/reports/2027-01/RAD-023_RAD-073_OWNER_DECISIONS_2027-01-02.md",
+      "defer_reason": "قرار المالك 2027-01-02: أولوية منخفضة وتكلفة ومخاطر عالية لرفع PRACTICE_EVALUATION_VERSION وخطر العظام غير المتتبَّعة؛ لا تبدأ دون أمر مالك مستقل."
     },
     {
       "id": "RAD-072",
