@@ -6,7 +6,7 @@ import "./globals.css";
 
 /**
  * Unmatched URLs (the static host serves this as `404.html`). It cannot know the visitor's locale, so it is bilingual:
- * both languages, each with its own `lang`/`dir`. The preview banner (EN + AR) and noindex stay on it too.
+ * both languages, each with its own `lang`/`dir`. The top preview banner was removed (D1/D2); noindex stays on it.
  */
 export const metadata: Metadata = { title: "404 — RAD-LAB", robots: { index: false, follow: false } };
 

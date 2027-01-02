@@ -13,10 +13,10 @@
 | Node version | `22` | `.node-version`; same as CI |
 | Static-export switch | `next.config.ts` | exports when `RADLAB_STATIC_EXPORT=1` **or** `CF_PAGES=1` (Cloudflare sets `CF_PAGES=1` itself), so even a plain `npm run build` produces `out/` on Cloudflare. A normal local `npm run build` / `npm start` is unchanged |
 | Root + old-URL redirects | `public/_redirects` | `/ → /en` (302) and one explicit rule per locale for the old `/{locale}/simulation/chest-pa-erect` → `/{locale}/xray/chest-pa-erect/practice` (302; no catch-all; kept in sync with `src/data/legacy-routes.ts` by a unit test, ADR-0011). The Next routing middleware (`src/proxy.ts`) is *not* part of a static export |
-| SPA fallback | **none, deliberately** | The app has no client-only routes: `/en`, `/ar`, `/{en,ar}/xray`, `/{en,ar}/xray/chest-pa-erect`, `/{en,ar}/xray/chest-pa-erect/practice` (and the old-URL stub `/{en,ar}/simulation/chest-pa-erect`) are real pre-rendered files, so deep links and refresh work; a non-default `?case=` is resolved on the client (ADR-0011). A catch-all `/* /index.html 200` would hide real 404s and there is no `index.html` to serve. Unknown paths return `404.html` (bilingual EN + AR, banner and noindex kept; `src/app/global-not-found.tsx`) |
+| SPA fallback | **none, deliberately** | The app has no client-only routes: `/en`, `/ar`, `/{en,ar}/xray`, `/{en,ar}/xray/chest-pa-erect`, `/{en,ar}/xray/chest-pa-erect/practice` (and the old-URL stub `/{en,ar}/simulation/chest-pa-erect`) are real pre-rendered files, so deep links and refresh work; a non-default `?case=` is resolved on the client (ADR-0011). A catch-all `/* /index.html 200` would hide real 404s and there is no `index.html` to serve. Unknown paths return `404.html` (bilingual EN + AR, noindex kept; top preview banner removed under D1/D2; `src/app/global-not-found.tsx`) |
 | Headers | `public/_headers` | `X-Robots-Tag: noindex, nofollow, noarchive`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (camera, mic, geolocation… off), COOP, a CSP, immutable caching for hashed assets |
 | Crawlers | `public/robots.txt` (`Disallow: /`) and `<meta name="robots" content="noindex, nofollow">` on every page | |
-| Visible preview banner | every page, EN + AR (`common.previewBanner`) | "Educational prototype — not for clinical use; values pending educator/physicist review" |
+| Preview banner (removed) | removed from UI (`D1/D2`, 2026-10-22; closed in `RAD-023`, 2027-01-02) | Legal disclaimers live on `/terms` and `/credits`; `noindex` and `robots.txt` stay active until public launch |
 | Runtime requests | none external (one optional exception) | no analytics, no tracking, no fonts/CDN (system font stack), no secrets. Verified by `npm run preview:smoke` (every request same-origin, no console/CSP errors). **RAD-041a:** if the repo variable `NEXT_PUBLIC_SUPABASE_URL` is set, `npm run build:pages` adds that one `https://<ref>.supabase.co` origin to `connect-src` in `out/_headers` and `preview:smoke` allows only that origin (setup: `docs/PILOT_SUPABASE_SETUP.md`). **RAD-043b:** the optional public variable `NEXT_PUBLIC_SURVEY_URL` (https) only adds a link to the account page (new tab, `?code=<participant code>`); it is a navigation, not a request, so the CSP and the smoke test are unchanged |
 
 **CSP note.** `script-src` has to include `'unsafe-inline'` because a static Next export embeds its bootstrap as inline scripts and a static host cannot add per-request nonces; `style-src` needs it for inline styles. Everything else is `'self'` only. This was acceptable for a no-login, no-data prototype. **The pilot now has accounts (RAD-041a/b), so tightening with script hashes is an open item (O104)** before any wider release.
@@ -83,7 +83,7 @@ Kept for reference; it could not be completed on mobile, so §A is the primary r
 
    If the preset fills in `npx next build`, that also works (Cloudflare sets `CF_PAGES=1`, which switches the static export on); replacing it with `npm run build:pages` is the clearer choice.
 7. Tap **Save and Deploy**. The first build takes a few minutes. When it ends you get a link like `https://rad-lab.pages.dev`.
-8. Open it. You should land on `/en` with the yellow banner at the top. Add `/ar` for Arabic, and check `/robots.txt` shows `Disallow: /`.
+8. Open it. You should land on `/en` (top preview banner removed under `D1/D2`; legal disclaimers are on `/terms` and `/credits`). Add `/ar` for Arabic, and check `/robots.txt` shows `Disallow: /`.
 
 ## 2. Preview URLs for other branches
 
@@ -99,7 +99,7 @@ Production deploys (`main`) run after merges to `main` only when deployment guar
 
 ## 3. IMPORTANT before sharing the link: restrict who can open it (Cloudflare Zero Trust Access, free tier)
 
-The repo is private but **the deployed site is public to anyone who has the URL** (it is `noindex`, so search engines should not list it, but that is not access control). The prototype contains provisional medical values and a clearly marked banner, yet you may not want strangers — or unreviewed educator feedback — hitting it. (Educator / physicist review is recommended before commercial release or teaching students but is not a gate for owner use, S10b-20.) **Recommended before sending any link to an educator/physicist:** allow only named email addresses.
+The repo is private but **the deployed site is public to anyone who has the URL** (it is `noindex`, so search engines should not list it, but that is not access control). The prototype contains provisional medical values (legal disclaimers on `/terms` and `/credits`; top banner removed under `D1/D2`), yet you may not want strangers — or unreviewed educator feedback — hitting it. (Educator / physicist review is recommended before commercial release or teaching students but is not a gate for owner use, S10b-20.) **Recommended before sending any link to an educator/physicist:** allow only named email addresses.
 
 Free plan: Zero Trust is free for up to 50 users. **(may differ — plan limits change; check the pricing page.)** Sign-in uses a one-time PIN sent to the allowed email, so reviewers need no Cloudflare account.
 
