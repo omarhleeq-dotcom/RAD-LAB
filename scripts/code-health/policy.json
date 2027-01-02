@@ -84,6 +84,26 @@
       "key": "[[\"scripts/qa/elbow-audit.mjs\",\"scripts/qa/wrist-audit.mjs\"],\"javascript\",\"f283e7a3c860d37a2052e2f35a5ea8634190089b1d25e0b2da6ed3e3a8d9db9d\"]",
       "count": 1,
       "reason": "Re-segmented existing limb-audit clone after extracting byte-identical axe/overflow helpers. Full source expansion is byte-identical to merged main in health:test; retain family-specific controls and assertions."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-e-closed-service-check.js\",\"scripts/pilot/assess-f-closed-service-check.js\"],\"javascript\",\"0fd1e13241bffc5cadab610c0ecdfd3df7fc006d3ad033c988f1f439912da71a\"]",
+      "count": 1,
+      "reason": "Existing standalone console bootstrap pair emitted by jscpd 5.4.4 on unchanged source (sibling pairs with assess-d already approved). Each script must remain directly pasteable for its distinct RPC and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-e-closed-service-check.js\",\"scripts/pilot/assess-retention-closed-service-check.js\"],\"javascript\",\"0fd1e13241bffc5cadab610c0ecdfd3df7fc006d3ad033c988f1f439912da71a\"]",
+      "count": 1,
+      "reason": "Existing standalone console bootstrap pair emitted by jscpd 5.4.4 on unchanged source (sibling pairs with assess-d already approved). Each script must remain directly pasteable for its distinct RPC and denial checks."
+    },
+    {
+      "key": "[[\"scripts/pilot/assess-f-closed-service-check.js\",\"scripts/pilot/assess-retention-closed-service-check.js\"],\"javascript\",\"23a351dbca77b124a588cf4b33ad76210c06a77091278710e5c3bfd1afa03f23\"]",
+      "count": 1,
+      "reason": "Existing standalone console bootstrap pair emitted by jscpd 5.4.4 on unchanged source (sibling pairs with assess-d already approved). Each script must remain directly pasteable for its distinct RPC and denial checks."
+    },
+    {
+      "key": "[[\"scripts/qa/elbow-audit.mjs\",\"scripts/qa/hand-audit.mjs\"],\"javascript\",\"e718dd27ebc7351f0f1e14fbee1f3e8a8b482703daaa9565085a0ad73056f164\"]",
+      "count": 1,
+      "reason": "Existing approved limb-audit pair emitted by jscpd 5.4.4 on unchanged source (sibling pairs with wrist-audit already approved; health:test proves byte-identical helper expansion). Preserve family-specific controls and assertions."
     }
   ],
   "knipExceptions": [
