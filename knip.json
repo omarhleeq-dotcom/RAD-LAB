@@ -134,6 +134,7 @@
   "ignoreExportsUsedInFile": true,
   "ignoreUnresolved": [
     "./assess-job.cjs",
-    "./worker.cjs"
+    "./worker.cjs",
+    "./scripts/assess/node-loader.mjs"
   ]
 }
